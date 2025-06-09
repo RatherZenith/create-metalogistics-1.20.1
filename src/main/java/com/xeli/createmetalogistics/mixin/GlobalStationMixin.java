@@ -1,15 +1,16 @@
 package com.xeli.createmetalogistics.mixin;
 
-import com.simibubi.create.content.trains.entity.Carriage;
-import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.xeli.createmetalogistics.LogisticsMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,7 +21,7 @@ import java.util.Map;
 @Mixin(GlobalStation.class)
 public abstract class GlobalStationMixin {
     // add a chunk loading ticket for each postbox found
-    @Inject(method = "runMailTransfer", at = @At(value = "RETURN"))
+    @Inject(method = "runMailTransfer", at = @At(value = "HEAD"))
     public void runMailTransfer(CallbackInfo ci) {
 
         // TODO: Target station chunkloaders (station.connectedLoaders)
@@ -30,25 +31,38 @@ public abstract class GlobalStationMixin {
         var station = (GlobalStation) (Object) this;
         var train = station.getPresentTrain();
         if(train == null || train.navigation.destination == null) return;
+        // if(train == null) return;
         Level level = null;
-        for(Carriage carriage : train.carriages) {
-            CarriageContraptionEntity entity = carriage.anyAvailableEntity();
-            if (entity != null && entity.level() instanceof ServerLevel sl) {
-                level = sl.getServer()
-                        .getLevel(station.getBlockEntityDimension());
-                break;
-            }
+        // MinecraftServer server = null;
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        // MinecraftServer server = ServerGetter.server;
+        if(server != null) {
+            level = server.getLevel(station.getBlockEntityDimension());
+            if(level == null || level.isClientSide()) return;
         }
 
+        LogisticsMod.Companion.getLOGGER().info("Mail transfer mixin running. Connected mail ports: " + station.connectedPorts.size());
+
         if(level instanceof ServerLevel serverLevel) {
-            for(Map.Entry<BlockPos, GlobalStation.GlobalPackagePort> entry: station.connectedPorts.entrySet()) {
+            for (Map.Entry<BlockPos, GlobalStation.GlobalPackagePort> entry : station.connectedPorts.entrySet()) {
                 BlockPos pos = entry.getKey();
-                serverLevel.getChunkSource().addRegionTicket(POSTBOX_TICKET, new ChunkPos(pos), 3, pos);
-                LogisticsMod.Companion.getLOGGER().info("Loading a chunk at{}", pos.toString());
+                // Load chunk
+                serverLevel.getChunkSource().addRegionTicket(MY_TICKET, new ChunkPos(pos), 3, pos);
+                // Required to load chunks in a dimension with no players
+                serverLevel.resetEmptyTime();
+                LogisticsMod.Companion.getLOGGER().info("Loading a chunk at " + pos + " in dimension " + serverLevel.dimension().location());
                 // ForcedChunkManager.writeModForcedChunks();
+                // Create.RAILWAYS.markTracksDirty();
+            }
+        } else {
+            LogisticsMod.Companion.getLOGGER().info("Serverlevel not found, not adding chunkloading tickets");
+            if(level == null) {
+                LogisticsMod.Companion.getLOGGER().info("Level null");
+            } else {
+                LogisticsMod.Companion.getLOGGER().info("..." + level.isClientSide());
             }
         }
     }
 
-    private static final TicketType<BlockPos> POSTBOX_TICKET = TicketType.create("postbox", Vec3i::compareTo, 20 * 60 * 5);
+    private static final TicketType<BlockPos> MY_TICKET = TicketType.create("postbox", Vec3i::compareTo, 20 * 60 * 5);
 }

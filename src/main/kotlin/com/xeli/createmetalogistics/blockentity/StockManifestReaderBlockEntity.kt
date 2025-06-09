@@ -53,8 +53,14 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             if(!simulate) {
                 LogisticsMod.LOGGER.info("Storing manifest data in block")
                 replaceSummaryFromManifest(manifestItem = stack)
+                this.onContentsChanged(slot)
             }
-            return stack.copyWithCount(stack.count - 1)
+            val returnStack = stack.copyWithCount(stack.count - 1)
+            if(returnStack.count > 0) {
+                return returnStack
+            } else {
+                return ItemStack.EMPTY
+            }
             // return super.insertItem(slot, stack, simulate)
         }
         override fun onContentsChanged(slot: Int) {
