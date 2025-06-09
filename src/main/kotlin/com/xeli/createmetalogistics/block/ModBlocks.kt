@@ -23,6 +23,14 @@ object ModBlocks {
         )
     }
 
+    val compilerExpanderBlock = BLOCKS.registerBlock("compiler_expander") {
+        Block(
+            BlockBehaviour.Properties.of().sound(
+                SoundType.METAL
+            )
+        )
+    }
+
     val stockManifestReaderBlock = BLOCKS.registerBlock("stock_manifest_reader") {
         StockManifestReaderBlock(
             BlockBehaviour.Properties.of().sound(
@@ -40,9 +48,10 @@ object ModBlocks {
     }
 
 
-    private fun <T : Block> registerBlock(name: String, block: Supplier<T>): DeferredBlock<T> = BLOCKS.register(name, block).also {
-        registerBlockItem(name, it)
-    }
+    private fun <T : Block> registerBlock(name: String, block: Supplier<T>): DeferredBlock<T> =
+        BLOCKS.register(name, block).also {
+            registerBlockItem(name, it)
+        }
 
     private fun <T : Block> registerBlockItem(name: String, block: DeferredBlock<T>) {
         ModItems.ITEMS.register<BlockItem>(name, Supplier<BlockItem> { BlockItem(block.get(), Item.Properties()) })

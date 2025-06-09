@@ -12,10 +12,10 @@ object ModItems {
     val ITEMS = DeferredRegister.createItems(LogisticsMod.MODID)
 
     val manifestItem = ITEMS.registerItem("manifest") {
-        Item(Item.Properties())
+        ManifestItem(Item.Properties().stacksTo(1))
     }
     val ticketItem = ITEMS.registerItem("ticket") {
-        Item(Item.Properties())
+        TicketItem(Item.Properties().stacksTo(1))
     }
 
     val stockManifestReaderBlockItem = ITEMS.registerItem("stock_manifest_reader") {
@@ -26,6 +26,9 @@ object ModItems {
     }
     val stationChunkLoaderBlockItem = ITEMS.registerItem("station_chunk_loader") {
         BlockItem(ModBlocks.stationChunkLoader.get(), Item.Properties())
+    }
+    val compilerExpanderBlockItem = ITEMS.registerItem("compiler_expander") {
+        BlockItem(ModBlocks.compilerExpanderBlock.get(), Item.Properties())
     }
 
     fun register(eventBus: IEventBus) {

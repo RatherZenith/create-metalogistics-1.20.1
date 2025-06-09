@@ -22,6 +22,10 @@ public abstract class GlobalStationMixin {
     // add a chunk loading ticket for each postbox found
     @Inject(method = "runMailTransfer", at = @At(value = "RETURN"))
     public void runMailTransfer(CallbackInfo ci) {
+
+        // TODO: Target station chunkloaders (station.connectedLoaders)
+        // instead of postboxes (station.connectedPorts)
+        // once they're done
         @SuppressWarnings("DataFlowIssue")
         var station = (GlobalStation) (Object) this;
         var train = station.getPresentTrain();

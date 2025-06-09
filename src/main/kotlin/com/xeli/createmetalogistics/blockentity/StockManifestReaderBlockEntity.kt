@@ -8,16 +8,30 @@ import com.simibubi.create.content.logistics.packager.InventorySummary
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity
 import com.simibubi.create.content.logistics.packager.PackagingRequest
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
+import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
 import net.createmod.catnip.data.Pair
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.core.HolderLookup
+import net.minecraft.core.component.DataComponents
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.state.BlockState
+import net.neoforged.bus.api.SubscribeEvent
+import net.neoforged.fml.common.EventBusSubscriber
+import net.neoforged.neoforge.capabilities.Capabilities
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
+import net.neoforged.neoforge.items.IItemHandler
+import net.neoforged.neoforge.items.ItemStackHandler
 import org.apache.commons.lang3.mutable.MutableBoolean
 import kotlin.math.min
 
@@ -26,7 +40,67 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     pos,
     state
 ) {
-    private val summary: InventorySummary = InventorySummary().also{it.add(BigItemStack(ItemStack(Items.APPLE), 100))}
+    private var summary: InventorySummary = InventorySummary()
+    private var storedTickets: MutableList<TicketData> = mutableListOf()
+    private var inventory: ItemStackHandler = object: ItemStackHandler(2) {
+        override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
+            if(slot != 0) return ItemStack.EMPTY
+            return super.extractItem(slot, amount, simulate)
+        }
+        override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
+            if(slot != 1) return stack
+            if(!stack.`is`(ModItems.manifestItem)) return stack
+            if(!simulate) {
+                LogisticsMod.LOGGER.info("Storing manifest data in block")
+                replaceSummaryFromManifest(manifestItem = stack)
+            }
+            return stack.copyWithCount(stack.count - 1)
+            // return super.insertItem(slot, stack, simulate)
+        }
+        override fun onContentsChanged(slot: Int) {
+            setChanged()
+            if (!level!!.isClientSide()) {
+                level!!.sendBlockUpdated(blockPos, blockState, blockState, 3)
+            }
+        }
+    }
+
+    override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
+        super.read(tag, registries, clientPacket)
+
+        val encoder = registries.createSerializationContext(NbtOps.INSTANCE)
+        run {
+            val decoded = tag.get("QueuedTickets").let {
+                TicketData.CODEC.listOf().decode(encoder, it).result()
+            }
+            if(decoded.isPresent) {
+                storedTickets = decoded.get().first.toMutableList()
+            }
+        }
+        run {
+            val decoded = tag.get("Manifest").let {
+                BigItemStack.CODEC.listOf().decode(encoder, it).result()
+            }
+            if(decoded.isPresent) {
+                summary.addAllBigItemStacks(decoded.get().first)
+            }
+        }
+        inventory.deserializeNBT(registries, tag)
+    }
+
+    override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
+        super.write(tag, registries, clientPacket)
+
+        val encoder = registries.createSerializationContext(NbtOps.INSTANCE)
+        tag.put("QueuedTickets",
+            TicketData.CODEC.listOf().encode(storedTickets, encoder, encoder.empty()).result().get()
+        )
+        tag.put("Manifest",
+            BigItemStack.CODEC.listOf().encode(summary.stacks, encoder, encoder.empty()).result().get()
+        )
+        tag.put("inventory", inventory.serializeNBT(registries))
+    }
+
     public fun getManifestSummary(): InventorySummary {
         return summary
     }
@@ -35,6 +109,34 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         for(bigItemStack in mergedRequests.items) {
             summary.add(bigItemStack.stack, -bigItemStack.count)
         }
+    }
+
+    fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
+        if(manifestItem.`is`(ModItems.manifestItem)) {
+            val data = manifestItem.get(ModDataComponents.MANIFEST)
+            summary = InventorySummary().also {
+                if(data != null) {
+                    for(item in data.list) {
+                        it.add(item)
+                    }
+                }
+            }
+            manifestItem.consume(1, entity)
+        }
+    }
+
+    private fun tryAddTicketItem() {
+        if(storedTickets.isNotEmpty() && inventory.getStackInSlot(0).isEmpty) {
+            val ticket = storedTickets.removeFirst()
+            val itemStack = ItemStack(ModItems.ticketItem.get())
+            itemStack.set(ModDataComponents.TICKET, ticket)
+            inventory.setStackInSlot(0, itemStack)
+        }
+    }
+
+    override fun tick() {
+        super.tick()
+        tryAddTicketItem()
     }
 
     private class PartialMergedRequests(requests: List<PackagingRequest>) {
@@ -66,22 +168,25 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
     public fun generateTicket(requests: List<PackagingRequest>): Boolean {
         val mergedRequests = PartialMergedRequests(requests)
-            .also{it.debugPrint()}
+            // .also{it.debugPrint()}
         takeItemsFromSummary(mergedRequests)
-
-        val itemStack = ItemStack(ModItems.ticketItem.get())
-        val itemStackEntity = level?.addFreshEntity(
-            ItemEntity(level!!, blockPos.x.toDouble(), blockPos.y.toDouble() + 1.0, blockPos.z.toDouble(), itemStack)
-        )
+        storedTickets.add(TicketData(mergedRequests.items, mergedRequests.address))
         return true
     }
 
-    fun isBusy() = false
+    fun isBusy(requestType: RequestType): Boolean {
+        val size = storedTickets.size
+        return when(requestType) {
+            RequestType.PLAYER -> size >= 50
+            RequestType.REDSTONE -> size >= 20
+            RequestType.RESTOCK -> size >= 10
+        }
+    }
 
-    fun fakePackagerBlockEntity(): PackagerBlockEntity = object: PackagerBlockEntity(AllBlockEntityTypes.PACKAGER.get(), this.blockPos, AllBlocks.PACKAGER.defaultState) {
+    private val fakePackager = object: PackagerBlockEntity(AllBlockEntityTypes.PACKAGER.get(), this.blockPos, AllBlocks.PACKAGER.defaultState) {
         // override fun
         override fun isTooBusyFor(type: LogisticallyLinkedBehaviour.RequestType): Boolean {
-            return this@StockManifestReaderBlockEntity.isBusy()
+            return this@StockManifestReaderBlockEntity.isBusy(type)
         }
 
         override fun attemptToSend(queuedRequests: MutableList<PackagingRequest>) {
@@ -91,6 +196,8 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             val address = queuedRequests.first().address
             val orderId = queuedRequests.first().orderId
             val orders = queuedRequests.filter { it.address == address && it.orderId == orderId }
+
+            LogisticsMod.LOGGER.info("(Fake packager) A grouped order of size ${orders.size} was made (out of ${queuedRequests.size})")
 
             queuedRequests.removeAll(orders)
             generateTicket(orders)
@@ -109,9 +216,10 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             // super.flashLink()
         }
     }
+    fun fakePackagerBlockEntity(): PackagerBlockEntity = fakePackager
 
 
-    fun processRequest(stack: ItemStack, amount: Int, address: String, linkIndex: Int, finalLink: MutableBoolean, orderId: Int, context: PackageOrderWithCrafts, ignoredHandler: IdentifiedInventory?): Pair<PackagerBlockEntity, PackagingRequest>? {
+    fun processRequest(stack: ItemStack, amount: Int, address: String, linkIndex: Int, finalLink: MutableBoolean, orderId: Int, context: PackageOrderWithCrafts?, ignoredHandler: IdentifiedInventory?): Pair<PackagerBlockEntity, PackagingRequest>? {
         val packager: PackagerBlockEntity = fakePackagerBlockEntity()
 
         val availableCount = summary.getCountOf(stack)
@@ -121,5 +229,17 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             packager,
             PackagingRequest.create(stack, toWithdraw, address, linkIndex, finalLink, 0, orderId, context)
         )
+    }
+
+    companion object {
+        fun registerCapabilities(event: RegisterCapabilitiesEvent) {
+            event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                ModBlockEntities.stockManifestReaderBlockEntityType.get(),
+                {
+                    be, d -> be.inventory
+                }
+            )
+        }
     }
 }

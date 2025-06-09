@@ -2,9 +2,13 @@ package com.xeli.createmetalogistics
 
 import com.mojang.logging.LogUtils
 import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.block.StockManifestCompilerBlock
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
+import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.component.ModDataComponents
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -48,7 +52,7 @@ class LogisticsMod {
         ModItems.register(modEventBus)
         // Register the Deferred Register to the mod event bus so tabs get registered
         ModCreativeModeTabs.register(modEventBus)
-        // ModDataComponents.register(modEventBus)
+        ModDataComponents.register(modEventBus)
         ModBlockEntities.register(modEventBus)
 
         // Register ourselves for server and other game events we are interested in.
@@ -65,6 +69,9 @@ class LogisticsMod {
                 }
             )
         }*/
+
+        modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
+        modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
     }
 
     private fun commonSetup(event: FMLCommonSetupEvent) {

@@ -14,12 +14,12 @@ import java.util.function.UnaryOperator
 object ModDataComponents {
     val DATA_COMPONENT_TYPES = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, LogisticsMod.MODID)
 
-    val POWER_LEVEL = register("power_level", {
-        builder -> builder.persistent(Codec.INT)
-    })
-    val MODE = register("mode", {
-        builder -> builder.persistent(Codec.INT)
-    })
+    val MANIFEST = register("manifest") {
+        builder -> builder.persistent(ManifestData.CODEC)
+    }
+    val TICKET = register("ticket") {
+            builder -> builder.persistent(TicketData.CODEC)
+    }
 
 
     private fun <T> register(

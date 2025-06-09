@@ -42,13 +42,14 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalPeripheralB
         val blockEntityOptional = level.getBlockEntity(pos, ModBlockEntities.stockManifestCompilerBlockEntityType.get())
         if(blockEntityOptional.isPresent) {
             val be = blockEntityOptional.get()
-            // pretend to serialize the
+            be.generateManifest(be.accurateSummary.stacksByCount)
+            /*// pretend to serialize the
             LogisticsMod.LOGGER.info("Stock manifest compiler at $pos")
             LogisticsMod.LOGGER.info("Network: ${be.behaviour.freqId}")
             // top 5 items in the inventory
             for(item in be.accurateSummary.stacksByCount) {
                 LogisticsMod.LOGGER.info("Item: ${item.stack.displayName.getString()}x${item.count}")
-            }
+            }*/
         }
     }
 
