@@ -1,0 +1,50 @@
+package com.xeli.createmetalogistics.mixin;
+
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.content.trains.station.GlobalStation;
+import com.xeli.createmetalogistics.LogisticsMod;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.Map;
+
+@Mixin(GlobalStation.class)
+public abstract class GlobalStationMixin {
+    // add a chunk loading ticket for each postbox found
+    @Inject(method = "runMailTransfer", at = @At(value = "RETURN"))
+    public void runMailTransfer(CallbackInfo ci) {
+        @SuppressWarnings("DataFlowIssue")
+        var station = (GlobalStation) (Object) this;
+        var train = station.getPresentTrain();
+        if(train == null || train.navigation.destination == null) return;
+        Level level = null;
+        for(Carriage carriage : train.carriages) {
+            CarriageContraptionEntity entity = carriage.anyAvailableEntity();
+            if (entity != null && entity.level() instanceof ServerLevel sl) {
+                level = sl.getServer()
+                        .getLevel(station.getBlockEntityDimension());
+                break;
+            }
+        }
+
+        if(level instanceof ServerLevel serverLevel) {
+            for(Map.Entry<BlockPos, GlobalStation.GlobalPackagePort> entry: station.connectedPorts.entrySet()) {
+                BlockPos pos = entry.getKey();
+                serverLevel.getChunkSource().addRegionTicket(POSTBOX_TICKET, new ChunkPos(pos), 3, pos);
+                LogisticsMod.Companion.getLOGGER().info("Loading a chunk at{}", pos.toString());
+                // ForcedChunkManager.writeModForcedChunks();
+            }
+        }
+    }
+
+    private static final TicketType<BlockPos> POSTBOX_TICKET = TicketType.create("postbox", Vec3i::compareTo, 20 * 60 * 5);
+}

@@ -1,0 +1,32 @@
+package com.xeli.createmetalogistics.blockentity
+
+import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.block.ModBlocks
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.neoforged.bus.api.IEventBus
+import net.neoforged.neoforge.registries.DeferredRegister
+import java.util.function.Supplier
+
+object ModBlockEntities {
+    val BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, LogisticsMod.MODID)
+
+    val stockManifestCompilerBlockEntityType = BLOCK_ENTITIES.register("stock_manifest_compiler", Supplier {
+        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+        BlockEntityType.Builder.of(
+            ::StockManifestCompilerBlockEntity, ModBlocks.stockManifestCompilerBlock.get()
+        ).build(null)
+    })
+
+    val stockManifestReaderBlockEntityType = BLOCK_ENTITIES.register("stock_manifest_reader", Supplier {
+        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+        BlockEntityType.Builder.of(
+            ::StockManifestReaderBlockEntity, ModBlocks.stockManifestReaderBlock.get()
+        ).build(null)
+    })
+
+
+    fun register(eventBus: IEventBus) {
+        BLOCK_ENTITIES.register(eventBus)
+    }
+}
