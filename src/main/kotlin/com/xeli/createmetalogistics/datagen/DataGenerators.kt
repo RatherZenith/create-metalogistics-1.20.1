@@ -23,17 +23,17 @@ object DataGenerators {
         val existingFileHelper = event.existingFileHelper
         val lookupProvider = event.lookupProvider
 
-        /*generator.add(ModBlockStateProvider(packOutput, existingFileHelper))
+        generator.add(ModBlockStateProvider(packOutput, existingFileHelper))
         val blockTagGenerator = ModBlockTagGenerator(packOutput, lookupProvider, existingFileHelper)
-            .also{generator.add(it)}*/
+            .also{generator.add(it)}
 
         generator.add(
             LootTableProvider(packOutput, Collections.emptySet(),
             listOf(LootTableProvider.SubProviderEntry(::ModBlockLootTableProvider, LootContextParamSets.BLOCK)), lookupProvider)
         )
 
-        /*
+
         generator.add(ModItemModelProvider(packOutput, existingFileHelper))
-        generator.add(ModRecipeProvider(packOutput, lookupProvider))*/
+        generator.add(ModRecipeProvider(packOutput, lookupProvider))
     }
 }

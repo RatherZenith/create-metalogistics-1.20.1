@@ -1,8 +1,11 @@
 package com.xeli.createmetalogistics.datagen
 
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.block.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
+import net.minecraft.tags.BlockTags
+import net.minecraft.world.level.block.Block
 import net.neoforged.neoforge.common.data.BlockTagsProvider
 import net.neoforged.neoforge.common.data.ExistingFileHelper
 import java.util.concurrent.CompletableFuture
@@ -13,8 +16,13 @@ class ModBlockTagGenerator(
 ) :
     BlockTagsProvider(output, lookupProvider, LogisticsMod.MODID, existingFileHelper) {
     override fun addTags(provider: HolderLookup.Provider) {
-        /*tag(BlockTags.MINEABLE_WITH_PICKAXE).add<Block>(
-
-        )*/
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
+            ModBlocks.stockManifestReaderBlock.get(),
+            ModBlocks.stockManifestCompilerBlock.get()
+        )
+        tag(BlockTags.MINEABLE_WITH_AXE).add(
+            ModBlocks.stockManifestReaderBlock.get(),
+            ModBlocks.stockManifestCompilerBlock.get()
+        )
     }
 }

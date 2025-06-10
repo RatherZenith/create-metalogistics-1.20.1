@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "createmetalogistics:block/stock_manifest_reader",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "createmetalogistics:block/stock_manifest_reader",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "createmetalogistics:block/stock_manifest_reader"
+    },
+    "facing=south": {
+      "model": "createmetalogistics:block/stock_manifest_reader",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "createmetalogistics:block/stock_manifest_reader",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "createmetalogistics:block/stock_manifest_reader",
+      "y": 270
+    }
+  }
+}

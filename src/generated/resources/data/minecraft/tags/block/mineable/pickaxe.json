@@ -1,0 +1,6 @@
+{
+  "values": [
+    "createmetalogistics:stock_manifest_reader",
+    "createmetalogistics:stock_manifest_compiler"
+  ]
+}

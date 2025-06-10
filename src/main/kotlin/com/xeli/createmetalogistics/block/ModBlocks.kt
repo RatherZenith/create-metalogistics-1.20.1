@@ -2,11 +2,13 @@ package com.xeli.createmetalogistics.block
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
+import net.minecraft.advancements.critereon.BlockPredicate
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockBehaviour
+import net.minecraft.world.level.block.state.predicate.BlockStatePredicate
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.registries.DeferredBlock
 import net.neoforged.neoforge.registries.DeferredRegister
@@ -19,7 +21,7 @@ object ModBlocks {
         StockManifestCompilerBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
-            )
+            ).noOcclusion()
         )
     }
 
@@ -35,7 +37,7 @@ object ModBlocks {
         StockManifestReaderBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
-            )
+            ).noOcclusion()
         )
     }
 

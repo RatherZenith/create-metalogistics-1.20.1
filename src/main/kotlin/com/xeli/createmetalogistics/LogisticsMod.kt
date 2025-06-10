@@ -2,13 +2,12 @@ package com.xeli.createmetalogistics
 
 import com.mojang.logging.LogUtils
 import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.block.StockManifestCompilerBlock
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
+import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
-import com.xeli.createmetalogistics.component.ModDataComponents
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -17,8 +16,6 @@ import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
-import net.neoforged.neoforge.capabilities.Capabilities
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.server.ServerStartingEvent
 

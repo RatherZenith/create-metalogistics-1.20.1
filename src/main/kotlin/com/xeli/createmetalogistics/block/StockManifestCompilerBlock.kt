@@ -1,5 +1,6 @@
 package com.xeli.createmetalogistics.block
 
+import com.mojang.serialization.MapCodec
 import com.mojang.serialization.codecs.ListCodec
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packager.PackagerBlock
@@ -9,15 +10,19 @@ import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.phys.shapes.CollisionContext
+import net.minecraft.world.phys.shapes.VoxelShape
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<whatever>
-class StockManifestCompilerBlock(properties: Properties): DirectionalPeripheralBlock(properties), IBE<StockManifestCompilerBlockEntity>, IWrenchable {
+class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(properties), IBE<StockManifestCompilerBlockEntity>, IWrenchable {
     init {
         this.registerDefaultState(
             stateDefinition.any()
@@ -31,6 +36,14 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalPeripheralB
             POWERED
         )
     }
+
+    override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
+        return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
+    }
+
+    val CODEC = simpleCodec(::StockManifestReaderBlock)
+    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
+
     override fun getBlockEntityClass(): Class<StockManifestCompilerBlockEntity> {
         return StockManifestCompilerBlockEntity::class.java
     }

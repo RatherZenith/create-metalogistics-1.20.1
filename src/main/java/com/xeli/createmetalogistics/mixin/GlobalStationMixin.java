@@ -2,14 +2,19 @@ package com.xeli.createmetalogistics.mixin;
 
 import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.station.GlobalStation;
+import com.xeli.createmetalogistics.ChunkLoader;
 import com.xeli.createmetalogistics.LogisticsMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.world.chunk.ForcedChunkManager;
+import net.neoforged.neoforge.common.world.chunk.TicketController;
+import net.neoforged.neoforge.common.world.chunk.TicketHelper;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -46,11 +51,15 @@ public abstract class GlobalStationMixin {
         if(level instanceof ServerLevel serverLevel) {
             for (Map.Entry<BlockPos, GlobalStation.GlobalPackagePort> entry : station.connectedPorts.entrySet()) {
                 BlockPos pos = entry.getKey();
+                // ChunkLoader.Companion.onStationChunkloaderLoaded(serverLevel, pos, 20 * 60 * 5);
                 // Load chunk
                 serverLevel.getChunkSource().addRegionTicket(MY_TICKET, new ChunkPos(pos), 3, pos);
                 // Required to load chunks in a dimension with no players
                 serverLevel.resetEmptyTime();
-                LogisticsMod.Companion.getLOGGER().info("Loading a chunk at " + pos + " in dimension " + serverLevel.dimension().location());
+                // TODO: Create a class that resets empty time on each dimensions every server tick
+                // while there is an active ticket
+
+                
                 // ForcedChunkManager.writeModForcedChunks();
                 // Create.RAILWAYS.markTracksDirty();
             }
@@ -65,4 +74,5 @@ public abstract class GlobalStationMixin {
     }
 
     private static final TicketType<BlockPos> MY_TICKET = TicketType.create("postbox", Vec3i::compareTo, 20 * 60 * 5);
+
 }

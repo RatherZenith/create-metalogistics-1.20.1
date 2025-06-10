@@ -1,3 +1,17 @@
 {
+  "block.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
+  "block.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
+  "block.createmetalogistics.compiler_expander": "Compiler Expansion Module",
+  "block.createmetalogistics.station_chunk_loader": "Train Station Chunk Loader",
 
+  "itemGroup.createmetalogistics": "Create: Meta Logistics",
+
+  "item.createmetalogistics.manifest": "Stock Manifest",
+  "item.createmetalogistics.ticket": "Item Request Ticket",
+  "message.createmetalogistics.ticket1": "Encoded stacks: %d",
+  "message.createmetalogistics.ticket2": "Forwarding address: \"%s\"",
+  "message.createmetalogistics.ticket_list": "%s x%d",
+
+  "message.createmetalogistics.manifest1": "Encoded %d/%d item types",
+  "message.createmetalogistics.manifest_list": "%s x%d"
 }

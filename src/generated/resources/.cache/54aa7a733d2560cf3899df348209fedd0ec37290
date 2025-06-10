@@ -1,0 +1,5 @@
+// 1.21.1	2025-06-09T18:44:31.8390989	Block States: createmetalogistics
+34d8ab492d23c412efc16301110ba3889ba812c2 assets/createmetalogistics/blockstates/stock_manifest_compiler.json
+ecc594cc60819c6d073a1130a6f67743f643921e assets/createmetalogistics/blockstates/stock_manifest_reader.json
+ca5519817274779626650d85f9e83f02d5a10b78 assets/createmetalogistics/models/item/stock_manifest_compiler.json
+6d93dc235959c3cd4cc55b01cb9731b5575e6914 assets/createmetalogistics/models/item/stock_manifest_reader.json
