@@ -51,17 +51,8 @@ public abstract class GlobalStationMixin {
         if(level instanceof ServerLevel serverLevel) {
             for (Map.Entry<BlockPos, GlobalStation.GlobalPackagePort> entry : station.connectedPorts.entrySet()) {
                 BlockPos pos = entry.getKey();
-                // ChunkLoader.Companion.onStationChunkloaderLoaded(serverLevel, pos, 20 * 60 * 5);
-                // Load chunk
-                serverLevel.getChunkSource().addRegionTicket(MY_TICKET, new ChunkPos(pos), 3, pos);
-                // Required to load chunks in a dimension with no players
-                serverLevel.resetEmptyTime();
-                // TODO: Create a class that resets empty time on each dimensions every server tick
-                // while there is an active ticket
 
-                
-                // ForcedChunkManager.writeModForcedChunks();
-                // Create.RAILWAYS.markTracksDirty();
+                ChunkLoader.Companion.addServerLevelAndTicket(serverLevel, new ChunkPos(pos), 3, pos);
             }
         } else {
             LogisticsMod.Companion.getLOGGER().info("Serverlevel not found, not adding chunkloading tickets");
@@ -73,6 +64,5 @@ public abstract class GlobalStationMixin {
         }
     }
 
-    private static final TicketType<BlockPos> MY_TICKET = TicketType.create("postbox", Vec3i::compareTo, 20 * 60 * 5);
 
 }

@@ -1,18 +1,18 @@
 package com.xeli.createmetalogistics
 
 import net.minecraft.core.BlockPos
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.core.Vec3i
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.TickTask
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.TicketType
 import net.minecraft.world.level.ChunkPos
-import net.neoforged.neoforge.common.world.chunk.RegisterTicketControllersEvent
-import net.neoforged.neoforge.common.world.chunk.TicketController
+import net.neoforged.neoforge.event.tick.ServerTickEvent
 
 class ChunkLoader {
     companion object {
-        private inline fun MinecraftServer.task(durationInTicks: Int, noinline callback: () -> Unit) = doRunTask(TickTask(durationInTicks, callback))
-        fun onStationChunkloaderLoaded(level: ServerLevel, pos: BlockPos, durationInTicks: Int = 20 * 60 * 5) {
+        private fun MinecraftServer.task(durationInTicks: Int, callback: () -> Unit) = doRunTask(TickTask(durationInTicks, callback))
+        /*fun onStationChunkloaderLoaded(level: ServerLevel, pos: BlockPos, durationInTicks: Int = 20 * 60 * 5) {
             val chunkPos = ChunkPos(pos)
             MY_TICKET_CONTROLLER.forceChunk(level, pos, chunkPos.x, chunkPos.z, true, false)
             level.server.task(durationInTicks) {
@@ -27,5 +27,46 @@ class ChunkLoader {
         fun register(event: RegisterTicketControllersEvent) {
             event.register(MY_TICKET_CONTROLLER)
         }
+         */
+        fun addServerLevelAndTicket(serverLevel: ServerLevel, chunkPos: ChunkPos, distance: Int, pos: BlockPos) {
+            // Load chunk
+            serverLevel.chunkSource.addRegionTicket(MY_TICKET, ChunkPos(pos), 3, pos)
+            // Required to load chunks in a dimension with no players
+            serverLevel.resetEmptyTime()
+            resetEmptyTimeTasksInLevels.getOrPut(serverLevel, ::mutableSetOf)
+                .also {
+                    set ->
+                    val myTask = TimeTask(time = timeToKeepLoaded, level = serverLevel)
+                    set.add(myTask)
+                    set.removeIf {it.time < myTask.time}
+                }
+
+        }
+        private class TimeTask(var time: Int, val level: ServerLevel) {
+            fun tick() {
+                time--
+                level.resetEmptyTime()
+            }
+            fun shouldRemove() = time <= 0
+        }
+        private val resetEmptyTimeTasksInLevels: MutableMap<ServerLevel, MutableSet<TimeTask>> = mutableMapOf()
+
+        fun onServerTick(event: ServerTickEvent.Post) {
+            for((level, levelSet) in resetEmptyTimeTasksInLevels) {
+                val wasRemoved = levelSet.removeIf {
+                    task ->
+                    task.tick()
+                    return@removeIf task.shouldRemove()
+                }
+                if(wasRemoved) {
+                    LogisticsMod.LOGGER.info("Last TimeTask was removed from dimension ${level.dimension().location()}")
+                }
+            }
+        }
+        var timeToKeepLoaded = 20 * 60 * 5
+        private val MY_TICKET: TicketType<BlockPos> = TicketType.create(
+            "station_keep_loaded", Vec3i::compareTo, timeToKeepLoaded
+        )
+
     }
 }

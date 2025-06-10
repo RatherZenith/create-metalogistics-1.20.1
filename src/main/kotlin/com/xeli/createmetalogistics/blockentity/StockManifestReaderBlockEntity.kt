@@ -1,5 +1,6 @@
 package com.xeli.createmetalogistics.blockentity
 
+import com.mojang.serialization.Codec
 import com.simibubi.create.AllBlockEntityTypes
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.content.logistics.BigItemStack
@@ -15,13 +16,19 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.ownerOptional
 import net.createmod.catnip.data.Pair
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
+import net.minecraft.core.UUIDUtil
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
+import net.minecraft.nbt.Tag
+import net.minecraft.resources.RegistryOps
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
@@ -33,6 +40,8 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.IItemHandler
 import net.neoforged.neoforge.items.ItemStackHandler
 import org.apache.commons.lang3.mutable.MutableBoolean
+import java.util.*
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.min
 
 class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
@@ -41,6 +50,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     state
 ) {
     private var summary: InventorySummary = InventorySummary()
+    private var originFreqId: UUID? = null
     private var storedTickets: MutableList<TicketData> = mutableListOf()
     private var inventory: ItemStackHandler = object: ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
@@ -74,22 +84,12 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
 
-        val encoder = registries.createSerializationContext(NbtOps.INSTANCE)
-        run {
-            val decoded = tag.get("QueuedTickets").let {
-                TicketData.CODEC.listOf().decode(encoder, it).result()
+        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+            tag.get("QueuedTickets").runIfPresent(TicketData.CODEC.listOf()) {
+                storedTickets = it.toMutableList()
             }
-            if(decoded.isPresent) {
-                storedTickets = decoded.get().first.toMutableList()
-            }
-        }
-        run {
-            val decoded = tag.get("Manifest").let {
-                BigItemStack.CODEC.listOf().decode(encoder, it).result()
-            }
-            if(decoded.isPresent) {
-                summary.addAllBigItemStacks(decoded.get().first)
-            }
+            tag.get("Manifest").runIfPresent(BigItemStack.CODEC.listOf(), summary::addAllBigItemStacks)
+            tag.get("ManifestOriginFreqId").runIfPresent(UUIDUtil.CODEC, ::originFreqId::set)
         }
         inventory.deserializeNBT(registries, tag)
     }
@@ -97,13 +97,14 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.write(tag, registries, clientPacket)
 
-        val encoder = registries.createSerializationContext(NbtOps.INSTANCE)
-        tag.put("QueuedTickets",
-            TicketData.CODEC.listOf().encode(storedTickets, encoder, encoder.empty()).result().get()
-        )
-        tag.put("Manifest",
-            BigItemStack.CODEC.listOf().encode(summary.stacks, encoder, encoder.empty()).result().get()
-        )
+        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+            tag.store("QueuedTickets", TicketData.CODEC.listOf(), storedTickets)
+            tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks)
+        }
+
+        originFreqId?.let{
+            tag.putUUID("ManifestOriginFreqId", it)
+        }
         tag.put("inventory", inventory.serializeNBT(registries))
     }
 
@@ -120,6 +121,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
         if(manifestItem.`is`(ModItems.manifestItem)) {
             val data = manifestItem.get(ModDataComponents.MANIFEST)
+            originFreqId = data?.originNetworkId?.getOrNull()
             summary = InventorySummary().also {
                 if(data != null) {
                     for(item in data.list) {
@@ -137,6 +139,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             val itemStack = ItemStack(ModItems.ticketItem.get())
             itemStack.set(ModDataComponents.TICKET, ticket)
             inventory.setStackInSlot(0, itemStack)
+            level?.playSound(null, blockPos, SoundEvents.VILLAGER_WORK_LIBRARIAN, SoundSource.BLOCKS, 1.0f, 1.0f)
         }
     }
 
@@ -176,7 +179,12 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         val mergedRequests = PartialMergedRequests(requests)
             // .also{it.debugPrint()}
         takeItemsFromSummary(mergedRequests)
-        storedTickets.add(TicketData(mergedRequests.items, mergedRequests.address))
+        storedTickets.add(TicketData(
+            mergedRequests.items,
+            mergedRequests.address,
+            originNetworkId = Optional.ofNullable(originFreqId),
+            requestNetworkOwnerId = behaviour.ownerOptional
+        ))
         return true
     }
 

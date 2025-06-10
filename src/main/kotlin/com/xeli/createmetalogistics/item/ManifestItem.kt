@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.item
 
-import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.foundation.mixin.accessor.NbtAccounterAccessor
 import com.xeli.createmetalogistics.component.ModDataComponents
 import io.netty.buffer.Unpooled
@@ -23,7 +22,12 @@ class ManifestItem(settings: Properties): Item(settings) {
     ) {
         stack.get(ModDataComponents.MANIFEST)?.let {
             manifestData ->
-            tooltipComponents.add(Component.literal("Encoded ${manifestData.list.size}/${manifestData.total} item types"))
+            tooltipComponents.add(Component.literal("Encoded ${manifestData.list.size}/${manifestData.sourceSize} item types"))
+
+            if(tooltipFlag.hasAltDown()) {
+                tooltipComponents.add(Component.literal("Manifest origin ID: ${manifestData.originNetworkId.forTooltip()}"))
+            }
+
             val maxItems = if(tooltipFlag.hasShiftDown()) 10 else 1
             val itemRange = min(maxItems, manifestData.list.size)
             for(i in 0 until itemRange) {

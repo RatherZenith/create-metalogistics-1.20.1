@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
+import kotlin.jvm.optionals.getOrNull
 import kotlin.math.min
 
 class TicketItem(settings: Properties): Item(settings) {
@@ -27,6 +28,12 @@ class TicketItem(settings: Properties): Item(settings) {
                 }
             }
             tooltipComponents.add(Component.literal("Forwarding address: \"${ticketData.packageAddress}\""))
+            if(tooltipFlag.hasAltDown()) {
+                tooltipComponents.add(Component.literal("Network owner ID (if locked): ${ticketData.requestNetworkOwnerId.forTooltipLong()}"))
+            }
+            if(tooltipFlag.hasAltDown()) {
+                tooltipComponents.add(Component.literal("Manifest origin ID: ${ticketData.originNetworkId.forTooltipLong()}"))
+            }
             val maxItems = if(tooltipFlag.hasShiftDown()) 10 else 1
             val itemRange = min(maxItems, ticketData.list.size)
             for(i in 0 until itemRange) {

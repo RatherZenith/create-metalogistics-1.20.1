@@ -10,6 +10,7 @@ import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.data.recipes.ShapedRecipeBuilder
 import net.minecraft.data.recipes.ShapelessRecipeBuilder
+import net.minecraft.world.item.Items
 import net.neoforged.neoforge.common.conditions.IConditionBuilder
 import java.util.concurrent.CompletableFuture
 
@@ -23,19 +24,26 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .define('L', AllBlocks.STOCK_LINK.asItem())
             .define('B', AllItems.BELT_CONNECTOR.asItem())
             .define('C', AllBlocks.BRASS_CASING.asItem())
+            .unlockedBy(getHasName(AllBlocks.STOCK_LINK), has(AllBlocks.STOCK_LINK))
             .save(output)
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.stockManifestCompilerBlock.asItem())
-            .pattern("F")
-            .pattern("C")
-            .define('F', AllBlocks.FACTORY_GAUGE.asItem())
-            .define('C', AllBlocks.BRASS_CASING.asItem())
+            .pattern(" r ")
+            .pattern("aBa")
+            .pattern(" C ")
+            .define('r', Items.REDSTONE)
+            .define('a', AllItems.BELT_CONNECTOR.asItem())
+            .define('B', AllBlocks.STOCK_LINK.asItem())
+            .define('C', AllItems.BRASS_SHEET.asItem())
+            .unlockedBy(getHasName(AllBlocks.STOCK_LINK), has(AllBlocks.STOCK_LINK))
             .save(output)
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.stockManifestReaderBlock)
             .requires(ModBlocks.stockManifestReaderBlock)
+            .unlockedBy(getHasName(ModBlocks.stockManifestReaderBlock), has(ModBlocks.stockManifestReaderBlock))
             .save(output, "stock_manifest_reader_clear")
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.stockManifestCompilerBlock)
             .requires(ModBlocks.stockManifestCompilerBlock)
+            .unlockedBy(getHasName(ModBlocks.stockManifestCompilerBlock), has(ModBlocks.stockManifestCompilerBlock))
             .save(output, "stock_manifest_compiler_clear")
     }
 }
