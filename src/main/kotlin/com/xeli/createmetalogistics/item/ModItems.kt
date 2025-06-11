@@ -25,7 +25,7 @@ object ModItems {
         LogisticallyLinkedBlockItem(ModBlocks.stockManifestCompilerBlock.get(), Item.Properties())
     }
     val stationChunkLoaderBlockItem = ITEMS.registerItem("station_chunk_loader") {
-        BlockItem(ModBlocks.stationChunkLoader.get(), Item.Properties())
+        StationChunkLoaderBlockItem(ModBlocks.stationChunkLoader.get(), Item.Properties())
     }
     val compilerExpanderBlockItem = ITEMS.registerItem("compiler_expander") {
         BlockItem(ModBlocks.compilerExpanderBlock.get(), Item.Properties())

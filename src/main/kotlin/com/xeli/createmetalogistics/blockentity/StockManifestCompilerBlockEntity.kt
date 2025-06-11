@@ -77,7 +77,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.write(tag, registries, clientPacket)
 
-        registries.createSerializationContext(NbtOps.INSTANCE)
+        // registries.createSerializationContext(NbtOps.INSTANCE)
         tag.putInt("SecurityPolicy", securityPolicy.ordinal)
         tag.put("inventory", inventory.serializeNBT(registries))
     }

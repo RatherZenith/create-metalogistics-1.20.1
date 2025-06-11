@@ -18,7 +18,8 @@ class ModBlockTagGenerator(
     override fun addTags(provider: HolderLookup.Provider) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
             ModBlocks.stockManifestReaderBlock.get(),
-            ModBlocks.stockManifestCompilerBlock.get()
+            ModBlocks.stockManifestCompilerBlock.get(),
+            ModBlocks.stationChunkLoader.get()
         )
         tag(BlockTags.MINEABLE_WITH_AXE).add(
             ModBlocks.stockManifestReaderBlock.get(),

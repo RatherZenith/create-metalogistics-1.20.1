@@ -25,6 +25,13 @@ object ModBlockEntities {
         ).build(null)
     })
 
+    val stationChunkLoaderBlockEntityType = BLOCK_ENTITIES.register("station_chunkloader", Supplier {
+        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+        BlockEntityType.Builder.of(
+            ::StationChunkLoaderBlockEntity, ModBlocks.stationChunkLoader.get()
+        ).build(null)
+    })
+
 
     fun register(eventBus: IEventBus) {
         BLOCK_ENTITIES.register(eventBus)

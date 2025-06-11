@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics.datagen
 
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.AllItems
+import com.simibubi.create.foundation.data.recipe.MechanicalCraftingRecipeBuilder
 import com.xeli.createmetalogistics.block.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
@@ -11,6 +12,7 @@ import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.data.recipes.ShapedRecipeBuilder
 import net.minecraft.data.recipes.ShapelessRecipeBuilder
 import net.minecraft.world.item.Items
+import net.minecraft.world.level.block.Blocks
 import net.neoforged.neoforge.common.conditions.IConditionBuilder
 import java.util.concurrent.CompletableFuture
 
@@ -45,5 +47,24 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .requires(ModBlocks.stockManifestCompilerBlock)
             .unlockedBy(getHasName(ModBlocks.stockManifestCompilerBlock), has(ModBlocks.stockManifestCompilerBlock))
             .save(output, "stock_manifest_compiler_clear")
+
+        MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoader)
+            .patternLine("bbb")
+            .patternLine(" e ")
+            .patternLine(" c ")
+            .patternLine("bbb")
+            .key('b', Blocks.SOUL_SAND)
+            .key('e', Items.ENDER_PEARL)
+            .key('c', AllBlocks.RAILWAY_CASING)
+            .build(output, "station_chunk_loader_1")
+        MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoader)
+            .patternLine("bbb")
+            .patternLine(" c ")
+            .patternLine(" e ")
+            .patternLine("bbb")
+            .key('b', Blocks.SOUL_SAND)
+            .key('e', Items.ENDER_PEARL)
+            .key('c', AllBlocks.RAILWAY_CASING)
+            .build(output, "station_chunk_loader_2")
     }
 }

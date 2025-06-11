@@ -67,5 +67,7 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             model = blockResourceLocation("block/stock_manifest_compiler")
         )
         itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
+        simpleBlock(ModBlocks.stationChunkLoader.get())
+        itemModels().simpleBlockItem(ModBlocks.stationChunkLoader.get())
     }
 }

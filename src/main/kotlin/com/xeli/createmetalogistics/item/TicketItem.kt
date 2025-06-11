@@ -39,6 +39,7 @@ class TicketItem(settings: Properties): Item(settings) {
             for(i in 0 until itemRange) {
                 val bigItemStack = ticketData.list[i]
                 tooltipComponents.add(Component.literal("  ").append(bigItemStack.stack.hoverName).append(" x${bigItemStack.count}").withStyle(ChatFormatting.DARK_GRAY))
+                bigItemStack.stack.hoverName.plainCopy()
             }
             if(ticketData.list.size > maxItems) {
                 tooltipComponents.add(Component.literal("  ...").withStyle(ChatFormatting.DARK_GRAY))
