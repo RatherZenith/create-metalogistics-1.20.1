@@ -1,9 +1,11 @@
-// 1.21.1	2025-06-10T16:29:20.2209849	Recipes
+// 1.21.1	2025-06-11T13:07:39.6644495	Recipes
 cd05f78a3920914926418a654f035b36d212ea31 data/createmetalogistics/advancement/recipes/misc/stock_manifest_compiler.json
 6a6de00d20f8bad87eea66ef1f000c74c8d49531 data/createmetalogistics/advancement/recipes/misc/stock_manifest_reader.json
 461dae095a2e712930245aaacecfed21cfdd4660 data/createmetalogistics/recipe/stock_manifest_compiler.json
 1cbc4e98e9738311e0e65888d38ffdd843522b79 data/createmetalogistics/recipe/stock_manifest_reader.json
 2bb5c86d8bba2ad5810a2c64c95e21de48bfe844 data/minecraft/advancement/recipes/misc/stock_manifest_compiler_clear.json
 ac46223daee1856f3a8d88f497f987fabbb06da5 data/minecraft/advancement/recipes/misc/stock_manifest_reader_clear.json
+469f6bd9470e57edc59b773ed5c5e62db7f6f018 data/minecraft/recipe/station_chunk_loader_1.json
+a9f7f91ee39d28fde5d19a20d4e911ad684ff17e data/minecraft/recipe/station_chunk_loader_2.json
 20feff0f62e904cb85a2a6754bdf193d833b2a64 data/minecraft/recipe/stock_manifest_compiler_clear.json
 d27d6ab79dea5959b1acc027b0ea20731f99436f data/minecraft/recipe/stock_manifest_reader_clear.json

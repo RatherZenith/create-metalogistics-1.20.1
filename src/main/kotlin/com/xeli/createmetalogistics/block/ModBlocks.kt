@@ -42,7 +42,7 @@ object ModBlocks {
     }
 
     val stationChunkLoader = BLOCKS.registerBlock("station_chunk_loader") {
-        Block(
+        StationChunkLoaderBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
             )
