@@ -77,7 +77,7 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             return builder.build()
         }
         return getVariantBuilder(block)
-            .forProperties(::propertyHandler, DirectionalBlock.FACING)
+            .forProperties(::propertyHandler, DirectionalBlock.FACING, BlockStateProperties.POWERED)
     }
 
     fun VariantBlockStateBuilder.forProperties(mapper: java.util.function.Function<BlockState, Array<out ConfiguredModel>>, vararg properties: Property<*>): VariantBlockStateBuilder {
@@ -98,7 +98,7 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             model_on = blockResourceLocation("block/stock_manifest_compiler_active")
         )
         itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
-        // simpleBlock(ModBlocks.stationChunkLoader.get())
+        simpleBlock(ModBlocks.stationChunkLoader.get(), models().getExistingFile(ModBlocks.stationChunkLoader.id))
         itemModels().simpleBlockItem(ModBlocks.stationChunkLoader.get())
     }
 }

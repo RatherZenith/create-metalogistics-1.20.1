@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "createmetalogistics:block/station_chunk_loader"
+    }
+  }
+}

@@ -46,6 +46,9 @@ object ModBlocks {
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
             )
+                .noOcclusion()
+                // .forceSolidOff()
+                .isViewBlocking{state, getter, pos -> false}
         )
     }
 
