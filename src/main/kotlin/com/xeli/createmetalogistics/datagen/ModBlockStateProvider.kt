@@ -97,6 +97,10 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             model_off = blockResourceLocation("block/stock_manifest_compiler"),
             model_on = blockResourceLocation("block/stock_manifest_compiler_active")
         )
+        /*createRotatableBlock(
+            ModBlocks.stockManifestCompilerBlock.get(),
+            model = blockResourceLocation("block/stock_manifest_compiler")
+        )*/
         itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
         simpleBlock(ModBlocks.stationChunkLoader.get(), models().getExistingFile(ModBlocks.stationChunkLoader.id))
         itemModels().simpleBlockItem(ModBlocks.stationChunkLoader.get())

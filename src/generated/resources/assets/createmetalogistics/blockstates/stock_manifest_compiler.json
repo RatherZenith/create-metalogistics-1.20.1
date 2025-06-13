@@ -1,49 +1,26 @@
 {
   "variants": {
-    "facing=down,powered=false": {
+    "facing=down": {
       "model": "createmetalogistics:block/stock_manifest_compiler",
       "x": 90
     },
-    "facing=down,powered=true": {
-      "model": "createmetalogistics:block/stock_manifest_compiler_active",
-      "x": 90
-    },
-    "facing=east,powered=false": {
+    "facing=east": {
       "model": "createmetalogistics:block/stock_manifest_compiler",
       "y": 90
     },
-    "facing=east,powered=true": {
-      "model": "createmetalogistics:block/stock_manifest_compiler_active",
-      "y": 90
-    },
-    "facing=north,powered=false": {
+    "facing=north": {
       "model": "createmetalogistics:block/stock_manifest_compiler"
     },
-    "facing=north,powered=true": {
-      "model": "createmetalogistics:block/stock_manifest_compiler_active"
-    },
-    "facing=south,powered=false": {
+    "facing=south": {
       "model": "createmetalogistics:block/stock_manifest_compiler",
       "y": 180
     },
-    "facing=south,powered=true": {
-      "model": "createmetalogistics:block/stock_manifest_compiler_active",
-      "y": 180
-    },
-    "facing=up,powered=false": {
+    "facing=up": {
       "model": "createmetalogistics:block/stock_manifest_compiler",
       "x": 270
     },
-    "facing=up,powered=true": {
-      "model": "createmetalogistics:block/stock_manifest_compiler_active",
-      "x": 270
-    },
-    "facing=west,powered=false": {
+    "facing=west": {
       "model": "createmetalogistics:block/stock_manifest_compiler",
-      "y": 270
-    },
-    "facing=west,powered=true": {
-      "model": "createmetalogistics:block/stock_manifest_compiler_active",
       "y": 270
     }
   }
