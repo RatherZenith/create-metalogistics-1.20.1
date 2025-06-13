@@ -2,12 +2,14 @@ package com.xeli.createmetalogistics.datagen
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.block.StockManifestCompilerBlock
 import net.minecraft.core.Direction
 import net.minecraft.data.PackOutput
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.Property
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel
@@ -50,6 +52,34 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             .forProperties(::propertyHandler, DirectionalBlock.FACING)
     }
 
+    private fun createCompilerBlock(block: Block, model_off: ResourceLocation, model_on: ResourceLocation): VariantBlockStateBuilder {
+        fun propertyHandler(blockState: BlockState): Array<out ConfiguredModel> {
+            val facing = blockState.getValue(DirectionalBlock.FACING)
+            val modelFile = if(blockState.getValue(BlockStateProperties.POWERED)) {
+                models().getExistingFile(model_on)
+            } else {
+                models().getExistingFile(model_off)
+            }
+            val builder = ConfiguredModel.builder()
+                .modelFile(modelFile)
+            when {
+                facing.axis != Direction.Axis.Y -> {
+                    builder.rotationY(facing.Rotation())
+                }
+                facing == Direction.UP -> {
+                    builder.rotationX(270)
+                }
+                facing == Direction.DOWN -> {
+                    builder.rotationX(90)
+                }
+            }
+
+            return builder.build()
+        }
+        return getVariantBuilder(block)
+            .forProperties(::propertyHandler, DirectionalBlock.FACING)
+    }
+
     fun VariantBlockStateBuilder.forProperties(mapper: java.util.function.Function<BlockState, Array<out ConfiguredModel>>, vararg properties: Property<*>): VariantBlockStateBuilder {
         val allProperties = this.owner.stateDefinition.possibleStates.first().properties
         val propertiesToExclude = allProperties - properties
@@ -62,12 +92,13 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             model = blockResourceLocation("block/stock_manifest_reader")
         )
         itemModels().simpleBlockItem(ModBlocks.stockManifestReaderBlock.get())
-        createRotatableBlock(
+        createCompilerBlock(
             ModBlocks.stockManifestCompilerBlock.get(),
-            model = blockResourceLocation("block/stock_manifest_compiler")
+            model_off = blockResourceLocation("block/stock_manifest_compiler"),
+            model_on = blockResourceLocation("block/stock_manifest_compiler_active")
         )
         itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
-        simpleBlock(ModBlocks.stationChunkLoader.get())
+        // simpleBlock(ModBlocks.stationChunkLoader.get())
         itemModels().simpleBlockItem(ModBlocks.stationChunkLoader.get())
     }
 }

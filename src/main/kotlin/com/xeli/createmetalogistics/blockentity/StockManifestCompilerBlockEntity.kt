@@ -1,5 +1,6 @@
 package com.xeli.createmetalogistics.blockentity
 
+import com.simibubi.create.AllSoundEvents
 import com.simibubi.create.Create
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packager.InventorySummary
@@ -15,6 +16,7 @@ import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
+import net.minecraft.client.resources.sounds.Sound
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
@@ -23,6 +25,8 @@ import net.minecraft.core.component.DataComponentType
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.item.ItemStack
@@ -72,6 +76,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
         securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
         inventory.deserializeNBT(registries, tag)
+        cooldown = tag.getInt("cooldown")
     }
 
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
@@ -80,11 +85,35 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         // registries.createSerializationContext(NbtOps.INSTANCE)
         tag.putInt("SecurityPolicy", securityPolicy.ordinal)
         tag.put("inventory", inventory.serializeNBT(registries))
+        tag.putInt("cooldown", cooldown)
     }
 
     private var cooldown: Int = 0
     // TODO: Add a way to configure security policy to the compiler's menu screen
     private var securityPolicy = SecurityPolicy.SAME_ORIGIN
+
+    override fun tick() {
+        if(cooldown > 10 && cooldown <= 30) {
+            level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
+                AllSoundEvents.SCROLL_VALUE.id,
+                12.0f
+            ), SoundSource.BLOCKS, 0.2f, level!!.random.nextFloat() * 1f + 0.5f)
+            level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
+                SoundEvents.CALCITE_HIT.location,
+                12.0f
+            ), SoundSource.BLOCKS, 0.15f, level!!.random.nextFloat() * 1.95f)
+        }
+        if(cooldown == 1) {
+            level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
+                AllSoundEvents.DESK_BELL_USE.id,
+                8.0f
+            ), SoundSource.BLOCKS, 0.6f, 1.0f)
+        }
+        if(cooldown <= 0) {
+            return
+        }
+        cooldown--
+    }
 
 
     private fun numberOfConnectedExpanderBlocks(): Int {
@@ -131,6 +160,10 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     fun maxEntries() = 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
 
     public fun generateManifest(summary: List<BigItemStack>): Boolean {
+        if(cooldown > 0) {
+            return false
+        }
+
         val limitedRequests = summary.take(maxEntries())
             .also {
                 LogisticsMod.LOGGER.info("Compiler entries: $it")
@@ -150,8 +183,9 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                 originNetworkId = Optional.of(behaviour.freqId)
             )
         )
+
         inventory.setStackInSlot(0, itemStack)
-        level?.playSound(null, blockPos, SoundEvents.VILLAGER_WORK_LIBRARIAN, SoundSource.BLOCKS, 1.0f, 1.0f)
+        cooldown = 80
 
         return true
     }

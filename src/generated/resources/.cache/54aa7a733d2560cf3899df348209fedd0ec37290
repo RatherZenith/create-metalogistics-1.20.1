@@ -1,8 +1,6 @@
-// 1.21.1	2025-06-11T13:06:57.6391415	Block States: createmetalogistics
-6b5e9b9e7bb5ec853855284f8c0bf55eed49770e assets/createmetalogistics/blockstates/station_chunk_loader.json
-34d8ab492d23c412efc16301110ba3889ba812c2 assets/createmetalogistics/blockstates/stock_manifest_compiler.json
+// 1.21.1	2025-06-13T17:36:14.7644561	Block States: createmetalogistics
+1c2217472daf0c90d172dc055d31d0b614d8a89b assets/createmetalogistics/blockstates/stock_manifest_compiler.json
 ecc594cc60819c6d073a1130a6f67743f643921e assets/createmetalogistics/blockstates/stock_manifest_reader.json
-3ffc1d6e64a0f1094138305d3a9c990879da8dac assets/createmetalogistics/models/block/station_chunk_loader.json
 8366e292b3ae715a0dc32a809f7aa9cf01843bcb assets/createmetalogistics/models/item/station_chunk_loader.json
 ca5519817274779626650d85f9e83f02d5a10b78 assets/createmetalogistics/models/item/stock_manifest_compiler.json
 6d93dc235959c3cd4cc55b01cb9731b5575e6914 assets/createmetalogistics/models/item/stock_manifest_reader.json

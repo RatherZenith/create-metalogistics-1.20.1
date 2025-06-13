@@ -120,6 +120,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
     fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
         if(manifestItem.`is`(ModItems.manifestItem)) {
+            level?.playSound(null, blockPos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.08f, 1.0f)
             val data = manifestItem.get(ModDataComponents.MANIFEST)
             originFreqId = data?.originNetworkId?.getOrNull()
             summary = InventorySummary().also {

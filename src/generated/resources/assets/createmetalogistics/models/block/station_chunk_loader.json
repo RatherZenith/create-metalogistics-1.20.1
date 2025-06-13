@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "createmetalogistics:block/station_chunk_loader"
-  }
-}
