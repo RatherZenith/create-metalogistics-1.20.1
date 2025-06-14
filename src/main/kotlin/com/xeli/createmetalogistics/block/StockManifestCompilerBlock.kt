@@ -38,7 +38,9 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
     }
 
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
-        return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
+        return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0).also {
+            LogisticsMod.LOGGER.info("Compiler block shape: $it (empty: ${it.isEmpty})")
+        }
     }
 
     val CODEC = simpleCodec(::StockManifestReaderBlock)
