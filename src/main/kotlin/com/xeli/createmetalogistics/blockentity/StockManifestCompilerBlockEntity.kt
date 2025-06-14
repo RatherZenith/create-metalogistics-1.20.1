@@ -93,6 +93,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     private var securityPolicy = SecurityPolicy.SAME_ORIGIN
 
     override fun tick() {
+        super.tick()
         if(cooldown > 10 && cooldown <= 30) {
             level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
                 AllSoundEvents.SCROLL_VALUE.id,
