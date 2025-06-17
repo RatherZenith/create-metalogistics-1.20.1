@@ -39,7 +39,6 @@ class StationChunkLoaderBlockEntity(
         super.loadAdditional(tag, registries)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
-            LogisticsMod.LOGGER.info("Station chunk loader was loaded with offset $targetRelativePos")
         }
     }
 

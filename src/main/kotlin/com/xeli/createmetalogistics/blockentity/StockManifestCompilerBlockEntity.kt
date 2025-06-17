@@ -191,9 +191,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         }
 
         val limitedRequests = summary.take(maxEntries())
-            .also {
-                LogisticsMod.LOGGER.info("Compiler entries: $it")
-            }
             .map (::removeMetadata)
             .let { list ->
                 ManifestItem.takeFromSourceUntil(list, maxEntries()) {

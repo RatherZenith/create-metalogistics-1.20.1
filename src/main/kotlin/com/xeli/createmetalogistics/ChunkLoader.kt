@@ -47,9 +47,6 @@ object ChunkLoader {
                 task.tick()
                 return@removeIf task.shouldRemove()
             }
-            if(wasRemoved) {
-                LogisticsMod.LOGGER.info("Last TimeTask was removed from dimension ${level.dimension().location()}")
-            }
         }
     }
     var timeToKeepLoaded = 20 * 60 * 5

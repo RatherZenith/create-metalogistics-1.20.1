@@ -76,9 +76,6 @@ public abstract class GlobalStationMixin implements GlobalStationHasChunkloaders
             if(level == null || level.isClientSide()) return;
         }
 
-        LogisticsMod.Companion.getLOGGER().info("Mail transfer mixin running. Connected mail ports: {}", station.connectedPorts.size());
-        LogisticsMod.Companion.getLOGGER().info("Connected loaders: {}", this.connectedLoaders.size());
-
         if(level instanceof ServerLevel serverLevel) {
             for (Map.Entry<BlockPos, ChunkLoader.GlobalChunkLoader> entry : this.connectedLoaders.entrySet()) {
                 BlockPos pos = entry.getKey();
@@ -86,12 +83,7 @@ public abstract class GlobalStationMixin implements GlobalStationHasChunkloaders
                 ChunkLoader.INSTANCE.addServerLevelAndTicket(serverLevel, new ChunkPos(pos), 3, pos);
             }
         } else {
-            LogisticsMod.Companion.getLOGGER().info("Serverlevel not found, not adding chunkloading tickets");
-            if(level == null) {
-                LogisticsMod.Companion.getLOGGER().info("Level null");
-            } else {
-                LogisticsMod.Companion.getLOGGER().info("...{}", level.isClientSide());
-            }
+
         }
     }
 
