@@ -7,25 +7,31 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.ModBlocks
 import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
+import com.xeli.createmetalogistics.screen.custom.CompilerMenu
 import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
+import net.minecraft.util.ByIdMap
+import net.minecraft.world.Containers
+import net.minecraft.world.MenuProvider
+import net.minecraft.world.SimpleContainer
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
@@ -38,24 +44,39 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     ModBlockEntities.stockManifestCompilerBlockEntityType.get(),
     pos,
     state
-) {
+), MenuProvider {
     private var summary: InventorySummary = InventorySummary()
     private var storedTickets: MutableList<TicketData> = mutableListOf()
-    private var inventory: ItemStackHandler = object : ItemStackHandler(2) {
+    public var inventory: ItemStackHandler = object : ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if (slot != 0) return ItemStack.EMPTY
-            return super.extractItem(slot, amount, simulate)
+            return super.extractItem(slot, amount, simulate).also {
+                if(!simulate) {
+                    onContentsChanged(0)
+                }
+            }
+        }
+
+        override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
+            if(slot == 0) {
+                return stack.`is`(ModItems.manifestItem)
+            }
+            return stack.`is`(ModItems.ticketItem)
         }
 
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
-            if (slot != 1) return stack
-            if (!stack.`is`(ModItems.ticketItem)) return stack
+            if (stack.isEmpty) return ItemStack.EMPTY
+            if (!isItemValid(slot, stack)) return stack
+            if(slot != 1) return stack
             if (!simulate) {
-                LogisticsMod.LOGGER.info("Accepting ticket")
-                makeRequest(stack.get(ModDataComponents.TICKET)!!)
+                // accept items
+                if(stack.`is`(ModItems.ticketItem)) {
+                    makeRequest(stack.get(ModDataComponents.TICKET)!!)
+                }
+                onContentsChanged(slot)
             }
+
             return stack.copyWithCount(stack.count - 1)
-            // return super.insertItem(slot, stack, simulate)
         }
 
         override fun onContentsChanged(slot: Int) {
@@ -84,8 +105,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
     private var cooldown: Int = 0
-    // TODO: Add a way to configure security policy to the compiler's menu screen
-    private var securityPolicy = SecurityPolicy.SAME_ORIGIN
+    public var securityPolicy = SecurityPolicy.SAME_ORIGIN
 
     override fun tick() {
         super.tick()
@@ -112,7 +132,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
 
-    private fun numberOfConnectedExpanderBlocks(): Int {
+    /*private fun numberOfConnectedExpanderBlocks(): Int {
         // search for connected expander blocks
         val searchQueue = mutableSetOf<BlockPos>(blockPos)
         val exclude = mutableSetOf<BlockPos>(blockPos)
@@ -128,7 +148,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             }
         }
         return exclude.size
-    }
+    }*/
 
     private fun <T> ItemStack.erase(holder: DeferredHolder<DataComponentType<*>, DataComponentType<T>>): ItemStack =
         copy().also {
@@ -186,6 +206,15 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         return true
     }
 
+    fun drops() {
+        val inv = SimpleContainer(inventory.slots)
+        for(i in 0..inventory.slots) {
+            inv.setItem(i, inventory.getStackInSlot(i))
+        }
+
+        Containers.dropContents(level!!, worldPosition, inv)
+    }
+
     enum class SecurityPolicy(val requiresOwner: Boolean = false, val requiresOrigin: Boolean = false) {
         // For security, players can set 1 of 4 modes;
         // SAME_OWNER means that if the compiler is on a locked network, the ticket must come from a network that's locked
@@ -213,8 +242,20 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             }
             return true
         }
-        open fun getDescription(): Component = TODO("Not yet implemented")
-        open fun getName(): Component = TODO("Not yet implemented")
+        open fun getDescription(): Component = Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}.description")
+        open fun getName(): Component = Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}")
+
+        companion object {
+            val BY_ID = ByIdMap.continuous(
+                SecurityPolicy::ordinal,
+                SecurityPolicy.entries.toTypedArray(),
+                ByIdMap.OutOfBoundsStrategy.ZERO
+            )
+
+            val ID_STREAM_CODEC = ByteBufCodecs.idMapper(
+                BY_ID, SecurityPolicy::ordinal
+            )
+        }
     }
 
     fun makeRequest(ticketData: TicketData) {
@@ -247,6 +288,24 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                     be.inventory
                 }
             )
+        }
+    }
+
+    override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
+        return CompilerMenu(i, inventory, this, securityPolicy)
+    }
+
+    override fun getDisplayName(): Component {
+        return Component.literal("Stock Manifest Compiler")
+    }
+
+    fun playerTryMakeEdit(player: Player, policy: SecurityPolicy) {
+        if(player.canInteractWithBlock(blockPos, 4.0)) {
+            if(behaviour.mayAdministrate(player)) {
+                this.securityPolicy = policy
+            } else {
+                player.displayClientMessage(Component.literal("Compiler block access denied"), false)
+            }
         }
     }
 }

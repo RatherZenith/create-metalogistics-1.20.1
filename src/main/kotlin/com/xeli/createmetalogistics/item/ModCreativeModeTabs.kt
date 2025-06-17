@@ -23,7 +23,7 @@ object ModCreativeModeTabs {
                 output.accept(ModBlocks.stockManifestCompilerBlock)
                 output.accept(ModBlocks.stockManifestReaderBlock)
                 output.accept(ModBlocks.stationChunkLoader)
-                output.accept(ModBlocks.compilerExpanderBlock)
+                // output.accept(ModBlocks.compilerExpanderBlock)
             }
             .build()
     })

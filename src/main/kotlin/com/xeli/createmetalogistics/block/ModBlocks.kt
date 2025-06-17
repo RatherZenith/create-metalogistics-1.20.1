@@ -23,13 +23,13 @@ object ModBlocks {
         )
     }
 
-    val compilerExpanderBlock: DeferredBlock<Block> = BLOCKS.registerBlock("compiler_expander") {
+    /* val compilerExpanderBlock: DeferredBlock<Block> = BLOCKS.registerBlock("compiler_expander") {
         Block(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
             )
         )
-    }
+    } */
 
     val stockManifestReaderBlock: DeferredBlock<StockManifestReaderBlock> = BLOCKS.registerBlock("stock_manifest_reader") {
         StockManifestReaderBlock(

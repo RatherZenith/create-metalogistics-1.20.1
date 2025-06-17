@@ -23,6 +23,8 @@ import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
+import net.minecraft.world.Containers
+import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
@@ -53,9 +55,12 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             if(!simulate) {
                 LogisticsMod.LOGGER.info("Storing manifest data in block")
                 replaceSummaryFromManifest(manifestItem = stack)
-                this.onContentsChanged(slot)
             }
-            val returnStack = stack.copyWithCount(stack.count - 1)
+            val returnStack = stack.copyWithCount(stack.count - 1).also {
+                if(!simulate) {
+                    this.onContentsChanged(slot)
+                }
+            }
             if(returnStack.count > 0) {
                 return returnStack
             } else {
@@ -184,6 +189,15 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         return true
     }
 
+    fun drops() {
+        val inv = SimpleContainer(inventory.slots)
+        for(i in 0..inventory.slots) {
+            inv.setItem(i, inventory.getStackInSlot(i))
+        }
+
+        Containers.dropContents(level!!, worldPosition, inv)
+    }
+
     fun isBusy(requestType: RequestType): Boolean {
         val size = storedTickets.size
         return when (requestType) {
@@ -207,8 +221,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             val address = queuedRequests.first().address
             val orderId = queuedRequests.first().orderId
             val orders = queuedRequests.filter { it.address == address && it.orderId == orderId }
-
-            LogisticsMod.LOGGER.info("(Fake packager) A grouped order of size ${orders.size} was made (out of ${queuedRequests.size})")
 
             queuedRequests.removeAll(orders)
             generateTicket(orders)

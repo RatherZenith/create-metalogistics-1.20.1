@@ -35,16 +35,21 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
             }
         }
         if(blockState.block is StationChunkLoaderBlock) {
+            var linkedSuccess = false
             if(be is StationChunkLoaderBlockEntity) {
                 val inferredOffset = pos.offset(be.targetRelativePos)
                 val nextBlockState = level.getBlockState(inferredOffset)
                 if(nextBlockState.block is StationBlock) {
                     context.itemInHand.set(ModDataComponents.CONNECTED, ConnectedData(inferredOffset, level.dimension()))
-                    return InteractionResult.sidedSuccess(level.isClientSide).also {
-                        context.player?.displayClientMessage(Component.literal("Linked block to this block's train station"), true)
-                    }
+                    linkedSuccess = true
                 }
             }
+            if(linkedSuccess) {
+                context.player?.displayClientMessage(Component.literal("Linked block to this block's train station"), true)
+            } else {
+                context.player?.displayClientMessage(Component.literal("Block not linked"), true)
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide)
         }
         return super.useOn(context)
     }

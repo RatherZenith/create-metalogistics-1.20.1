@@ -15,22 +15,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent
 @EventBusSubscriber(modid = LogisticsMod.MODID, bus = EventBusSubscriber.Bus.GAME)
 object ChunkLoader {
     private fun MinecraftServer.task(durationInTicks: Int, callback: () -> Unit) = doRunTask(TickTask(durationInTicks, callback))
-    /*fun onStationChunkloaderLoaded(level: ServerLevel, pos: BlockPos, durationInTicks: Int = 20 * 60 * 5) {
-        val chunkPos = ChunkPos(pos)
-        MY_TICKET_CONTROLLER.forceChunk(level, pos, chunkPos.x, chunkPos.z, true, false)
-        level.server.task(durationInTicks) {
-            MY_TICKET_CONTROLLER.forceChunk(level, pos, chunkPos.x, chunkPos.z, false, false)
-        }
-        LogisticsMod.LOGGER.info("Loading a chunk at " + pos + " in dimension " + level.dimension().location())
-    }
-    val MY_TICKET_CONTROLLER: TicketController = TicketController(
-        ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "ticket_controller")
-    )
 
-    fun register(event: RegisterTicketControllersEvent) {
-        event.register(MY_TICKET_CONTROLLER)
-    }
-     */
     fun addServerLevelAndTicket(serverLevel: ServerLevel, chunkPos: ChunkPos, distance: Int, pos: BlockPos) {
         // Load chunk
         serverLevel.chunkSource.addRegionTicket(MY_TICKET, ChunkPos(pos), 3, pos)

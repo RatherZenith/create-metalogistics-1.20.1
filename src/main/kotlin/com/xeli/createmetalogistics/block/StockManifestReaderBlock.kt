@@ -8,6 +8,7 @@ import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.world.level.BlockGetter
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntityType
@@ -30,6 +31,22 @@ class StockManifestReaderBlock(properties: Properties): DirectionalBlock(propert
 
     val CODEC: MapCodec<StockManifestReaderBlock> = simpleCodec(::StockManifestReaderBlock)
     override fun codec(): MapCodec<out DirectionalBlock> = CODEC
+
+    override fun onRemove(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        newState: BlockState,
+        movedByPiston: Boolean
+    ) {
+        if(state.block != newState.block) {
+            level.getBlockEntity(pos, ModBlockEntities.stockManifestReaderBlockEntityType.get()).ifPresent {
+                it.drops()
+                level.updateNeighbourForOutputSignal(pos, this)
+            }
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston)
+    }
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
         builder.add(

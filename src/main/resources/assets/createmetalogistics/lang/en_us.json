@@ -1,5 +1,16 @@
 {
   "block.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
+
+  "menu.createmetalogistics.stock_manifest_compiler.any": "Any",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner": "Same owner",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin": "Same origin",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin": "Same owner & same origin",
+
+  "menu.createmetalogistics.stock_manifest_compiler.any.description": "Accepts all tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner.description": "If this network is locked, only accepts tickets from networks with the same owner",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin.description": "Only accepts tickets created from this network's manifests",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin.description": "If this network is locked, only accepts tickets from networks with the same owner & only accepts tickets created from this network's manifests",
+
   "block.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
   "block.createmetalogistics.compiler_expander": "Compiler Expansion Module",
   "block.createmetalogistics.station_chunk_loader": "Train Station Chunk Loader",

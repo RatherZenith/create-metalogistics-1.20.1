@@ -8,6 +8,9 @@ import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.network.ModPackets
+import com.xeli.createmetalogistics.screen.ModMenuTypes
+import com.xeli.createmetalogistics.screen.custom.CompilerScreen
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -16,6 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.server.ServerStartingEvent
 import org.slf4j.Logger
@@ -37,6 +41,10 @@ class LogisticsMod {
             fun onClientSetup(event: FMLClientSetupEvent) {
 
             }
+            @SubscribeEvent
+            fun registerScreens(event: RegisterMenuScreensEvent) {
+                event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
+            }
         }
     }
 
@@ -52,6 +60,7 @@ class LogisticsMod {
         ModCreativeModeTabs.register(modEventBus)
         ModDataComponents.register(modEventBus)
         ModBlockEntities.register(modEventBus)
+        ModMenuTypes.register(modEventBus)
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
@@ -67,6 +76,8 @@ class LogisticsMod {
                 }
             )
         }*/
+
+        modEventBus.addListener(ModPackets::register)
 
         modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)

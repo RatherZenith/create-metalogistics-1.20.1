@@ -12,7 +12,7 @@ class ModBlockLootTableProvider(registries: HolderLookup.Provider): BlockLootSub
         dropSelf(ModBlocks.stockManifestCompilerBlock.get())
         dropSelf(ModBlocks.stockManifestReaderBlock.get())
         dropSelf(ModBlocks.stationChunkLoader.get())
-        dropSelf(ModBlocks.compilerExpanderBlock.get())
+        // dropSelf(ModBlocks.compilerExpanderBlock.get())
     }
     override fun getKnownBlocks(): Iterable<Block> {
         val streamMap = ModBlocks.BLOCKS.entries.stream().map { obj: DeferredHolder<Block, out Block> -> obj.value() }
