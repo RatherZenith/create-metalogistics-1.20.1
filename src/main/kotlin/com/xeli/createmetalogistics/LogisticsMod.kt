@@ -11,6 +11,7 @@ import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.screen.custom.CompilerScreen
+import com.xeli.createmetalogistics.screen.custom.ReaderScreen
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -44,6 +45,7 @@ class LogisticsMod {
             @SubscribeEvent
             fun registerScreens(event: RegisterMenuScreensEvent) {
                 event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
+                event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
             }
         }
     }

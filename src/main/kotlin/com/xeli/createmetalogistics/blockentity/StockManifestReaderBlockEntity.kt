@@ -15,17 +15,24 @@ import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
+import com.xeli.createmetalogistics.screen.custom.CompilerMenu
+import com.xeli.createmetalogistics.screen.custom.ReaderMenu
 import net.createmod.catnip.data.Pair
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.UUIDUtil
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
+import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
+import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Inventory
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.Capabilities
@@ -40,11 +47,11 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     ModBlockEntities.stockManifestReaderBlockEntityType.get(),
     pos,
     state
-) {
+), MenuProvider {
     private var summary: InventorySummary = InventorySummary()
     private var originFreqId: UUID? = null
     private var storedTickets: MutableList<TicketData> = mutableListOf()
-    private var inventory: ItemStackHandler = object: ItemStackHandler(2) {
+    public var inventory: ItemStackHandler = object: ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if(slot != 0) return ItemStack.EMPTY
             return super.extractItem(slot, amount, simulate)
@@ -53,7 +60,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             if(slot != 1) return stack
             if(!stack.`is`(ModItems.manifestItem)) return stack
             if(!simulate) {
-                LogisticsMod.LOGGER.info("Storing manifest data in block")
                 replaceSummaryFromManifest(manifestItem = stack)
             }
             val returnStack = stack.copyWithCount(stack.count - 1).also {
@@ -68,6 +74,22 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             }
             // return super.insertItem(slot, stack, simulate)
         }
+        override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
+            if(slot == 0) {
+                return stack.`is`(ModItems.ticketItem)
+            }
+            return stack.`is`(ModItems.manifestItem)
+        }
+        override fun setStackInSlot(slot: Int, stack: ItemStack) {
+            if(slot == 1) {
+                if(stack.`is`(ModItems.manifestItem)) {
+                    replaceSummaryFromManifest(manifestItem = stack)
+                }
+            } else if(slot == 0) {
+                super.setStackInSlot(slot, stack)
+            }
+        }
+
         override fun onContentsChanged(slot: Int) {
             setChanged()
             if (!level!!.isClientSide()) {
@@ -191,7 +213,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
     fun drops() {
         val inv = SimpleContainer(inventory.slots)
-        for(i in 0..inventory.slots) {
+        for(i in 0 until inventory.slots) {
             inv.setItem(i, inventory.getStackInSlot(i))
         }
 
@@ -262,6 +284,14 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             packager,
             PackagingRequest.create(stack, toWithdraw, address, linkIndex, finalLink, 0, orderId, context)
         )
+    }
+
+    override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
+        return ReaderMenu(i, inventory, this)
+    }
+
+    override fun getDisplayName(): Component {
+        return Component.literal("Stock Manifest Reader")
     }
 
     companion object {

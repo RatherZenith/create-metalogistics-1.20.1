@@ -83,7 +83,7 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
     }
 
     override fun renderTooltip(guiGraphics: GuiGraphics, x: Int, y: Int) {
-        if(isHovering(button.x, button.y, button.width, button.height, x.toDouble(), y.toDouble())) {
+        if(x >= button.x && x < button.width + button.x && y >= button.y && y < button.height + button.y) {
             guiGraphics.renderTooltip(this.font, button.value.getDescription(), x, y)
         } else {
             if(isHovering(menu.inputSlot, x, y) && menu.inputSlot.item.isEmpty) {

@@ -74,9 +74,19 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                     makeRequest(stack.get(ModDataComponents.TICKET)!!)
                 }
                 onContentsChanged(slot)
-            }
 
+            }
             return stack.copyWithCount(stack.count - 1)
+        }
+
+        override fun setStackInSlot(slot: Int, stack: ItemStack) {
+            if(slot == 1) {
+                if(stack.`is`(ModItems.ticketItem)) {
+                    makeRequest(stack.get(ModDataComponents.TICKET)!!)
+                }
+            } else if(slot == 0) {
+                super.setStackInSlot(slot, stack)
+            }
         }
 
         override fun onContentsChanged(slot: Int) {
@@ -208,7 +218,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
     fun drops() {
         val inv = SimpleContainer(inventory.slots)
-        for(i in 0..inventory.slots) {
+        for(i in 0 until inventory.slots) {
             inv.setItem(i, inventory.getStackInSlot(i))
         }
 
