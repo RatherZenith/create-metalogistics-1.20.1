@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.blockentity
 
-import com.mojang.serialization.Codec
 import com.simibubi.create.AllBlockEntityTypes
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.content.logistics.BigItemStack
@@ -8,7 +7,6 @@ import com.simibubi.create.content.logistics.packager.IdentifiedInventory
 import com.simibubi.create.content.logistics.packager.InventorySummary
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity
 import com.simibubi.create.content.logistics.packager.PackagingRequest
-import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
@@ -19,25 +17,17 @@ import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
 import net.createmod.catnip.data.Pair
 import net.minecraft.core.BlockPos
-import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.UUIDUtil
-import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
-import net.minecraft.nbt.Tag
-import net.minecraft.resources.RegistryOps
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
-import net.neoforged.neoforge.items.IItemHandler
 import net.neoforged.neoforge.items.ItemStackHandler
 import org.apache.commons.lang3.mutable.MutableBoolean
 import java.util.*
@@ -89,7 +79,9 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
                 storedTickets = it.toMutableList()
             }
             tag.get("Manifest").runIfPresent(BigItemStack.CODEC.listOf(), summary::addAllBigItemStacks)
-            tag.get("ManifestOriginFreqId").runIfPresent(UUIDUtil.CODEC, ::originFreqId::set)
+            tag.get("ManifestOriginFreqId").runIfPresent(UUIDUtil.CODEC) {
+                originFreqId = it
+            }
         }
         inventory.deserializeNBT(registries, tag)
     }
@@ -102,30 +94,30 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks)
         }
 
-        originFreqId?.let{
+        originFreqId?.let {
             tag.putUUID("ManifestOriginFreqId", it)
         }
         tag.put("inventory", inventory.serializeNBT(registries))
     }
 
-    public fun getManifestSummary(): InventorySummary {
+    fun getManifestSummary(): InventorySummary {
         return summary
     }
 
     private fun takeItemsFromSummary(mergedRequests: PartialMergedRequests) {
-        for(bigItemStack in mergedRequests.items) {
+        for (bigItemStack in mergedRequests.items) {
             summary.add(bigItemStack.stack, -bigItemStack.count)
         }
     }
 
     fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
-        if(manifestItem.`is`(ModItems.manifestItem)) {
+        if (manifestItem.`is`(ModItems.manifestItem)) {
             level?.playSound(null, blockPos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.08f, 1.0f)
             val data = manifestItem.get(ModDataComponents.MANIFEST)
             originFreqId = data?.originNetworkId?.getOrNull()
             summary = InventorySummary().also {
-                if(data != null) {
-                    for(item in data.list) {
+                if (data != null) {
+                    for (item in data.list) {
                         it.add(item)
                     }
                 }
@@ -135,7 +127,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     }
 
     private fun tryAddTicketItem() {
-        if(storedTickets.isNotEmpty() && inventory.getStackInSlot(0).isEmpty) {
+        if (storedTickets.isNotEmpty() && inventory.getStackInSlot(0).isEmpty) {
             val ticket = storedTickets.removeFirst()
             val itemStack = ItemStack(ModItems.ticketItem.get())
             itemStack.set(ModDataComponents.TICKET, ticket)
@@ -153,11 +145,11 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         val address: String
         val orderId: Int
         val items: List<BigItemStack> = buildList {
-            for(request in requests) {
+            for (request in requests) {
                 val itemStack = request.item
-                if(!request.isEmpty) {
+                if (!request.isEmpty) {
                     val matchingItem = this.firstOrNull { ItemStack.isSameItemSameComponents(itemStack, it.stack) }
-                    if(matchingItem != null) {
+                    if (matchingItem != null) {
                         matchingItem.count += request.count
                     } else {
                         add(BigItemStack(itemStack, request.count))
@@ -165,6 +157,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
                 }
             }
         }
+
         init {
             val first = requests.first()
             address = first.address
@@ -176,31 +169,34 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         }
     }
 
-    public fun generateTicket(requests: List<PackagingRequest>): Boolean {
+    fun generateTicket(requests: List<PackagingRequest>): Boolean {
         val mergedRequests = PartialMergedRequests(requests)
-            // .also{it.debugPrint()}
+        // .also{it.debugPrint()}
         takeItemsFromSummary(mergedRequests)
-        storedTickets.add(TicketData(
-            mergedRequests.items,
-            mergedRequests.address,
-            originNetworkId = Optional.ofNullable(originFreqId),
-            requestNetworkOwnerId = behaviour.ownerOptional
-        ))
+        storedTickets.add(
+            TicketData(
+                mergedRequests.items,
+                mergedRequests.address,
+                originNetworkId = Optional.ofNullable(originFreqId),
+                requestNetworkOwnerId = behaviour.ownerOptional
+            )
+        )
         return true
     }
 
     fun isBusy(requestType: RequestType): Boolean {
         val size = storedTickets.size
-        return when(requestType) {
+        return when (requestType) {
             RequestType.PLAYER -> size >= 50
             RequestType.REDSTONE -> size >= 20
             RequestType.RESTOCK -> size >= 10
         }
     }
 
-    private val fakePackager = object: PackagerBlockEntity(AllBlockEntityTypes.PACKAGER.get(), this.blockPos, AllBlocks.PACKAGER.defaultState) {
+    private val fakePackager = object :
+        PackagerBlockEntity(AllBlockEntityTypes.PACKAGER.get(), this.blockPos, AllBlocks.PACKAGER.defaultState) {
         // override fun
-        override fun isTooBusyFor(type: LogisticallyLinkedBehaviour.RequestType): Boolean {
+        override fun isTooBusyFor(type: RequestType): Boolean {
             return this@StockManifestReaderBlockEntity.isBusy(type)
         }
 
@@ -231,10 +227,20 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             // super.flashLink()
         }
     }
+
     fun fakePackagerBlockEntity(): PackagerBlockEntity = fakePackager
 
 
-    fun processRequest(stack: ItemStack, amount: Int, address: String, linkIndex: Int, finalLink: MutableBoolean, orderId: Int, context: PackageOrderWithCrafts?, ignoredHandler: IdentifiedInventory?): Pair<PackagerBlockEntity, PackagingRequest>? {
+    fun processRequest(
+        stack: ItemStack,
+        amount: Int,
+        address: String,
+        linkIndex: Int,
+        finalLink: MutableBoolean,
+        orderId: Int,
+        context: PackageOrderWithCrafts?,
+        ignoredHandler: IdentifiedInventory?
+    ): Pair<PackagerBlockEntity, PackagingRequest>? {
         val packager: PackagerBlockEntity = fakePackagerBlockEntity()
 
         val availableCount = summary.getCountOf(stack)
@@ -247,6 +253,8 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     }
 
     companion object {
+
+        @JvmStatic
         fun registerCapabilities(event: RegisterCapabilitiesEvent) {
             event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,

@@ -5,7 +5,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
 import net.minecraft.core.UUIDUtil
 import net.minecraft.world.item.ItemStack
-import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Tick
 import java.util.*
 
 class TicketData(
@@ -15,7 +14,7 @@ class TicketData(
     val requestNetworkOwnerId: Optional<UUID> = Optional.empty()
 ) {
     companion object {
-        val CODEC = RecordCodecBuilder.create {
+        val CODEC: Codec<TicketData> = RecordCodecBuilder.create {
             instance ->
             instance.group(
                 BigItemStack.CODEC.listOf().fieldOf("list").forGetter(TicketData::list),

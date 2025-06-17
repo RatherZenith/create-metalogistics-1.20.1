@@ -1,13 +1,11 @@
 package com.xeli.createmetalogistics.item
 
-import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
-import kotlin.jvm.optionals.getOrNull
 import kotlin.math.min
 
 class TicketItem(settings: Properties): Item(settings) {

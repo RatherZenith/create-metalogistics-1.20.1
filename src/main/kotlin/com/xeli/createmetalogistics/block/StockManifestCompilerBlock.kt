@@ -1,7 +1,6 @@
 package com.xeli.createmetalogistics.block
 
 import com.mojang.serialization.MapCodec
-import com.mojang.serialization.codecs.ListCodec
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packager.PackagerBlock
 import com.simibubi.create.foundation.block.IBE
@@ -43,7 +42,6 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
         }
     }
 
-    val CODEC = simpleCodec(::StockManifestReaderBlock)
     override fun codec(): MapCodec<out DirectionalBlock> = CODEC
 
     override fun getBlockEntityClass(): Class<StockManifestCompilerBlockEntity> {
@@ -82,5 +80,7 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
 
     companion object {
         private val POWERED = BlockStateProperties.POWERED
+
+        val CODEC: MapCodec<StockManifestReaderBlock> = simpleCodec(::StockManifestReaderBlock)
     }
 }

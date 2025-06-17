@@ -10,11 +10,10 @@ import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
-import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 
 
-class StationChunkLoaderBlock(properties: BlockBehaviour.Properties): Block(properties), IWrenchable, EntityBlock {
+class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenchable, EntityBlock {
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {
         return StationChunkLoaderBlockEntity(pos, state)
     }

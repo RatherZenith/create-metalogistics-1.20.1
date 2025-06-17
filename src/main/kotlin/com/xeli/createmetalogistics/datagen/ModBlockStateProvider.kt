@@ -2,7 +2,6 @@ package com.xeli.createmetalogistics.datagen
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.block.StockManifestCompilerBlock
 import net.minecraft.core.Direction
 import net.minecraft.data.PackOutput
 import net.minecraft.resources.ResourceLocation
@@ -19,7 +18,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper
 class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) : BlockStateProvider(output, LogisticsMod.MODID, fileHelper) {
     private fun blockResourceLocation(name: String) = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, name)
 
-    fun Direction.Rotation(): Int = when (this) {
+    fun Direction.rotation(): Int = when (this) {
         Direction.DOWN -> throw IllegalArgumentException()
         Direction.UP -> throw IllegalArgumentException()
         Direction.NORTH -> 0
@@ -36,7 +35,7 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
                 .modelFile(modelFile)
             when {
                 facing.axis != Direction.Axis.Y -> {
-                    builder.rotationY(facing.Rotation())
+                    builder.rotationY(facing.rotation())
                 }
                 facing == Direction.UP -> {
                     builder.rotationX(270)
@@ -52,19 +51,19 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             .forProperties(::propertyHandler, DirectionalBlock.FACING)
     }
 
-    private fun createCompilerBlock(block: Block, model_off: ResourceLocation, model_on: ResourceLocation): VariantBlockStateBuilder {
+    private fun createCompilerBlock(block: Block, modelOff: ResourceLocation, modelOn: ResourceLocation): VariantBlockStateBuilder {
         fun propertyHandler(blockState: BlockState): Array<out ConfiguredModel> {
             val facing = blockState.getValue(DirectionalBlock.FACING)
             val modelFile = if(blockState.getValue(BlockStateProperties.POWERED)) {
-                models().getExistingFile(model_on)
+                models().getExistingFile(modelOn)
             } else {
-                models().getExistingFile(model_off)
+                models().getExistingFile(modelOff)
             }
             val builder = ConfiguredModel.builder()
                 .modelFile(modelFile)
             when {
                 facing.axis != Direction.Axis.Y -> {
-                    builder.rotationY(facing.Rotation())
+                    builder.rotationY(facing.rotation())
                 }
                 facing == Direction.UP -> {
                     builder.rotationX(270)
@@ -94,8 +93,8 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
         itemModels().simpleBlockItem(ModBlocks.stockManifestReaderBlock.get())
         createCompilerBlock(
             ModBlocks.stockManifestCompilerBlock.get(),
-            model_off = blockResourceLocation("block/stock_manifest_compiler"),
-            model_on = blockResourceLocation("block/stock_manifest_compiler_active")
+            modelOff = blockResourceLocation("block/stock_manifest_compiler"),
+            modelOn = blockResourceLocation("block/stock_manifest_compiler_active")
         )
         /*createRotatableBlock(
             ModBlocks.stockManifestCompilerBlock.get(),

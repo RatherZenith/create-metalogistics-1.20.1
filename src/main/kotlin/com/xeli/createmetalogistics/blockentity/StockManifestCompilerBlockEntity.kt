@@ -1,10 +1,8 @@
 package com.xeli.createmetalogistics.blockentity
 
 import com.simibubi.create.AllSoundEvents
-import com.simibubi.create.Create
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packager.InventorySummary
-import com.simibubi.create.content.logistics.packagerLink.GlobalLogisticsManager
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
@@ -16,21 +14,18 @@ import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
-import net.minecraft.client.resources.sounds.Sound
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
-import net.minecraft.core.UUIDUtil
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
+import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
@@ -160,7 +155,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
     fun maxEntries() = 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
 
-    public fun generateManifest(summary: List<BigItemStack>): Boolean {
+    fun generateManifest(summary: List<BigItemStack>): Boolean {
         if(cooldown > 0) {
             return false
         }
@@ -170,8 +165,8 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                 LogisticsMod.LOGGER.info("Compiler entries: $it")
             }
             .map (::removeMetadata)
-            .let {
-                ManifestItem.takeFromSourceUntil(it, maxEntries()) {
+            .let { list ->
+                ManifestItem.takeFromSourceUntil(list, maxEntries()) {
                     max(ManifestItem.nbtSize(it.stack.save(level!!.registryAccess())).toDouble() / 128, 1.0).toInt()
                 }
             }
@@ -225,7 +220,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     fun makeRequest(ticketData: TicketData) {
         if(!securityPolicy.canTicketMakeRequest(this, ticketData)) {
             // Make failure sound
-            level?.playSound(null, blockPos, com.simibubi.create.AllSoundEvents.DENY.mainEvent, SoundSource.BLOCKS, 0.5f, 1.0f)
+            level?.playSound(null, blockPos, AllSoundEvents.DENY.mainEvent, SoundSource.BLOCKS, 0.5f, 1.0f)
             // com.simibubi.create.AllSoundEvents.DENY.playAt(level, worldPosition, 0.5f, 1.0f, false)
             return
         }
@@ -237,7 +232,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             ticketData.packageAddress
         )
         // Make success sound
-        level?.playSound(null, blockPos, com.simibubi.create.AllSoundEvents.STOCK_LINK.mainEvent, SoundSource.BLOCKS, 1.0f, 1.0f)
+        level?.playSound(null, blockPos, AllSoundEvents.STOCK_LINK.mainEvent, SoundSource.BLOCKS, 1.0f, 1.0f)
         // com.simibubi.create.AllSoundEvents.STOCK_LINK.playAt(level, worldPosition, 1.0f, 1.0f, false);
         // Make success particles
         // ...

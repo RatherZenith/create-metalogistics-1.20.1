@@ -21,6 +21,7 @@ public abstract class LogisticallyLinkedBehaviourMixin {
     // Allow inventory summaries to see manifests inside the stock manifest reader
     @Inject(method = "getSummary", at = @At(value="TAIL"), cancellable = true)
     public void getSummary(@Nullable IdentifiedInventory ignoredHandler, CallbackInfoReturnable<InventorySummary> CIR) {
+        @SuppressWarnings("DataFlowIssue")
         LogisticallyLinkedBehaviour behaviour = (LogisticallyLinkedBehaviour) (Object) this;
         if(behaviour.blockEntity instanceof StockManifestReaderBlockEntity be) {
             CIR.setReturnValue(be.getManifestSummary());
@@ -34,6 +35,7 @@ public abstract class LogisticallyLinkedBehaviourMixin {
                                int linkIndex, MutableBoolean finalLink, int orderId, @javax.annotation.Nullable PackageOrderWithCrafts context,
                                @javax.annotation.Nullable IdentifiedInventory ignoredHandler,
                                CallbackInfoReturnable<Pair<PackagerBlockEntity, PackagingRequest>> CIR) {
+        @SuppressWarnings("DataFlowIssue")
         LogisticallyLinkedBehaviour behaviour = (LogisticallyLinkedBehaviour) (Object) this;
         if(behaviour.blockEntity instanceof StockManifestReaderBlockEntity be) {
             CIR.setReturnValue(be.processRequest(stack, amount, address, linkIndex, finalLink, orderId, context, ignoredHandler));

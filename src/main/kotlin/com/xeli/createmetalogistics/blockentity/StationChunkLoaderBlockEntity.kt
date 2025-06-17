@@ -74,7 +74,7 @@ class StationChunkLoaderBlockEntity(
     fun register() {
     }
     companion object {
-        val ticker = BlockEntityTicker<StationChunkLoaderBlockEntity> {
+        val ticker = BlockEntityTicker {
             level: Level, blockPos: BlockPos, blockState: BlockState, be: StationChunkLoaderBlockEntity ->
             with(be) {
                 if(timeSinceLastCheck == 0) {

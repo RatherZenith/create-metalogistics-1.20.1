@@ -5,27 +5,28 @@ import com.xeli.createmetalogistics.block.ModBlocks
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.neoforged.bus.api.IEventBus
+import net.neoforged.neoforge.registries.DeferredHolder
 import net.neoforged.neoforge.registries.DeferredRegister
 import java.util.function.Supplier
 
 object ModBlockEntities {
-    val BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, LogisticsMod.MODID)
+    val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, LogisticsMod.MODID)
 
-    val stockManifestCompilerBlockEntityType = BLOCK_ENTITIES.register("stock_manifest_compiler", Supplier {
+    val stockManifestCompilerBlockEntityType: DeferredHolder<BlockEntityType<*>, BlockEntityType<StockManifestCompilerBlockEntity>> = BLOCK_ENTITIES.register("stock_manifest_compiler", Supplier {
         @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
         BlockEntityType.Builder.of(
             ::StockManifestCompilerBlockEntity, ModBlocks.stockManifestCompilerBlock.get()
         ).build(null)
     })
 
-    val stockManifestReaderBlockEntityType = BLOCK_ENTITIES.register("stock_manifest_reader", Supplier {
+    val stockManifestReaderBlockEntityType: DeferredHolder<BlockEntityType<*>, BlockEntityType<StockManifestReaderBlockEntity>> = BLOCK_ENTITIES.register("stock_manifest_reader", Supplier {
         @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
         BlockEntityType.Builder.of(
             ::StockManifestReaderBlockEntity, ModBlocks.stockManifestReaderBlock.get()
         ).build(null)
     })
 
-    val stationChunkLoaderBlockEntityType = BLOCK_ENTITIES.register("station_chunkloader", Supplier {
+    val stationChunkLoaderBlockEntityType: DeferredHolder<BlockEntityType<*>, BlockEntityType<StationChunkLoaderBlockEntity>> = BLOCK_ENTITIES.register("station_chunkloader", Supplier {
         @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
         BlockEntityType.Builder.of(
             ::StationChunkLoaderBlockEntity, ModBlocks.stationChunkLoader.get()

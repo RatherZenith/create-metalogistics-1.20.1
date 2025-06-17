@@ -18,6 +18,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.server.ServerStartingEvent
+import org.slf4j.Logger
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(LogisticsMod.MODID)
@@ -27,7 +28,7 @@ class LogisticsMod {
         const val MODID = "createmetalogistics"
 
         // Directly reference a slf4j logger
-        val LOGGER = LogUtils.getLogger();
+        val LOGGER: Logger = LogUtils.getLogger()
 
         // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
         @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = [Dist.CLIENT])

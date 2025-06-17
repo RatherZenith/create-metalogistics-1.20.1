@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.foundation.block.IBE
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
@@ -29,7 +28,7 @@ class StockManifestReaderBlock(properties: Properties): DirectionalBlock(propert
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     }
 
-    val CODEC = simpleCodec(::StockManifestReaderBlock)
+    val CODEC: MapCodec<StockManifestReaderBlock> = simpleCodec(::StockManifestReaderBlock)
     override fun codec(): MapCodec<out DirectionalBlock> = CODEC
 
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {

@@ -11,7 +11,7 @@ import java.util.function.UnaryOperator
 
 
 object ModDataComponents {
-    val DATA_COMPONENT_TYPES = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, LogisticsMod.MODID)
+    val DATA_COMPONENT_TYPES: DeferredRegister.DataComponents = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, LogisticsMod.MODID)
 
     val MANIFEST = register("manifest") { builder ->
         builder.persistent(ManifestData.CODEC)

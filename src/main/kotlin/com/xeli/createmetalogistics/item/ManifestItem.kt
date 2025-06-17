@@ -52,7 +52,7 @@ class ManifestItem(settings: Properties): Item(settings) {
             return size
         }
 
-        fun<T> takeFromSourceUntil(list: List<T>, amount: Int, counter: (T) -> Int) = buildList<T> {
+        fun<T> takeFromSourceUntil(list: List<T>, amount: Int, counter: (T) -> Int) = buildList {
             var remaining = amount
             for(element in list) {
                 if(counter(element) > remaining) return@buildList

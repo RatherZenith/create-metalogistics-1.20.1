@@ -5,6 +5,6 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import java.util.*
 
 val LogisticallyLinkedBehaviour.ownerOptional: Optional<UUID>
-    get() =  Optional.ofNullable(
-        Create.LOGISTICS.logisticsNetworks.get(freqId)?.owner
+    get() = Optional.ofNullable(
+        Create.LOGISTICS.logisticsNetworks[freqId]?.owner
     )

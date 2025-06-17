@@ -13,7 +13,7 @@ class ManifestData(
     val originNetworkId: Optional<UUID> = Optional.empty()
 ) {
     companion object {
-        val CODEC = RecordCodecBuilder.create {
+        val CODEC: Codec<ManifestData> = RecordCodecBuilder.create {
             instance ->
             instance.group(
                 BigItemStack.CODEC.listOf().fieldOf("list").forGetter(ManifestData::list),

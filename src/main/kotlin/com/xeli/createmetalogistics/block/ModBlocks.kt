@@ -2,13 +2,11 @@ package com.xeli.createmetalogistics.block
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
-import net.minecraft.advancements.critereon.BlockPredicate
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.SoundType
 import net.minecraft.world.level.block.state.BlockBehaviour
-import net.minecraft.world.level.block.state.predicate.BlockStatePredicate
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.registries.DeferredBlock
 import net.neoforged.neoforge.registries.DeferredRegister
@@ -16,8 +14,8 @@ import java.util.function.Supplier
 
 
 object ModBlocks {
-    val BLOCKS = DeferredRegister.createBlocks(LogisticsMod.MODID)
-    val stockManifestCompilerBlock = BLOCKS.registerBlock("stock_manifest_compiler") {
+    val BLOCKS: DeferredRegister.Blocks = DeferredRegister.createBlocks(LogisticsMod.MODID)
+    val stockManifestCompilerBlock: DeferredBlock<StockManifestCompilerBlock> = BLOCKS.registerBlock("stock_manifest_compiler") {
         StockManifestCompilerBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
@@ -25,7 +23,7 @@ object ModBlocks {
         )
     }
 
-    val compilerExpanderBlock = BLOCKS.registerBlock("compiler_expander") {
+    val compilerExpanderBlock: DeferredBlock<Block> = BLOCKS.registerBlock("compiler_expander") {
         Block(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
@@ -33,7 +31,7 @@ object ModBlocks {
         )
     }
 
-    val stockManifestReaderBlock = BLOCKS.registerBlock("stock_manifest_reader") {
+    val stockManifestReaderBlock: DeferredBlock<StockManifestReaderBlock> = BLOCKS.registerBlock("stock_manifest_reader") {
         StockManifestReaderBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
@@ -41,7 +39,7 @@ object ModBlocks {
         )
     }
 
-    val stationChunkLoader = BLOCKS.registerBlock("station_chunk_loader") {
+    val stationChunkLoader: DeferredBlock<StationChunkLoaderBlock> = BLOCKS.registerBlock("station_chunk_loader") {
         StationChunkLoaderBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
@@ -59,7 +57,7 @@ object ModBlocks {
         }
 
     private fun <T : Block> registerBlockItem(name: String, block: DeferredBlock<T>) {
-        ModItems.ITEMS.register<BlockItem>(name, Supplier<BlockItem> { BlockItem(block.get(), Item.Properties()) })
+        ModItems.ITEMS.register(name, Supplier<BlockItem> { BlockItem(block.get(), Item.Properties()) })
     }
 
     fun register(eventBus: IEventBus) {

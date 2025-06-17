@@ -1,14 +1,11 @@
 package com.xeli.createmetalogistics.item
 
 import com.simibubi.create.content.trains.station.StationBlock
-import com.simibubi.create.content.trains.station.StationBlockEntity
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.StationChunkLoaderBlock
 import com.xeli.createmetalogistics.blockentity.StationChunkLoaderBlockEntity
 import com.xeli.createmetalogistics.component.ConnectedData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import net.minecraft.ChatFormatting
-import net.minecraft.core.BlockPos
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.world.InteractionHand
@@ -16,7 +13,6 @@ import net.minecraft.world.InteractionResult
 import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
-import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.CustomData
@@ -24,9 +20,8 @@ import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
-import net.minecraft.world.level.block.state.BlockState
 
-class StationChunkLoaderBlockItem(block: Block, properties: Item.Properties) : BlockItem(block, properties) {
+class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockItem(block, properties) {
     override fun useOn(context: UseOnContext): InteractionResult {
         val pos = context.clickedPos
         val level = context.level
