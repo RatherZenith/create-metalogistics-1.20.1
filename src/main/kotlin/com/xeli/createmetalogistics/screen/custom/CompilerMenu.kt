@@ -38,9 +38,9 @@ class CompilerMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity, v
     }
 
     val inputSlot: SlotItemHandler
-    val inputSlotDescription = Component.literal("Accepts tickets")
+    val inputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_compiler.input_slot")
     val outputSlot: SlotItemHandler
-    val outputSlotDescription = Component.literal("Outputs manifests")
+    val outputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_compiler.output_slot")
 
     init {
         addPlayerInventory(inv)

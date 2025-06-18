@@ -22,10 +22,10 @@ class ManifestItem(settings: Properties): Item(settings) {
     ) {
         stack.get(ModDataComponents.MANIFEST)?.let {
             manifestData ->
-            tooltipComponents.add(Component.literal("Encoded ${manifestData.list.size}/${manifestData.sourceSize} item types"))
+            tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip1", manifestData.list.size, manifestData.sourceSize))
 
             if(tooltipFlag.hasAltDown()) {
-                tooltipComponents.add(Component.literal("Manifest origin ID: ${manifestData.originNetworkId.forTooltip()}"))
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip2", manifestData.originNetworkId.forTooltip()))
             }
 
             val maxItems = if(tooltipFlag.hasShiftDown()) 10 else 1

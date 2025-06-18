@@ -47,7 +47,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 ), MenuProvider {
     private var summary: InventorySummary = InventorySummary()
     private var storedTickets: MutableList<TicketData> = mutableListOf()
-    public var inventory: ItemStackHandler = object : ItemStackHandler(2) {
+    public val inventory: ItemStackHandler = object : ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if (slot != 0) return ItemStack.EMPTY
             return super.extractItem(slot, amount, simulate).also {
@@ -303,7 +303,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
     override fun getDisplayName(): Component {
-        return Component.literal("Stock Manifest Compiler")
+        return Component.translatable("container.createmetalogistics.stock_manifest_compiler")
     }
 
     fun playerTryMakeEdit(player: Player, policy: SecurityPolicy) {
@@ -311,7 +311,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             if(behaviour.mayAdministrate(player)) {
                 this.securityPolicy = policy
             } else {
-                player.displayClientMessage(Component.literal("Compiler block access denied"), false)
+                player.displayClientMessage(Component.translatable("message.createmetalogistics.stock_manifest_compiler.access_denied"), false)
             }
         }
     }

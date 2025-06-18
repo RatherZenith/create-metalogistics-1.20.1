@@ -31,7 +31,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
         if(blockState.block is StationBlock) {
             context.itemInHand.set(ModDataComponents.CONNECTED, ConnectedData(pos, level.dimension()))
             return InteractionResult.sidedSuccess(level.isClientSide).also {
-                context.player?.displayClientMessage(Component.literal("Linked block to this train station"), true)
+                context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader1"), true)
             }
         }
         if(blockState.block is StationChunkLoaderBlock) {
@@ -45,9 +45,11 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
                 }
             }
             if(linkedSuccess) {
-                context.player?.displayClientMessage(Component.literal("Linked block to this block's train station"), true)
+                context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader2"), true)
             } else {
-                context.player?.displayClientMessage(Component.literal("Block not linked"), true)
+                if(!level.isClientSide) {
+                    context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader3"), true)
+                }
             }
             return InteractionResult.sidedSuccess(level.isClientSide)
         }
@@ -60,13 +62,13 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
 
         if(connectedData == null) {
             return super.place(context).also {
-                context.player?.displayClientMessage(Component.literal("Block not linked to a train station"), true)
+                context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader4"), true)
             }
         } else {
             if(connectedData.dimension != context.level.dimension()) {
                 context.itemInHand.set<ConnectedData>(ModDataComponents.CONNECTED, null)
                 return super.place(context).also {
-                    context.player?.displayClientMessage(Component.literal("Block not linked to a train station; wrong dimension"), true)
+                    context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader5"), true)
                 }
             }
 
@@ -87,7 +89,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
                 return super.place(context).also {
                     if(context.itemInHand.`is`(originalItem)) {
                         context.itemInHand.set<CustomData>(DataComponents.BLOCK_ENTITY_DATA, null)
-                        context.player?.displayClientMessage(Component.literal("Block linked to a train station"), true)
+                        context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader6"), true)
                     }
                 }
             }
@@ -102,7 +104,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
                 return InteractionResultHolder.sidedSuccess(
                     stack.also {
                         it.set<ConnectedData>(ModDataComponents.CONNECTED, null)
-                        player.displayClientMessage(Component.literal("Link cleared"), true)
+                        player.displayClientMessage(Component.translatable("message.createmetalogistics.clear_station_chunk_loader"), true)
                     },
                     level.isClientSide
                 )
@@ -118,16 +120,16 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : BlockI
         tooltipFlag: TooltipFlag
     ) {
         if(tooltipFlag.hasShiftDown()) {
-            tooltipComponents.add(Component.literal("Can temporarily load chunks in a 3x3 area when connected to a train station (up to ${StationChunkLoaderBlockEntity.maxDistance} blocks away)"))
-            tooltipComponents.add(Component.literal("Cannot force tick"))
+            tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip1", StationChunkLoaderBlockEntity.maxDistance))
+            tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip2"))
         }
         val level = context.level()
         val connectedData = stack.get(ModDataComponents.CONNECTED)
         if(connectedData != null) {
             if(level?.dimension() == connectedData.dimension) {
-                tooltipComponents.add(Component.literal("Linked to a train station; shift+use to clear").withStyle(ChatFormatting.GRAY))
+                tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip3").withStyle(ChatFormatting.GRAY))
             } else {
-                tooltipComponents.add(Component.literal("Linked to a train station in another dimension; shift+use to clear").withStyle(ChatFormatting.GRAY))
+                tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip4").withStyle(ChatFormatting.GRAY))
             }
         }
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)

@@ -17,7 +17,7 @@ class TicketItem(settings: Properties): Item(settings) {
     ) {
         stack.get(ModDataComponents.TICKET)?.let {
             ticketData ->
-            tooltipComponents.add(Component.literal("Encoded stacks: ${ticketData.list.size}"))
+            tooltipComponents.add(Component.translatable("item.createmetalogistics.ticket.tooltip1", ticketData.list.size))
             val stringToDisplay = if(tooltipFlag.hasShiftDown()) ticketData.packageAddress else {
                 if(ticketData.packageAddress.length > 18) {
                     ticketData.packageAddress.substring(18) + "..."
@@ -25,12 +25,12 @@ class TicketItem(settings: Properties): Item(settings) {
                     ticketData.packageAddress
                 }
             }
-            tooltipComponents.add(Component.literal("Forwarding address: \"${ticketData.packageAddress}\""))
+            tooltipComponents.add(Component.translatable("item.createmetalogistics.ticket.tooltip2", ticketData.packageAddress))
             if(tooltipFlag.hasAltDown()) {
-                tooltipComponents.add(Component.literal("Network owner ID (if locked): ${ticketData.requestNetworkOwnerId.forTooltipLong()}"))
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.ticket.tooltip3", ticketData.requestNetworkOwnerId.forTooltipLong()))
             }
             if(tooltipFlag.hasAltDown()) {
-                tooltipComponents.add(Component.literal("Manifest origin ID: ${ticketData.originNetworkId.forTooltipLong()}"))
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.ticket.tooltip4", ticketData.originNetworkId.forTooltipLong()))
             }
             val maxItems = if(tooltipFlag.hasShiftDown()) 10 else 1
             val itemRange = min(maxItems, ticketData.list.size)

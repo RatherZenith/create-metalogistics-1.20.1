@@ -1,6 +1,19 @@
 {
+  "itemGroup.createmetalogistics": "Create: Meta Logistics",
+
+  "item.createmetalogistics.ticket": "Item Request Ticket",
+  "item.createmetalogistics.ticket.tooltip1": "Encoded stacks: %d",
+  "item.createmetalogistics.ticket.tooltip2": "Forwarding address: \"%s\"",
+  "item.createmetalogistics.ticket.tooltip3": "Network owner ID (if locked): %s",
+  "item.createmetalogistics.ticket.tooltip4": "Manifest origin ID: %s",
+
+  "item.createmetalogistics.manifest": "Stock Manifest",
+  "item.createmetalogistics.manifest.tooltip1": "Encoded %d/%d item types",
+  "item.createmetalogistics.manifest.tooltip2": "Manifest origin ID: %s",
+
   "block.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
 
+  "container.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
   "menu.createmetalogistics.stock_manifest_compiler.any": "Any",
   "menu.createmetalogistics.stock_manifest_compiler.same_owner": "Same owner",
   "menu.createmetalogistics.stock_manifest_compiler.same_origin": "Same origin",
@@ -11,18 +24,32 @@
   "menu.createmetalogistics.stock_manifest_compiler.same_origin.description": "Only accepts tickets created from this network's manifests",
   "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin.description": "If this network is locked, only accepts tickets from networks with the same owner & only accepts tickets created from this network's manifests",
 
+  "menu.createmetalogistics.stock_manifest_compiler.input_slot": "Accepts tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.output_slot": "Outputs manifests",
+  "menu.createmetalogistics.stock_manifest_compiler.button": "Security policy",
+  "message.createmetalogistics.stock_manifest_compiler.access_denied": "Compiler block access denied",
+
   "block.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
-  "block.createmetalogistics.compiler_expander": "Compiler Expansion Module",
+
+  "container.createmetalogistics.stock_manifest_reader": "Stock Manifest Compiler",
+  "menu.createmetalogistics.stock_manifest_reader.input_slot": "Accepts manifests",
+  "menu.createmetalogistics.stock_manifest_reader.output_slot": "Outputs tickets",
+
   "block.createmetalogistics.station_chunk_loader": "Train Station Chunk Loader",
 
-  "itemGroup.createmetalogistics": "Create: Meta Logistics",
+  "block.createmetalogistics.station_chunk_loader.tooltip1": "Can temporarily load chunks in a 3x3 area when connected to a train station (up to %d blocks away)",
+  "block.createmetalogistics.station_chunk_loader.tooltip2": "Cannot force tick",
+  "block.createmetalogistics.station_chunk_loader.tooltip3": "Linked to a train station; shift+use to clear",
+  "block.createmetalogistics.station_chunk_loader.tooltip4": "Linked to a train station in another dimension; shift+use to clear",
 
-  "item.createmetalogistics.manifest": "Stock Manifest",
-  "item.createmetalogistics.ticket": "Item Request Ticket",
-  "message.createmetalogistics.ticket1": "Encoded stacks: %d",
-  "message.createmetalogistics.ticket2": "Forwarding address: \"%s\"",
-  "message.createmetalogistics.ticket_list": "%s x%d",
+  "message.createmetalogistics.place_station_chunk_loader1": "Linked block to this train station",
+  "message.createmetalogistics.place_station_chunk_loader2": "Linked block to this block's train station",
+  "message.createmetalogistics.place_station_chunk_loader3": "Block not linked",
+  "message.createmetalogistics.place_station_chunk_loader4": "Block not linked to a train station",
+  "message.createmetalogistics.place_station_chunk_loader5": "Block not linked to a train station; wrong dimension",
+  "message.createmetalogistics.place_station_chunk_loader6": "Block linked to a train station",
+  "message.createmetalogistics.clear_station_chunk_loader": "Block linked to a train station",
+  "message.createmetalogistics.station_chunk_loader.not_placed": "Block not linked; maximum distance is %d, current distance is %d",
 
-  "message.createmetalogistics.manifest1": "Encoded %d/%d item types",
-  "message.createmetalogistics.manifest_list": "%s x%d"
+  "block.createmetalogistics.compiler_expander": "Compiler Expansion Module"
 }

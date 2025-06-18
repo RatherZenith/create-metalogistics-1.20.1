@@ -34,9 +34,9 @@ class ReaderMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity) :
     )
 
     val inputSlot: SlotItemHandler
-    val inputSlotDescription = Component.literal("Accepts manifests")
+    val inputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_reader.input_slot")
     val outputSlot: SlotItemHandler
-    val outputSlotDescription = Component.literal("Outputs tickets")
+    val outputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_reader.output_slot")
 
     init {
         addPlayerInventory(inv)

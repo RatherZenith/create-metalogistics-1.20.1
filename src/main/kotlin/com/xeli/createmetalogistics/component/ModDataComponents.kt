@@ -13,14 +13,14 @@ import java.util.function.UnaryOperator
 object ModDataComponents {
     val DATA_COMPONENT_TYPES: DeferredRegister.DataComponents = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, LogisticsMod.MODID)
 
-    val MANIFEST = register("manifest") { builder ->
+    val MANIFEST: DeferredHolder<DataComponentType<*>, DataComponentType<ManifestData>> = register("manifest") { builder ->
         builder.persistent(ManifestData.CODEC)
     }
-    val TICKET = register("ticket") { builder ->
+    val TICKET: DeferredHolder<DataComponentType<*>, DataComponentType<TicketData>> = register("ticket") { builder ->
         builder.persistent(TicketData.CODEC)
     }
 
-    val CONNECTED = register("connected") { builder ->
+    val CONNECTED: DeferredHolder<DataComponentType<*>, DataComponentType<ConnectedData>> = register("connected") { builder ->
         builder.persistent(ConnectedData.CODEC)
     }
 

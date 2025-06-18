@@ -291,7 +291,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     }
 
     override fun getDisplayName(): Component {
-        return Component.literal("Stock Manifest Reader")
+        return Component.translatable("container.createmetalogistics.stock_manifest_reader")
     }
 
     companion object {

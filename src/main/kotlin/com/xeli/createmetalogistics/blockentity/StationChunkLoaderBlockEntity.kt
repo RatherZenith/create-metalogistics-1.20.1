@@ -107,8 +107,10 @@ class StationChunkLoaderBlockEntity(
             if(thisDistance > maxDistance) {
                 return Pair(
                     false,
-                    Optional.of(Component.literal(
-                        "Block not linked; maximum distance is $maxDistance, current distance is $thisDistance"
+                    Optional.of(Component.translatable(
+                        "Block not linked; maximum distance is $maxDistance, current distance is $thisDistance",
+                        maxDistance,
+                        thisDistance
                     ))
                 )
             }

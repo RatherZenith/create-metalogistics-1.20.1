@@ -39,7 +39,7 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
     ).withInitialValue(
         menu.initialMode
     ).create(
-        Component.literal("Security policy")
+        Component.translatable("menu.createmetalogistics.stock_manifest_compiler.button")
     ) { button, newValue ->
         menu.editMode(newValue)
         playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
