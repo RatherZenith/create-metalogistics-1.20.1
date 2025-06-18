@@ -5,6 +5,7 @@ import com.simibubi.create.content.trains.station.StationBlockEntity
 import com.xeli.createmetalogistics.ChunkLoader
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.GlobalStationHasChunkloaders
+import com.xeli.createmetalogistics.MyConfig
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
@@ -101,14 +102,15 @@ class StationChunkLoaderBlockEntity(
             }
             return CustomData.of(tag)
         }
-        val maxDistance = 96
+        val maxDistance: Int
+            get() = MyConfig.trainStationMaxDistance
         fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Component>> {
             val thisDistance = max(offset.x.absoluteValue, max(offset.y.absoluteValue, offset.z.absoluteValue))
             if(thisDistance > maxDistance) {
                 return Pair(
                     false,
                     Optional.of(Component.translatable(
-                        "Block not linked; maximum distance is $maxDistance, current distance is $thisDistance",
+                        "message.createmetalogistics.station_chunk_loader.not_placed",
                         maxDistance,
                         thisDistance
                     ))

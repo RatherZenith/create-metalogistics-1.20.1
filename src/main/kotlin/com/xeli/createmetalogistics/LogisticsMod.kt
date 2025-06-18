@@ -12,15 +12,19 @@ import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.screen.custom.CompilerScreen
 import com.xeli.createmetalogistics.screen.custom.ReaderScreen
+import net.minecraft.client.gui.screens.Screen
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.ModContainer
 import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.fml.common.Mod
+import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
+import net.neoforged.neoforge.client.gui.ConfigurationScreen
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.server.ServerStartingEvent
 import org.slf4j.Logger
@@ -83,6 +87,8 @@ class LogisticsMod {
 
         modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
+
+        modContainer.registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)
     }
 
     private fun commonSetup(event: FMLCommonSetupEvent) {
@@ -93,5 +99,14 @@ class LogisticsMod {
     @SubscribeEvent
     fun onServerStarting(event: ServerStartingEvent) {
 
+    }
+}
+
+@Mod(LogisticsMod.MODID, dist = [Dist.CLIENT])
+class LogisticsModClient {
+    constructor(modEventBus: IEventBus, modContainer: ModContainer) {
+        modContainer.registerExtensionPoint(
+            IConfigScreenFactory::class.java,
+            IConfigScreenFactory { mod: ModContainer, parent: Screen -> ConfigurationScreen(mod, parent) })
     }
 }

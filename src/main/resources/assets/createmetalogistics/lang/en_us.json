@@ -48,8 +48,12 @@
   "message.createmetalogistics.place_station_chunk_loader4": "Block not linked to a train station",
   "message.createmetalogistics.place_station_chunk_loader5": "Block not linked to a train station; wrong dimension",
   "message.createmetalogistics.place_station_chunk_loader6": "Block linked to a train station",
-  "message.createmetalogistics.clear_station_chunk_loader": "Block linked to a train station",
+  "message.createmetalogistics.clear_station_chunk_loader": "Block link reset",
   "message.createmetalogistics.station_chunk_loader.not_placed": "Block not linked; maximum distance is %d, current distance is %d",
+
+  "message.createmetalogistics.station_chunk_loader.connected_info": "Linked to train station \"%s\" with %d total chunkloaders",
+
+  "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
 
   "block.createmetalogistics.compiler_expander": "Compiler Expansion Module"
 }
