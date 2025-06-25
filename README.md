@@ -1,3 +1,3 @@
 # Create: Meta Logistics
 
-(Modrinth)[https://modrinth.com/mod/create-meta-logistics/versions]
+[Modrinth](https://modrinth.com/mod/create-meta-logistics/versions)
