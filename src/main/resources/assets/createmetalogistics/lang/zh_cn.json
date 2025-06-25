@@ -1,0 +1,59 @@
+{
+  "itemGroup.createmetalogistics": "机械动力：元物流",
+
+  "item.createmetalogistics.ticket": "物品请求票证",
+  "item.createmetalogistics.ticket.tooltip1": "已编码%d项",
+  "item.createmetalogistics.ticket.tooltip2": "转寄地址:“%s”",
+  "item.createmetalogistics.ticket.tooltip3": "网络所有者ID（若被锁定）: %s",
+  "item.createmetalogistics.ticket.tooltip4": "货单来源ID：%s",
+
+  "item.createmetalogistics.manifest": "仓储货单",
+  "item.createmetalogistics.manifest.tooltip1": "已编码%d/%d物品种类",
+  "item.createmetalogistics.manifest.tooltip2": "货单来源ID:%s",
+
+  "block.createmetalogistics.stock_manifest_compiler": "仓储货单编译器",
+
+  "container.createmetalogistics.stock_manifest_compiler": "仓储货单编译器",
+  "menu.createmetalogistics.stock_manifest_compiler.any": "任意",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner": "同一所有者",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin": "同一来源",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin": "同一所有者&同一来源",
+
+  "menu.createmetalogistics.stock_manifest_compiler.any.description": "接受所有票证",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner.description": "如果此网络被锁定，则只接受来自同一所有者的网络的票证",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin.description": "只接受同一网络的货单所创建的票证",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin.description": "如果此网络被锁定，则只接受来自同一所有者的网络的票证及同一网络的货单所创建的票证",
+
+  "menu.createmetalogistics.stock_manifest_compiler.input_slot": "接受票证",
+  "menu.createmetalogistics.stock_manifest_compiler.output_slot": "输出货单",
+  "menu.createmetalogistics.stock_manifest_compiler.button": "安全策略",
+  "message.createmetalogistics.stock_manifest_compiler.access_denied": "编译器拒绝访问",
+
+  "block.createmetalogistics.stock_manifest_reader": "仓储货单读取器",
+
+  "container.createmetalogistics.stock_manifest_reader": "仓储货单读取器",
+  "menu.createmetalogistics.stock_manifest_reader.input_slot": "接受货单",
+  "menu.createmetalogistics.stock_manifest_reader.output_slot": "输出票证",
+
+  "block.createmetalogistics.station_chunk_loader": "列车站区块加载器",
+
+  "block.createmetalogistics.station_chunk_loader.tooltip1": "当连接至列车站点时，可以在3x3范围内临时加载区块（最多%d格）",
+  "block.createmetalogistics.station_chunk_loader.tooltip2": "无法强加载",
+  "block.createmetalogistics.station_chunk_loader.tooltip3": "已连接至一个列车站点，潜行使用以清除",
+  "block.createmetalogistics.station_chunk_loader.tooltip4": "已连接至另一维度的一个列车站点，潜行使用以清除",
+
+  "message.createmetalogistics.place_station_chunk_loader1": "连接至此列车站点",
+  "message.createmetalogistics.place_station_chunk_loader2": "连接至此方块连接的列车站点",
+  "message.createmetalogistics.place_station_chunk_loader3": "方块未连接",
+  "message.createmetalogistics.place_station_chunk_loader4": "方块未连接至列车站点",
+  "message.createmetalogistics.place_station_chunk_loader5": "方块未连接至列车站点；错误的维度",
+  "message.createmetalogistics.place_station_chunk_loader6": "方块连接至一个列车站点",
+  "message.createmetalogistics.clear_station_chunk_loader": "方块连接重置",
+  "message.createmetalogistics.station_chunk_loader.not_placed": "方块未连接；最大距离为%d，当前距离为%d",
+
+  "message.createmetalogistics.station_chunk_loader.connected_info": "共有%d区块加载器连接至列车站点“%s”",
+
+  "createmetalogistics.configuration.trainStationMaxDistance": "列车站点最大距离",
+
+  "block.createmetalogistics.compiler_expander": "编译器扩展模块"
+}
