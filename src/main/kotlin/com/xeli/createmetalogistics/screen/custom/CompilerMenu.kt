@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.screen.custom
 
-import com.simibubi.create.infrastructure.ponder.scenes.fluid.HosePulleyScenes.level
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.ModBlocks
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity

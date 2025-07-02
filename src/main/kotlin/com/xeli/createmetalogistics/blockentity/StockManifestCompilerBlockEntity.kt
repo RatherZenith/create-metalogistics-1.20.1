@@ -7,10 +7,11 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.blockentity.SnapshotReceiver.Companion.generateSingleManifest
-import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
+import com.xeli.createmetalogistics.distribution.CompilerSnapshotReceiver
+import com.xeli.createmetalogistics.distribution.ModuleSnapshotReceiver
+import com.xeli.createmetalogistics.distribution.SnapshotReceiver
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
@@ -38,7 +39,6 @@ import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
 import net.neoforged.neoforge.registries.DeferredHolder
-import java.util.*
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.max
 
@@ -205,7 +205,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         else -> stack
     }
 
-    fun maxEntries() = 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
+    fun maxEntries() = 8 // 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
 
     fun generateManifest(summary: List<BigItemStack>): Boolean {
         if (cooldown > 0) {
@@ -235,72 +235,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         cooldown = 80
 
         return true
-    }
-
-    private class CompilerSnapshotReceiver(
-        val be: StockManifestCompilerBlockEntity,
-        val sizeOfFun: (BigItemStack) -> Int,
-        override val capacity: Int,
-        val originFrequency: UUID
-    ) : SnapshotReceiver<BigItemStack> {
-        override val BigItemStack.sizeOf: Int
-            get() = sizeOfFun(this)
-
-        override fun consumeItems(
-            items: List<BigItemStack>,
-            startIndex: Int,
-            stopIndex: Int
-        ): SnapshotReceiver.ConsumptionResult<BigItemStack> {
-            val (data, result) = generateSingleManifest(items, startIndex, stopIndex)
-
-            val itemStack = ItemStack(ModItems.manifestItem.get())
-            itemStack.set(
-                ModDataComponents.MANIFEST,
-                ManifestData(
-                    list = data.list,
-                    sourceSize = data.sourceSize,
-                    originNetworkId = Optional.of(originFrequency),
-                    sourceRangeStart = Optional.of(data.slice.first),
-                    sourceRangeEnd = Optional.of(data.slice.second)
-                )
-            )
-            be.inventory.setStackInSlot(0, itemStack)
-
-            return result
-        }
-    }
-
-    private class ModuleSnapshotReceiver(
-        val be: CompilerExpansionModuleBlockEntity,
-        val sizeOfFun: (BigItemStack) -> Int,
-        override val capacity: Int,
-        val originFrequency: UUID
-    ) : SnapshotReceiver<BigItemStack> {
-        override val BigItemStack.sizeOf: Int
-            get() = sizeOfFun(this)
-
-        override fun consumeItems(
-            items: List<BigItemStack>,
-            startIndex: Int,
-            stopIndex: Int
-        ): SnapshotReceiver.ConsumptionResult<BigItemStack> {
-            val (data, result) = generateSingleManifest(items, startIndex, stopIndex)
-
-            val itemStack = ItemStack(ModItems.manifestItem.get())
-            itemStack.set(
-                ModDataComponents.MANIFEST,
-                ManifestData(
-                    list = data.list,
-                    sourceSize = data.sourceSize,
-                    originNetworkId = Optional.of(originFrequency),
-                    sourceRangeStart = Optional.of(data.slice.first),
-                    sourceRangeEnd = Optional.of(data.slice.second)
-                )
-            )
-            be.acceptManifestTrigger(itemStack)
-
-            return result
-        }
     }
 
     fun drops() {

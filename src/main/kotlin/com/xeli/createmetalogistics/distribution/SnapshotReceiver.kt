@@ -1,16 +1,10 @@
-package com.xeli.createmetalogistics.blockentity
+package com.xeli.createmetalogistics.distribution
 
 import com.simibubi.create.content.logistics.BigItemStack
-import com.xeli.createmetalogistics.component.ManifestData
-import com.xeli.createmetalogistics.component.ModDataComponents
-import com.xeli.createmetalogistics.item.ManifestItem
-import com.xeli.createmetalogistics.item.ModItems
-import net.minecraft.world.item.ItemStack
-import java.util.*
 
 interface SnapshotReceiver<T> {
     fun consumeItems(items: List<T>, startIndex: Int, stopIndex: Int = items.size): ConsumptionResult<T>
-    abstract val T.sizeOf: Int
+    val T.sizeOf: Int
     val capacity: Int
 
     class ConsumptionResult<T> (
@@ -35,7 +29,6 @@ interface SnapshotReceiver<T> {
             }
         }
         fun SnapshotReceiver<BigItemStack>.generateSingleManifest(items: List<BigItemStack>, startIndex: Int, stopIndex: Int = items.size): Pair<IncompleteManifestData, ConsumptionResult<BigItemStack>> {
-            val itemStack =ItemStack(ModItems.manifestItem.get())
             val subList = items.listIterator(startIndex)
             val manifest = takeFromSourceUntil(subList, capacity) { t -> t.sizeOf }
 

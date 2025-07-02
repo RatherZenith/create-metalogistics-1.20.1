@@ -5,7 +5,6 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.StationChunkLoaderBlock
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StationChunkLoaderBlockEntity
-import com.xeli.createmetalogistics.component.ModDataComponents
 import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Vec3i

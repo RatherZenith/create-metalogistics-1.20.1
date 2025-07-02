@@ -3,7 +3,6 @@ package com.xeli.createmetalogistics.blockentity
 import com.simibubi.create.content.trains.station.GlobalStation
 import com.simibubi.create.content.trains.station.StationBlockEntity
 import com.xeli.createmetalogistics.ChunkLoader
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.GlobalStationHasChunkloaders
 import com.xeli.createmetalogistics.MyConfig
 import net.minecraft.core.BlockPos
@@ -11,7 +10,6 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
-import net.minecraft.network.chat.Component
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity

@@ -3,13 +3,10 @@ package com.xeli.createmetalogistics.block
 import com.mojang.serialization.MapCodec
 import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.wrench.IWrenchable
-import com.simibubi.create.content.logistics.packager.PackagerBlock
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
-import com.simibubi.create.foundation.block.IBE
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerPlayer
@@ -25,10 +22,8 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.entity.BlockEntity
-import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
-import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext

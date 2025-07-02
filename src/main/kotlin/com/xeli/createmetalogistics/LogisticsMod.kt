@@ -11,7 +11,6 @@ import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.screen.custom.CompilerScreen
-import com.xeli.createmetalogistics.screen.custom.ExpansionModuleMenu
 import com.xeli.createmetalogistics.screen.custom.ExpansionModuleScreen
 import com.xeli.createmetalogistics.screen.custom.ReaderScreen
 import net.minecraft.client.gui.screens.Screen
