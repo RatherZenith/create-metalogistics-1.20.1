@@ -162,7 +162,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         return Component.translatable("container.createmetalogistics.expansion_module")
     }
 
-    fun maxEntries(): Int = 8 // 8000
+    fun maxEntries(): Int = 8000 // 8000
 
     companion object {
         fun registerCapabilities(event: RegisterCapabilitiesEvent) {

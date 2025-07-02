@@ -27,7 +27,7 @@ class ExpansionModuleScreen(menu: ExpansionModuleMenu, playerInventory: Inventor
     val text: Component
     init {
         if(menu.connectedState) {
-            text = Component.translatable("menu.createmetalogistics.expansion_module.valid_configuration", menu.connectedId)
+            text = Component.translatable("menu.createmetalogistics.expansion_module.valid_configuration", (menu.connectedId ?: -1) + 1)
                 .withStyle(ChatFormatting.DARK_GRAY)
         } else {
             text = Component.translatable("menu.createmetalogistics.expansion_module.invalid_configuration", menu.connectedId)

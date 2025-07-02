@@ -32,7 +32,12 @@ interface SnapshotReceiver<T> {
             val subList = items.listIterator(startIndex)
             val manifest = takeFromSourceUntil(subList, capacity) { t -> t.sizeOf }
 
-            return Pair(IncompleteManifestData(startIndex to startIndex + manifest.size, manifest, items.size), ConsumptionResult(manifest.size, subList.nextIndex()))
+            if(startIndex + manifest.size == items.size) {
+                return Pair(IncompleteManifestData(startIndex to startIndex + manifest.size, manifest, items.size), ConsumptionResult(manifest.size, items.size))
+            } else {
+                return Pair(IncompleteManifestData(startIndex to startIndex + manifest.size, manifest, items.size), ConsumptionResult(manifest.size, subList.nextIndex() - 1))
+            }
+
         }
     }
 

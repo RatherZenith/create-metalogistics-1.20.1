@@ -40,6 +40,7 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
 import net.neoforged.neoforge.registries.DeferredHolder
 import kotlin.jvm.optionals.getOrNull
+import kotlin.math.ceil
 import kotlin.math.max
 
 class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
@@ -47,8 +48,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     pos,
     state
 ), MenuProvider {
-    private var summary: InventorySummary = InventorySummary()
-    private var storedTickets: MutableList<TicketData> = mutableListOf()
     public val inventory: ItemStackHandler = object : ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if (slot != 0) return ItemStack.EMPTY
@@ -111,7 +110,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                 connectedModules = it.toMutableList()
             }
 
-            inventory.deserializeNBT(registries, tag)
+            inventory.deserializeNBT(registries, tag.getCompound("inventory"))
         }
     }
 
@@ -205,14 +204,19 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         else -> stack
     }
 
-    fun maxEntries() = 8 // 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
+    fun maxEntries() = 8000 // 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
 
     fun generateManifest(summary: List<BigItemStack>): Boolean {
         if (cooldown > 0) {
             return false
         }
         val sizeOfFun = fun(stack: BigItemStack): Int {
-            return max(ManifestItem.nbtSize(stack.stack.save(level!!.registryAccess())).toDouble() / 128, 1.0).toInt()
+            val itemEncoding = stack.stack.save(level!!.registryAccess())
+            return ceil(
+                ManifestItem.nbtSize(itemEncoding).also {
+                    LogisticsMod.LOGGER.info("NBT size of ${stack.stack} ($itemEncoding): $it")
+                }.toDouble() / 256
+            ).toInt()
         }
 
         val receivers = buildList {

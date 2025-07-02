@@ -117,13 +117,11 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
         }
 
         val be = level.getBlockEntity(pos, ModBlockEntities.compilerExpansionModuleBlockEntityType.get()).getOrNull()
-        LogisticsMod.LOGGER.info("Compiler expansion module was used; BE: $be")
         if(be != null) {
             if(!level.isClientSide && player is ServerPlayer) {
                 val behaviourOfParent = be.behaviourOfParent
                 if(behaviourOfParent == null || behaviourOfParent.mayInteractMessage(player)) {
                     val target = be.findCompilerBlockEntity()
-                    LogisticsMod.LOGGER.info("Opening menu for compiler expansion module $be at $pos with parent $target")
                     player.openMenu(SimpleMenuProvider(be as CompilerExpansionModuleBlockEntity, be.displayName)) {
                         it.writeBlockPos(pos)
                         it.writeBoolean(target != null)

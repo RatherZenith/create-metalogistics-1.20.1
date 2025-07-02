@@ -22,7 +22,7 @@ class ManifestItem(settings: Properties): Item(settings) {
     ) {
         stack.get(ModDataComponents.MANIFEST)?.let {
             manifestData ->
-            if(manifestData.sourceRangeStart.isPresent && manifestData.sourceRangeEnd.isPresent && (manifestData.sourceRangeStart.get() != 0 || manifestData.sourceRangeEnd.get() != manifestData.list.size)) {
+            if(manifestData.sourceRangeStart.isPresent && manifestData.sourceRangeEnd.isPresent && (manifestData.sourceRangeStart.get() != 0 || manifestData.sourceRangeEnd.get() != manifestData.sourceSize)) {
                     tooltipComponents.add(Component.translatable(
                         "item.createmetalogistics.manifest.tooltip1_slice",
                         manifestData.list.size,

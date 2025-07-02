@@ -109,7 +109,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
                 originFreqId = it
             }
         }
-        inventory.deserializeNBT(registries, tag)
+        inventory.deserializeNBT(registries, tag.getCompound("inventory"))
     }
 
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {

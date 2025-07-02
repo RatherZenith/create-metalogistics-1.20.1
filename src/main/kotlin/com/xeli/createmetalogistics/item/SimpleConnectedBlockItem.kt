@@ -113,7 +113,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
                 val inferredOffset = pos.offset(targetRelativePos)
                 val nextBlockState = level.getBlockState(inferredOffset)
                 if(matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
-                    linkItem(context.itemInHand, level, pos, level.dimension())
+                    linkItem(context.itemInHand, level, inferredOffset, level.dimension())
                     linkedSuccess = true
                 }
             }
