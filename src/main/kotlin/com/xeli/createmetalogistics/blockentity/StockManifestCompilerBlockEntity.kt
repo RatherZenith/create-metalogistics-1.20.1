@@ -7,6 +7,7 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.blockentity.SnapshotReceiver.Companion.generateSingleManifest
 import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.sounds.SoundEvent
@@ -51,14 +53,14 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if (slot != 0) return ItemStack.EMPTY
             return super.extractItem(slot, amount, simulate).also {
-                if(!simulate) {
+                if (!simulate) {
                     onContentsChanged(0)
                 }
             }
         }
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-            if(slot == 0) {
+            if (slot == 0) {
                 return stack.`is`(ModItems.manifestItem)
             }
             return stack.`is`(ModItems.ticketItem)
@@ -67,10 +69,10 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
             if (stack.isEmpty) return ItemStack.EMPTY
             if (!isItemValid(slot, stack)) return stack
-            if(slot != 1) return stack
+            if (slot != 1) return stack
             if (!simulate) {
                 // accept items
-                if(stack.`is`(ModItems.ticketItem)) {
+                if (stack.`is`(ModItems.ticketItem)) {
                     makeRequest(stack.get(ModDataComponents.TICKET)!!)
                 }
                 onContentsChanged(slot)
@@ -80,11 +82,11 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         }
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
-            if(slot == 1) {
-                if(stack.`is`(ModItems.ticketItem)) {
+            if (slot == 1) {
+                if (stack.`is`(ModItems.ticketItem)) {
                     makeRequest(stack.get(ModDataComponents.TICKET)!!)
                 }
-            } else if(slot == 0) {
+            } else if (slot == 0) {
                 super.setStackInSlot(slot, stack)
             }
         }
@@ -96,22 +98,34 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             }
         }
     }
+    public var connectedModules: MutableList<BlockPos> = mutableListOf()
+        private set
 
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
 
-        securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
-        inventory.deserializeNBT(registries, tag)
-        cooldown = tag.getInt("cooldown")
+        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+            securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
+            cooldown = tag.getInt("cooldown")
+            tag.get("connectedModules").runIfPresent(BlockPos.CODEC.listOf()) {
+                connectedModules = it.toMutableList()
+            }
+
+            inventory.deserializeNBT(registries, tag)
+        }
     }
 
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.write(tag, registries, clientPacket)
 
         // registries.createSerializationContext(NbtOps.INSTANCE)
-        tag.putInt("SecurityPolicy", securityPolicy.ordinal)
-        tag.put("inventory", inventory.serializeNBT(registries))
-        tag.putInt("cooldown", cooldown)
+        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+            tag.putInt("SecurityPolicy", securityPolicy.ordinal)
+            tag.putInt("cooldown", cooldown)
+            tag.store("connectedModules", BlockPos.CODEC.listOf(), connectedModules)
+
+            tag.put("inventory", inventory.serializeNBT(registries))
+        }
     }
 
     private var cooldown: Int = 0
@@ -119,23 +133,29 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
     override fun tick() {
         super.tick()
-        if(cooldown > 10 && cooldown <= 30) {
-            level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
-                AllSoundEvents.SCROLL_VALUE.id,
-                12.0f
-            ), SoundSource.BLOCKS, 0.2f, level!!.random.nextFloat() * 1f + 0.5f)
-            level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
-                SoundEvents.CALCITE_HIT.location,
-                12.0f
-            ), SoundSource.BLOCKS, 0.15f, level!!.random.nextFloat() * 1.95f)
+        if (cooldown > 10 && cooldown <= 30) {
+            level?.playSound(
+                null, blockPos, SoundEvent.createFixedRangeEvent(
+                    AllSoundEvents.SCROLL_VALUE.id,
+                    12.0f
+                ), SoundSource.BLOCKS, 0.2f, level!!.random.nextFloat() * 1f + 0.5f
+            )
+            level?.playSound(
+                null, blockPos, SoundEvent.createFixedRangeEvent(
+                    SoundEvents.CALCITE_HIT.location,
+                    12.0f
+                ), SoundSource.BLOCKS, 0.15f, level!!.random.nextFloat() * 1.95f
+            )
         }
-        if(cooldown == 1) {
-            level?.playSound(null, blockPos, SoundEvent.createFixedRangeEvent(
-                AllSoundEvents.DESK_BELL_USE.id,
-                8.0f
-            ), SoundSource.BLOCKS, 0.6f, 1.0f)
+        if (cooldown == 1) {
+            level?.playSound(
+                null, blockPos, SoundEvent.createFixedRangeEvent(
+                    AllSoundEvents.DESK_BELL_USE.id,
+                    8.0f
+                ), SoundSource.BLOCKS, 0.6f, 1.0f
+            )
         }
-        if(cooldown <= 0) {
+        if (cooldown <= 0) {
             return
         }
         cooldown--
@@ -164,6 +184,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         copy().also {
             it.set<T>(holder, null)
         }
+
     private fun removeMetadata(stack: BigItemStack): BigItemStack = when {
         // remove metadata from items when necessary - i.e. from tickets and manifests, to avoid
         // including their data inside manifests when they're stored in a network
@@ -173,6 +194,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                 stack.count
             )
         }
+
         stack.stack.get(ModDataComponents.MANIFEST) != null -> {
             BigItemStack(
                 stack.stack.erase(ModDataComponents.MANIFEST),
@@ -186,36 +208,104 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     fun maxEntries() = 8000 // min(100 + numberOfConnectedExpanderBlocks() * 100, 8000)
 
     fun generateManifest(summary: List<BigItemStack>): Boolean {
-        if(cooldown > 0) {
+        if (cooldown > 0) {
             return false
         }
+        val sizeOfFun = fun(stack: BigItemStack): Int {
+            return max(ManifestItem.nbtSize(stack.stack.save(level!!.registryAccess())).toDouble() / 128, 1.0).toInt()
+        }
 
-        val limitedRequests = summary.take(maxEntries())
-            .map (::removeMetadata)
-            .let { list ->
-                ManifestItem.takeFromSourceUntil(list, maxEntries()) {
-                    max(ManifestItem.nbtSize(it.stack.save(level!!.registryAccess())).toDouble() / 128, 1.0).toInt()
-                }
+        val receivers = buildList {
+            add(CompilerSnapshotReceiver(this@StockManifestCompilerBlockEntity, sizeOfFun, maxEntries(), behaviour.freqId))
+            for (module in validExpansionModules()) {
+                add(ModuleSnapshotReceiver(module, sizeOfFun, module.maxEntries(), behaviour.freqId))
             }
+        }
+        SnapshotReceiver.distributeItemsToAllReceivers(receivers, summary)
 
-        val itemStack = ItemStack(ModItems.manifestItem.get())
+        /*val itemStack = ItemStack(ModItems.manifestItem.get())
         itemStack.set(
             ModDataComponents.MANIFEST, ManifestData(
                 list = limitedRequests,
                 sourceSize = summary.size,
                 originNetworkId = Optional.of(behaviour.freqId)
             )
-        )
+        )*/
 
-        inventory.setStackInSlot(0, itemStack)
         cooldown = 80
 
         return true
     }
 
+    private class CompilerSnapshotReceiver(
+        val be: StockManifestCompilerBlockEntity,
+        val sizeOfFun: (BigItemStack) -> Int,
+        override val capacity: Int,
+        val originFrequency: UUID
+    ) : SnapshotReceiver<BigItemStack> {
+        override val BigItemStack.sizeOf: Int
+            get() = sizeOfFun(this)
+
+        override fun consumeItems(
+            items: List<BigItemStack>,
+            startIndex: Int,
+            stopIndex: Int
+        ): SnapshotReceiver.ConsumptionResult<BigItemStack> {
+            val (data, result) = generateSingleManifest(items, startIndex, stopIndex)
+
+            val itemStack = ItemStack(ModItems.manifestItem.get())
+            itemStack.set(
+                ModDataComponents.MANIFEST,
+                ManifestData(
+                    list = data.list,
+                    sourceSize = data.sourceSize,
+                    originNetworkId = Optional.of(originFrequency),
+                    sourceRangeStart = Optional.of(data.slice.first),
+                    sourceRangeEnd = Optional.of(data.slice.second)
+                )
+            )
+            be.inventory.setStackInSlot(0, itemStack)
+
+            return result
+        }
+    }
+
+    private class ModuleSnapshotReceiver(
+        val be: CompilerExpansionModuleBlockEntity,
+        val sizeOfFun: (BigItemStack) -> Int,
+        override val capacity: Int,
+        val originFrequency: UUID
+    ) : SnapshotReceiver<BigItemStack> {
+        override val BigItemStack.sizeOf: Int
+            get() = sizeOfFun(this)
+
+        override fun consumeItems(
+            items: List<BigItemStack>,
+            startIndex: Int,
+            stopIndex: Int
+        ): SnapshotReceiver.ConsumptionResult<BigItemStack> {
+            val (data, result) = generateSingleManifest(items, startIndex, stopIndex)
+
+            val itemStack = ItemStack(ModItems.manifestItem.get())
+            itemStack.set(
+                ModDataComponents.MANIFEST,
+                ManifestData(
+                    list = data.list,
+                    sourceSize = data.sourceSize,
+                    originNetworkId = Optional.of(originFrequency),
+                    sourceRangeStart = Optional.of(data.slice.first),
+                    sourceRangeEnd = Optional.of(data.slice.second)
+                )
+            )
+            be.acceptManifestTrigger(itemStack)
+
+            return result
+        }
+    }
+
     fun drops() {
         val inv = SimpleContainer(inventory.slots)
-        for(i in 0 until inventory.slots) {
+        for (i in 0 until inventory.slots) {
             inv.setItem(i, inventory.getStackInSlot(i))
         }
 
@@ -235,22 +325,26 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         SAME_OWNER_SAME_ORIGIN(requiresOwner = true, requiresOrigin = true);
 
         fun canTicketMakeRequest(compiler: StockManifestCompilerBlockEntity, ticketData: TicketData): Boolean {
-            if(requiresOwner) {
+            if (requiresOwner) {
                 val owner = compiler.behaviour.ownerOptional
-                if(owner.isPresent && owner != ticketData.requestNetworkOwnerId) {
+                if (owner.isPresent && owner != ticketData.requestNetworkOwnerId) {
                     return false
                 }
             }
-            if(requiresOrigin) {
+            if (requiresOrigin) {
                 val originFrequencyId = compiler.behaviour.freqId
-                if(originFrequencyId != ticketData.originNetworkId.getOrNull()) {
+                if (originFrequencyId != ticketData.originNetworkId.getOrNull()) {
                     return false
                 }
             }
             return true
         }
-        open fun getDescription(): Component = Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}.description")
-        open fun getName(): Component = Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}")
+
+        open fun getDescription(): Component =
+            Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}.description")
+
+        open fun getName(): Component =
+            Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}")
 
         companion object {
             val BY_ID = ByIdMap.continuous(
@@ -266,7 +360,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
     fun makeRequest(ticketData: TicketData) {
-        if(!securityPolicy.canTicketMakeRequest(this, ticketData)) {
+        if (!securityPolicy.canTicketMakeRequest(this, ticketData)) {
             // Make failure sound
             level?.playSound(null, blockPos, AllSoundEvents.DENY.mainEvent, SoundSource.BLOCKS, 0.5f, 1.0f)
             // com.simibubi.create.AllSoundEvents.DENY.playAt(level, worldPosition, 0.5f, 1.0f, false)
@@ -299,7 +393,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
     override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
-        return CompilerMenu(i, inventory, this, securityPolicy)
+        return CompilerMenu(i, inventory, this, securityPolicy, validExpansionModules().size)
     }
 
     override fun getDisplayName(): Component {
@@ -307,12 +401,20 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
     fun playerTryMakeEdit(player: Player, policy: SecurityPolicy) {
-        if(player.canInteractWithBlock(blockPos, 4.0)) {
-            if(behaviour.mayAdministrate(player)) {
+        if (player.canInteractWithBlock(blockPos, 4.0)) {
+            if (behaviour.mayAdministrate(player)) {
                 this.securityPolicy = policy
             } else {
-                player.displayClientMessage(Component.translatable("message.createmetalogistics.stock_manifest_compiler.access_denied"), false)
+                player.displayClientMessage(
+                    Component.translatable("message.createmetalogistics.stock_manifest_compiler.access_denied"),
+                    false
+                )
             }
         }
     }
+
+    fun validExpansionModules() = connectedModules.mapNotNull { pos ->
+        level?.getBlockEntity(pos) as? CompilerExpansionModuleBlockEntity
+    }
+
 }

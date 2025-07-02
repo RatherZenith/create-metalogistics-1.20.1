@@ -6,11 +6,12 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packager.PackagerBlock
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.simibubi.create.foundation.block.IBE
-import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.Vec3i
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.ItemInteractionResult
@@ -28,7 +29,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
-import java.awt.Component
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<whatever>
 class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(properties), IBE<StockManifestCompilerBlockEntity>, IWrenchable {
@@ -83,6 +83,17 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
     ) {
         if(state.block != newState.block) {
             level.getBlockEntity(pos, ModBlockEntities.stockManifestCompilerBlockEntityType.get()).ifPresent {
+                for(modulePos in it.connectedModules) {
+                    val block = it.blockState.block
+                    val be = level.getBlockEntity(modulePos)
+                    if(be is CompilerExpansionModuleBlockEntity) {
+                        be.targetRelativePos = Vec3i.ZERO
+                    }
+                    if(block is CompilerExpansionModuleBlock) {
+                        val moduleNewState = block.updateStateBasedOnDetectedStates(state, level, level.getBlockEntity(modulePos), modulePos)
+                        level.setBlockAndUpdate(modulePos, moduleNewState)
+                    }
+                }
                 it.drops()
                 level.updateNeighbourForOutputSignal(pos, this)
             }
@@ -113,6 +124,7 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
                     player.openMenu(SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                         it.writeEnum(be.securityPolicy)
+                        it.writeInt(be.validExpansionModules().size)
                     }
                 }
                 player.swing(hand)

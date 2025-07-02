@@ -22,7 +22,17 @@ class ManifestItem(settings: Properties): Item(settings) {
     ) {
         stack.get(ModDataComponents.MANIFEST)?.let {
             manifestData ->
-            tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip1", manifestData.list.size, manifestData.sourceSize))
+            if(manifestData.sourceRangeStart.isPresent && manifestData.sourceRangeEnd.isPresent && (manifestData.sourceRangeStart.get() != 0 || manifestData.sourceRangeEnd.get() != manifestData.list.size)) {
+                    tooltipComponents.add(Component.translatable(
+                        "item.createmetalogistics.manifest.tooltip1_slice",
+                        manifestData.list.size,
+                        manifestData.sourceSize,
+                        manifestData.sourceRangeStart.get() + 1,
+                        manifestData.sourceRangeEnd.get()
+                        ))
+            } else {
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip1", manifestData.list.size, manifestData.sourceSize))
+            }
 
             if(tooltipFlag.hasAltDown()) {
                 tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip2", manifestData.originNetworkId.forTooltip()))
@@ -52,7 +62,7 @@ class ManifestItem(settings: Properties): Item(settings) {
             return size
         }
 
-        fun<T> takeFromSourceUntil(list: List<T>, amount: Int, counter: (T) -> Int) = buildList {
+        fun<T> takeFromSourceUntil(list: ListIterator<T>, amount: Int, counter: (T) -> Int) = buildList {
             var remaining = amount
             for(element in list) {
                 if(counter(element) > remaining) return@buildList

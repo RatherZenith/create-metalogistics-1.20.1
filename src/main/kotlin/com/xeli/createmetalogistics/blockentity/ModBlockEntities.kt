@@ -33,6 +33,13 @@ object ModBlockEntities {
         ).build(null)
     })
 
+    val compilerExpansionModuleBlockEntityType: DeferredHolder<BlockEntityType<*>, BlockEntityType<CompilerExpansionModuleBlockEntity>> = BLOCK_ENTITIES.register("expansion_module", Supplier {
+        @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
+        BlockEntityType.Builder.of(
+            ::CompilerExpansionModuleBlockEntity, ModBlocks.compilerExpansionModuleBlock.get() // ModBlocks.stationChunkLoader.get()
+        ).build(null)
+    })
+
 
     fun register(eventBus: IEventBus) {
         BLOCK_ENTITIES.register(eventBus)

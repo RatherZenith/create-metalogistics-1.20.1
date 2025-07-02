@@ -68,11 +68,7 @@ class StationChunkLoaderBlockEntity(
         val targetPos = blockPos.offset(targetRelativePos)
         return level?.getBlockEntity(targetPos) as? StationBlockEntity
     }
-    fun deregister() {
 
-    }
-    fun register() {
-    }
     companion object {
         val ticker = BlockEntityTicker {
             level: Level, blockPos: BlockPos, blockState: BlockState, be: StationChunkLoaderBlockEntity ->
@@ -104,16 +100,12 @@ class StationChunkLoaderBlockEntity(
         }
         val maxDistance: Int
             get() = MyConfig.trainStationMaxDistance
-        fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Component>> {
+        fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Pair<Int, Int>>> {
             val thisDistance = max(offset.x.absoluteValue, max(offset.y.absoluteValue, offset.z.absoluteValue))
             if(thisDistance > maxDistance) {
                 return Pair(
                     false,
-                    Optional.of(Component.translatable(
-                        "message.createmetalogistics.station_chunk_loader.not_placed",
-                        maxDistance,
-                        thisDistance
-                    ))
+                    Optional.of(maxDistance to thisDistance)
                 )
             }
             return Pair(true, Optional.empty())
@@ -128,18 +120,20 @@ fun StationBlockEntity.attachChunkLoader(be: StationChunkLoaderBlockEntity) {
     if (station == null || level!!.isClientSide) return
     val stationChunkloaders = station as GlobalStationHasChunkloaders
 
-    be.trackedGlobalStation = WeakReference<GlobalStation>(station)
+    if(stationChunkloaders.connectedLoaders.size < MyConfig.expansionModuleMaxCount) {
+        be.trackedGlobalStation = WeakReference<GlobalStation>(station)
 
-    // not needed - no cargo to move on chunk loaders
-    /*if (station.connectedPorts.containsKey(ppbe.getBlockPos())) restoreOfflineBuffer(
-        ppbe,
-        station.connectedPorts[ppbe.getBlockPos()]
-    )*/
+        // not needed - no cargo to move on chunk loaders
+        /*if (station.connectedPorts.containsKey(ppbe.getBlockPos())) restoreOfflineBuffer(
+            ppbe,
+            station.connectedPorts[ppbe.getBlockPos()]
+        )*/
 
-    val globalChunkLoader = ChunkLoader.GlobalChunkLoader(be)
-    // globalPackagePort.address = ppbe.addressFilter
-    stationChunkloaders.connectedLoaders[be.blockPos] = globalChunkLoader
-    // LogisticsMod.LOGGER.info("Station chunk loader was attached to station $stationChunkloaders")
+        val globalChunkLoader = ChunkLoader.GlobalChunkLoader(be)
+        // globalPackagePort.address = ppbe.addressFilter
+        stationChunkloaders.connectedLoaders[be.blockPos] = globalChunkLoader
+        // LogisticsMod.LOGGER.info("Station chunk loader was attached to station $stationChunkloaders")
+    }
 }
 
 fun StationBlockEntity.removeChunkLoader(be: StationChunkLoaderBlockEntity) {

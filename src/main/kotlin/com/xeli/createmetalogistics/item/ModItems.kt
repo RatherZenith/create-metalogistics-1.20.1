@@ -28,9 +28,9 @@ object ModItems {
     val stationChunkLoaderBlockItem: DeferredItem<StationChunkLoaderBlockItem> = ITEMS.registerItem("station_chunk_loader") {
         StationChunkLoaderBlockItem(ModBlocks.stationChunkLoader.get(), Item.Properties())
     }
-    /*val compilerExpanderBlockItem: DeferredItem<BlockItem> = ITEMS.registerItem("compiler_expander") {
-        BlockItem(ModBlocks.compilerExpanderBlock.get(), Item.Properties())
-    }*/
+    val compilerExpansionModuleBlockItem: DeferredItem<BlockItem> = ITEMS.registerItem("expansion_module") {
+        ExpansionModuleBlockItem(ModBlocks.compilerExpansionModuleBlock.get(), Item.Properties())
+    }
 
     fun register(eventBus: IEventBus) {
         ITEMS.register(eventBus)

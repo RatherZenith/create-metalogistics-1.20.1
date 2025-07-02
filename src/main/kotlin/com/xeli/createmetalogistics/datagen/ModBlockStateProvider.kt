@@ -1,6 +1,7 @@
 package com.xeli.createmetalogistics.datagen
 
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.block.CompilerExpansionModuleBlock
 import com.xeli.createmetalogistics.block.ModBlocks
 import net.minecraft.core.Direction
 import net.minecraft.data.PackOutput
@@ -14,6 +15,7 @@ import net.neoforged.neoforge.client.model.generators.BlockStateProvider
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel
 import net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder
 import net.neoforged.neoforge.common.data.ExistingFileHelper
+import java.lang.NullPointerException
 
 class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) : BlockStateProvider(output, LogisticsMod.MODID, fileHelper) {
     private fun blockResourceLocation(name: String) = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, name)
@@ -79,6 +81,37 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             .forProperties(::propertyHandler, DirectionalBlock.FACING, BlockStateProperties.POWERED)
     }
 
+    private fun createExpansionModuleBlock(block: Block, modelOff: ResourceLocation, modelOn: ResourceLocation, modelFull: ResourceLocation): VariantBlockStateBuilder {
+        fun propertyHandler(blockState: BlockState): Array<out ConfiguredModel> {
+            val facing = blockState.getValue(DirectionalBlock.FACING)
+            val location = when(blockState.getValue(CompilerExpansionModuleBlock.POWERED)) {
+                CompilerExpansionModuleBlock.PoweredState.FULL -> modelFull
+                CompilerExpansionModuleBlock.PoweredState.ON -> modelOn
+                CompilerExpansionModuleBlock.PoweredState.OFF -> modelOff
+                null -> throw NullPointerException()
+            }
+            val modelFile = models().getExistingFile(location)
+
+            val builder = ConfiguredModel.builder()
+                .modelFile(modelFile)
+            when {
+                facing.axis != Direction.Axis.Y -> {
+                    builder.rotationY(facing.rotation())
+                }
+                facing == Direction.UP -> {
+                    builder.rotationX(270)
+                }
+                facing == Direction.DOWN -> {
+                    builder.rotationX(90)
+                }
+            }
+
+            return builder.build()
+        }
+        return getVariantBuilder(block)
+            .forProperties(::propertyHandler, DirectionalBlock.FACING, CompilerExpansionModuleBlock.POWERED)
+    }
+
     fun VariantBlockStateBuilder.forProperties(mapper: java.util.function.Function<BlockState, Array<out ConfiguredModel>>, vararg properties: Property<*>): VariantBlockStateBuilder {
         val allProperties = this.owner.stateDefinition.possibleStates.first().properties
         val propertiesToExclude = allProperties - properties
@@ -103,5 +136,13 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
         itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
         simpleBlock(ModBlocks.stationChunkLoader.get(), models().getExistingFile(ModBlocks.stationChunkLoader.id))
         itemModels().simpleBlockItem(ModBlocks.stationChunkLoader.get())
+
+        createExpansionModuleBlock(
+            ModBlocks.compilerExpansionModuleBlock.get(),
+            modelFull = blockResourceLocation("block/expansion_module_full"),
+            modelOn = blockResourceLocation("block/expansion_module_on"),
+            modelOff = blockResourceLocation("block/expansion_module")
+        )
+        itemModels().simpleBlockItem(ModBlocks.compilerExpansionModuleBlock.get())
     }
 }

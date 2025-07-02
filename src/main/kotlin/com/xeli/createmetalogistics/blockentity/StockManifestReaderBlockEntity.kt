@@ -118,7 +118,16 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.store("QueuedTickets", TicketData.CODEC.listOf(), storedTickets)
-            tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks)
+
+            // it seems like sending empty stacks to the player will cause a crash,
+            // (no matter what the cause of those empty stacks is)
+            tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks.also{
+                for((index, stack) in it.iterator().withIndex()) {
+                    if(stack.stack.isEmpty) {
+                        LogisticsMod.LOGGER.info("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${blockPos}")
+                    }
+                }
+            }.filter { !it.stack.isEmpty })
         }
 
         originFreqId?.let {

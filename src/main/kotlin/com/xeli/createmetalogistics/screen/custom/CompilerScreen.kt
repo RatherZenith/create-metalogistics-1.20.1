@@ -4,10 +4,12 @@ import com.mojang.blaze3d.systems.RenderSystem
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.network.StockManifestCompilerEditPacket
+import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.client.gui.components.AbstractButton
 import net.minecraft.client.gui.components.CycleButton
+import net.minecraft.client.gui.components.StringWidget
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
@@ -46,6 +48,12 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
     }.also {
         it.setSize(162, 20)
     } // sideSecurityButton(10, 10, Component.literal("Any"), Component.literal(""))
+
+    val text = Component.translatable(when {
+        menu.connectedCount == 1 -> "menu.createmetalogistics.stock_manifest_compiler.module_configuration"
+        else -> "menu.createmetalogistics.stock_manifest_compiler.module_configuration_1"
+    }, menu.connectedCount)
+        .withStyle(ChatFormatting.DARK_GRAY)
 
     protected fun playUiSound(sound: SoundEvent, volume: Float, pitch: Float) {
         Minecraft.getInstance().soundManager.play(
@@ -104,6 +112,16 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
         super.render(guiGraphics, mouseX, mouseY, partialTick)
         button.setPosition(leftPos + 7, topPos + 43)
         button.render(guiGraphics, mouseX, mouseY, partialTick)
+
+        guiGraphics.drawWordWrap(
+            font,
+            text,
+            leftPos + 44,
+            topPos + 17,
+            125,
+            25
+        )
+
         this.renderTooltip(guiGraphics, mouseX, mouseY)
     }
 }

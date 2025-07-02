@@ -10,7 +10,9 @@ import java.util.*
 class ManifestData(
     val list: List<BigItemStack>,
     val sourceSize: Int = 0,
-    val originNetworkId: Optional<UUID> = Optional.empty()
+    val originNetworkId: Optional<UUID> = Optional.empty(),
+    val sourceRangeStart: Optional<Int> = Optional.empty(),
+    val sourceRangeEnd: Optional<Int> = Optional.empty()
 ) {
     companion object {
         val CODEC: Codec<ManifestData> = RecordCodecBuilder.create {
@@ -18,17 +20,22 @@ class ManifestData(
             instance.group(
                 BigItemStack.CODEC.listOf().fieldOf("list").forGetter(ManifestData::list),
                 Codec.INT.fieldOf("total").forGetter(ManifestData::sourceSize),
-                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkId").forGetter(ManifestData::originNetworkId)
+                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkId").forGetter(ManifestData::originNetworkId),
+                Codec.INT.optionalFieldOf("sourceRangeStart").forGetter(ManifestData::sourceRangeStart),
+                Codec.INT.optionalFieldOf("sourceRangeEnd").forGetter(ManifestData::sourceRangeEnd)
             ).apply(instance, ::ManifestData)
         }
     }
 
     override fun equals(other: Any?): Boolean {
-        if(other !is ManifestData) return false
-        if(other.list.size != list.size) return false
-        if(other.sourceSize != sourceSize) return false
-        if(other.originNetworkId != originNetworkId) return false
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
 
+        other as ManifestData
+
+        if (sourceSize != other.sourceSize) return false
+
+        // compare lists
         for(i in list.indices) {
             if(!ItemStack.isSameItemSameComponents(list[i].stack, other.list[i].stack)) {
                 return false
@@ -37,8 +44,22 @@ class ManifestData(
                 return false
             }
         }
+        
+        if (originNetworkId != other.originNetworkId) return false
+        if (sourceRangeStart != other.sourceRangeStart) return false
+        if (sourceRangeEnd != other.sourceRangeEnd) return false
+
         return true
     }
 
-    override fun hashCode(): Int = list.hashCode()
+    override fun hashCode(): Int {
+        var result = sourceSize
+        result = 31 * result + list.hashCode()
+        result = 31 * result + originNetworkId.hashCode()
+        result = 31 * result + sourceRangeStart.hashCode()
+        result = 31 * result + sourceRangeEnd.hashCode()
+        return result
+    }
+
+
 }

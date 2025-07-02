@@ -9,6 +9,7 @@
 
   "item.createmetalogistics.manifest": "Stock Manifest",
   "item.createmetalogistics.manifest.tooltip1": "Encoded %d/%d item types",
+  "item.createmetalogistics.manifest.tooltip1_slice": "Encoded %d/%d item types (slice %d-%d)",
   "item.createmetalogistics.manifest.tooltip2": "Manifest origin ID: %s",
 
   "block.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
@@ -28,10 +29,12 @@
   "menu.createmetalogistics.stock_manifest_compiler.output_slot": "Outputs manifests",
   "menu.createmetalogistics.stock_manifest_compiler.button": "Security policy",
   "message.createmetalogistics.stock_manifest_compiler.access_denied": "Compiler block access denied",
+  "menu.createmetalogistics.stock_manifest_compiler.module_configuration": "%d module connected",
+  "menu.createmetalogistics.stock_manifest_compiler.module_configuration_1": "%d modules connected",
 
   "block.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
 
-  "container.createmetalogistics.stock_manifest_reader": "Stock Manifest Compiler",
+  "container.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
   "menu.createmetalogistics.stock_manifest_reader.input_slot": "Accepts manifests",
   "menu.createmetalogistics.stock_manifest_reader.output_slot": "Outputs tickets",
 
@@ -55,5 +58,12 @@
 
   "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
 
-  "block.createmetalogistics.compiler_expander": "Compiler Expansion Module"
+  "block.createmetalogistics.expansion_module": "Compiler Expansion Module",
+
+  "container.createmetalogistics.expansion_module": "Compiler Expansion Module",
+  "menu.createmetalogistics.expansion_module.input_slot": "Accepts tickets and forwards them to a linked compiler, if present",
+  "menu.createmetalogistics.expansion_module.output_slot_hint1": "Outputs a single additional manifest on the behalf of a linked compiler, if present",
+  "menu.createmetalogistics.expansion_module.output_slot_hint2": "(Compilers will split manifests and then distribute them across linked expansion modules if the contents will not fit in a single manifest)",
+  "menu.createmetalogistics.expansion_module.valid_configuration": "Connected to a compiler (module index %d)",
+  "menu.createmetalogistics.expansion_module.invalid_configuration": "Not connected to a compiler"
 }
