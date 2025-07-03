@@ -55,12 +55,12 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
         infix fun Player.actionBar(key: String) = this.displayClientMessage(Component.translatable(key), true)
         infix fun Player.actionBar(component: Component) = this.displayClientMessage(component, true)
         when(message) {
-            InteractionMessage.LINKED -> player actionBar "message.createmetalogistics.place_station_chunk_loader1"
-            InteractionMessage.LINKED_SECONDARY -> player actionBar "message.createmetalogistics.place_station_chunk_loader2"
-            InteractionMessage.NOT_LINKED -> player actionBar "message.createmetalogistics.place_station_chunk_loader3"
-            InteractionMessage.PLACE_LINK_SUCCESS -> player actionBar "message.createmetalogistics.place_station_chunk_loader6"
-            InteractionMessage.PLACE_LINK_FAILED -> player actionBar "message.createmetalogistics.place_station_chunk_loader4"
-            InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION -> player actionBar "message.createmetalogistics.place_station_chunk_loader5"
+            InteractionMessage.LINKED -> player actionBar "message.createmetalogistics.station_chunk_loader.use_link"
+            InteractionMessage.LINKED_SECONDARY -> player actionBar "message.createmetalogistics.station_chunk_loader.use_link_indirect"
+            InteractionMessage.NOT_LINKED -> player actionBar "message.createmetalogistics.station_chunk_loader.not_linked"
+            InteractionMessage.PLACE_LINK_SUCCESS -> player actionBar "message.createmetalogistics.station_chunk_loader.place_link_success"
+            InteractionMessage.PLACE_LINK_FAILED -> player actionBar "message.createmetalogistics.station_chunk_loader.place_link_failed"
+            InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION -> player actionBar "message.createmetalogistics.station_chunk_loader.place_link_failed_wrong_dimension"
             InteractionMessage.PLACE_LINK_FAILED_INVALID_OFFSET -> {
                 if(context is Pair<*, *>) {
                     val first = context.first
@@ -95,11 +95,11 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
         val displayMessage = getTooltipState(stack, context)
         when(displayMessage) {
             TooltipMessage.LINKED -> {
-                tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip3").withStyle(
+                tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip.linked").withStyle(
                     ChatFormatting.GRAY))
             }
             TooltipMessage.LINKED_OTHER_DIMENSION -> {
-                tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip4").withStyle(
+                tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip.linked_dimension").withStyle(
                     ChatFormatting.GRAY))
             }
             null -> {

@@ -123,7 +123,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
             } else {
                 if(!level.isClientSide) {
                     context.player send InteractionMessage.NOT_LINKED
-                    // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader3"), true)
+                    // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.not_linked"), true)
                 }
             }
             return InteractionResult.sidedSuccess(level.isClientSide)
@@ -163,7 +163,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
                         clearCustomData(context.itemInHand, context.level.registryAccess())
                         // context.itemInHand.set<CustomData>(DataComponents.BLOCK_ENTITY_DATA, null)
                         context.player send InteractionMessage.PLACE_LINK_SUCCESS
-                        // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader6"), true)
+                        // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_success"), true)
                     }
                 }
             }
@@ -171,7 +171,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
 
         return super.place(context).also {
             context.player send InteractionMessage.PLACE_LINK_FAILED
-            // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader4"), true)
+            // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"), true)
         }
     }
 
@@ -182,7 +182,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
                 return InteractionResultHolder.sidedSuccess(
                     stack.also {
                         it.set<ConnectedData>(ModDataComponents.CONNECTED, null)
-                        player.displayClientMessage(Component.translatable("message.createmetalogistics.clear_station_chunk_loader"), true)
+                        player.displayClientMessage(Component.translatable("message.createmetalogistics.block.clear"), true)
                     },
                     level.isClientSide
                 )

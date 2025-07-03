@@ -45,7 +45,7 @@ class ManifestItem(settings: Properties): Item(settings) {
                 if()
             }*/
             if(tooltipFlag.hasAltDown()) {
-                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip2", manifestData.originNetworkId.forTooltipLong()))
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip3", manifestData.originNetworkOwnerId.forTooltipLong()))
             }
 
             val maxItems = if(tooltipFlag.hasShiftDown()) 10 else 1

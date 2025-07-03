@@ -76,7 +76,7 @@ class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenc
                 val stationLoaders = (target.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size ?: 0
                 player.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.connected_info", stationName, stationLoaders), true)
             } else {
-                player.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader4"), true)
+                player.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"), true)
             }
             return InteractionResult.sidedSuccess(level.isClientSide)
         }

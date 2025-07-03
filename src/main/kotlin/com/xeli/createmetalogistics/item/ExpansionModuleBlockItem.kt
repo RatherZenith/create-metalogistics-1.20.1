@@ -65,7 +65,7 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
                         return
                     }
                     player actionBar Component.translatable(
-                        "message.createmetalogistics.station_chunk_loader.not_placed",
+                        "message.createmetalogistics.expansion_module.place_link_failed_distance",
                         first,
                         second
                     )
@@ -84,17 +84,17 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
         tooltipFlag: TooltipFlag
     ) {
         if(tooltipFlag.hasShiftDown()) {
-            tooltipComponents.add(Component.literal("Connects to compiler blocks (up to ${CompilerExpansionModuleBlockEntity.maxDistance} blocks away) to allow larger inventories to be encoded"))
-            tooltipComponents.add(Component.literal("Additional items are listed in manifests generated in each expansion module and can be distributed to readers as normal"))
+            tooltipComponents.add(Component.translatable("block.createmetalogistics.expansion_module.tooltip1", CompilerExpansionModuleBlockEntity.maxDistance))
+            tooltipComponents.add(Component.translatable("block.createmetalogistics.expansion_module.tooltip2"))
         }
         val displayMessage = getTooltipState(stack, context)
         when(displayMessage) {
             TooltipMessage.LINKED -> {
-                tooltipComponents.add(Component.translatable("Linked to a compiler; shift+use to clear").withStyle(
+                tooltipComponents.add(Component.translatable("block.createmetalogistics.expansion_module.tooltip.linked").withStyle(
                     ChatFormatting.GRAY))
             }
             TooltipMessage.LINKED_OTHER_DIMENSION -> {
-                tooltipComponents.add(Component.translatable("Linked to a compiler in another dimension; shift+use to clear").withStyle(
+                tooltipComponents.add(Component.translatable("block.createmetalogistics.expansion_module.tooltip.linked_dimension").withStyle(
                     ChatFormatting.GRAY))
             }
             null -> {
