@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState
 import java.util.*
 
 class StationChunkLoaderBlockItem(block: Block, properties: Properties) : SimpleConnectedBlockItem(block, properties) {
+    // SimpleConnectedBlock behavior
     override fun matchesPrimaryConnectionCriterion(level: Level, pos: BlockPos, blockState: BlockState): Boolean {
         return blockState.block is StationBlock
     }
@@ -62,15 +63,17 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
             InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION -> player actionBar "message.createmetalogistics.place_station_chunk_loader5"
             InteractionMessage.PLACE_LINK_FAILED_INVALID_OFFSET -> {
                 if(context is Pair<*, *>) {
-                    if(context.first is Int && context.second is Int) {
-                        player actionBar Component.translatable(
-                            "message.createmetalogistics.station_chunk_loader.connected_info",
-                            context.first,
-                            context.second
-                        )
-                    } else {
+                    val first = context.first
+                    val second = context.second
+                    if(first !is Int || second !is Int) {
                         LogisticsMod.LOGGER.warn("Invalid context (pair) for displayInteractionMessage: $context")
+                        return
                     }
+                    player actionBar Component.translatable(
+                        "message.createmetalogistics.station_chunk_loader.not_placed",
+                        first,
+                        second
+                    )
                 } else {
                     LogisticsMod.LOGGER.warn("Invalid context for displayInteractionMessage: $context")
                 }
@@ -78,6 +81,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
         }
     }
 
+    // Item behavior
     override fun appendHoverText(
         stack: ItemStack,
         context: TooltipContext,
@@ -88,7 +92,6 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
             tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip1", StationChunkLoaderBlockEntity.maxDistance))
             tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip2"))
         }
-        val level = context.level()
         val displayMessage = getTooltipState(stack, context)
         when(displayMessage) {
             TooltipMessage.LINKED -> {

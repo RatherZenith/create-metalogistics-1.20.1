@@ -99,29 +99,12 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
             }
         }
     }
-
-    fun drops() {
-        val inv = SimpleContainer(inventory.slots)
-        for (i in 0 until inventory.slots) {
-            inv.setItem(i, inventory.getStackInSlot(i))
-        }
-
-        Containers.dropContents(level!!, worldPosition, inv)
-    }
-
-    fun acceptManifestTrigger(itemStack: ItemStack) {
-        inventory.setStackInSlot(0, itemStack)
-    }
-
-    fun findCompilerBlockEntity(): StockManifestCompilerBlockEntity? {
-        val targetPos = blockPos.offset(targetRelativePos)
-        return level?.getBlockEntity(targetPos) as? StockManifestCompilerBlockEntity
-    }
     val behaviourOfParent: LogisticallyLinkedBehaviour?
         get() {
             return findCompilerBlockEntity()?.behaviour
         }
 
+    // Block entity methods
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
@@ -140,6 +123,15 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         }
     }
 
+    // Related methods
+    fun drops() {
+        val inv = SimpleContainer(inventory.slots)
+        for (i in 0 until inventory.slots) {
+            inv.setItem(i, inventory.getStackInSlot(i))
+        }
+
+        Containers.dropContents(level!!, worldPosition, inv)
+    }
     fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState) {
         if(!level.isClientSide) {
             findCompilerBlockEntity()?.attachModule(this)
@@ -151,18 +143,28 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         }
     }
 
-
+    // Menu provider methods
     override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
         val target = findCompilerBlockEntity()
         return ExpansionModuleMenu(i, inventory, this, target != null, target?.validExpansionModules()?.indexOf(this) ?: -1)
-        // return CompilerMenu(i, inventory, this)
     }
 
     override fun getDisplayName(): Component {
         return Component.translatable("container.createmetalogistics.expansion_module")
     }
 
-    fun maxEntries(): Int = 8000 // 8000
+
+    fun acceptManifestTrigger(itemStack: ItemStack) {
+        inventory.setStackInSlot(0, itemStack)
+        setChanged()
+    }
+
+    fun findCompilerBlockEntity(): StockManifestCompilerBlockEntity? {
+        val targetPos = blockPos.offset(targetRelativePos)
+        return level?.getBlockEntity(targetPos) as? StockManifestCompilerBlockEntity
+    }
+
+    fun maxEntries(): Int = MyConfig.manifestMaxBytes
 
     companion object {
         fun registerCapabilities(event: RegisterCapabilitiesEvent) {
@@ -176,21 +178,23 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         }
 
         val maxDistance: Int
-            get() = MyConfig.expansionModuleMaxDistance // MyConfig.trainStationMaxDistance
+            get() = MyConfig.expansionModuleMaxDistance
         fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Pair<Int, Int>>> {
             val thisDistance = max(offset.x.absoluteValue, max(offset.y.absoluteValue, offset.z.absoluteValue))
-            if(thisDistance > StationChunkLoaderBlockEntity.maxDistance) {
+            if(thisDistance > maxDistance) {
                 return Pair(
                     false,
-                    Optional.of(StationChunkLoaderBlockEntity.maxDistance to thisDistance)
+                    Optional.of(maxDistance to thisDistance)
                 )
             }
             return Pair(true, Optional.empty())
         }
+
+        val cooldownModifier: Double
+            get() = MyConfig.expansionModuleCooldownModifier
     }
 }
 
-// Attachment behavior doesn't have to be perfect, it just has to behave as expected in most cases
 fun StockManifestCompilerBlockEntity.attachModule(be: CompilerExpansionModuleBlockEntity) {
     if(this.connectedModules.size < MyConfig.expansionModuleMaxCount && (be.blockPos !in this.connectedModules)) {
         this.connectedModules.add(be.blockPos)

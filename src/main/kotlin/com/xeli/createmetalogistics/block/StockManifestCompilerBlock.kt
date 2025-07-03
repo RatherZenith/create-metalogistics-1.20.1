@@ -18,6 +18,7 @@ import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.SimpleMenuProvider
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -31,7 +32,8 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<whatever>
-class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(properties), IBE<StockManifestCompilerBlockEntity>, IWrenchable {
+class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(properties),
+    IBE<StockManifestCompilerBlockEntity>, IWrenchable {
     init {
         this.registerDefaultState(
             stateDefinition.any()
@@ -39,6 +41,7 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
                 .setValue(POWERED, false)
         )
     }
+
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
         builder.add(
             FACING,
@@ -46,34 +49,25 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
         )
     }
 
+    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     }
 
-    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
+    override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
+        return defaultBlockState().setValue(FACING, context.horizontalDirection.opposite)
+    }
 
+    // Block entity stuff
     override fun getBlockEntityClass(): Class<StockManifestCompilerBlockEntity> {
         return StockManifestCompilerBlockEntity::class.java
     }
+
     override fun getBlockEntityType(): BlockEntityType<out StockManifestCompilerBlockEntity> {
         return ModBlockEntities.stockManifestCompilerBlockEntityType.get()
     }
 
-    fun triggerManifest(state: BlockState, level: Level, pos: BlockPos) {
-        val blockEntityOptional = level.getBlockEntity(pos, ModBlockEntities.stockManifestCompilerBlockEntityType.get())
-        if(blockEntityOptional.isPresent) {
-            val be = blockEntityOptional.get()
-            be.generateManifest(be.accurateSummary.stacksByCount)
-            /*// pretend to serialize the
-            LogisticsMod.LOGGER.info("Stock manifest compiler at $pos")
-            LogisticsMod.LOGGER.info("Network: ${be.behaviour.freqId}")
-            // top 5 items in the inventory
-            for(item in be.accurateSummary.stacksByCount) {
-                LogisticsMod.LOGGER.info("Item: ${item.stack.displayName.getString()}x${item.count}")
-            }*/
-        }
-    }
-
+    // Block behavior
     override fun onRemove(
         state: BlockState,
         level: Level,
@@ -81,19 +75,27 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
         newState: BlockState,
         movedByPiston: Boolean
     ) {
-        if(state.block != newState.block) {
+        if (state.block != newState.block) {
             level.getBlockEntity(pos, ModBlockEntities.stockManifestCompilerBlockEntityType.get()).ifPresent {
-                for(modulePos in it.connectedModules) {
-                    val block = it.blockState.block
+                val positions = it.connectedModules.toList()
+                val server = level.server
+                for (modulePos in positions) {
+                    val moduleState = level.getBlockState(modulePos)
+                    val block = moduleState.block
                     val be = level.getBlockEntity(modulePos)
-                    if(be is CompilerExpansionModuleBlockEntity) {
+                    if (be is CompilerExpansionModuleBlockEntity) {
                         be.targetRelativePos = Vec3i.ZERO
                     }
-                    if(block is CompilerExpansionModuleBlock) {
-                        val moduleNewState = block.updateStateBasedOnDetectedStates(state, level, level.getBlockEntity(modulePos), modulePos)
+                    if (block is CompilerExpansionModuleBlock) {
+                        val moduleNewState = block.updateStateBasedOnDetectedStates(moduleState, level, be, modulePos)
                         level.setBlockAndUpdate(modulePos, moduleNewState)
                     }
                 }
+                /*server?.tell(
+                    TickTask(server.tickCount + 1) {
+
+                    }
+                )*/
                 it.drops()
                 level.updateNeighbourForOutputSignal(pos, this)
             }
@@ -118,9 +120,9 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
         }
 
         val be = getBlockEntity(level, pos)
-        if(be != null) {
-            if(!level.isClientSide && player is ServerPlayer) {
-                if(be.behaviour.mayInteractMessage(player)) {
+        if (be != null) {
+            if (!level.isClientSide && player is ServerPlayer) {
+                if (be.behaviour.mayInteractMessage(player)) {
                     player.openMenu(SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                         it.writeEnum(be.securityPolicy)
@@ -135,6 +137,14 @@ class StockManifestCompilerBlock(properties: Properties): DirectionalBlock(prope
             }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
+    }
+
+    fun triggerManifest(state: BlockState, level: Level, pos: BlockPos) {
+        val blockEntityOptional = level.getBlockEntity(pos, ModBlockEntities.stockManifestCompilerBlockEntityType.get())
+        if (blockEntityOptional.isPresent) {
+            val be = blockEntityOptional.get()
+            be.generateManifest(be.accurateSummary.stacksByCount)
+        }
     }
 
     public override fun neighborChanged(

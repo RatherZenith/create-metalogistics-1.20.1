@@ -34,13 +34,13 @@ class StationChunkLoaderBlockEntity(
     var targetRelativePos: Vec3i = Vec3i.ZERO
     var target: StationBlockEntity? = null
 
+    // Block entity methods
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
         }
     }
-
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
@@ -48,16 +48,6 @@ class StationChunkLoaderBlockEntity(
         }
     }
 
-    // not needed - no action to perform on unloaded
-    /*override fun onChunkUnloaded() {
-        if(level == null || level!!.isClientSide) return
-        val station = (trackedGlobalStation.get() ?: return)
-        val stationHasChunkloaders = station as GlobalStationHasChunkloaders
-
-        val globalChunkLoader = stationHasChunkloaders.connectedLoaders.get(worldPosition) ?: return
-
-        super.onChunkUnloaded()
-    }*/
 
     fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState) {
         target?.removeChunkLoader(this)
@@ -68,6 +58,8 @@ class StationChunkLoaderBlockEntity(
     }
 
     companion object {
+        // Ticker is used because we don't want to hold a reference to a destroyed station block entity in our block
+        // (and because using a mixin would be inconvenient)
         val ticker = BlockEntityTicker {
             level: Level, blockPos: BlockPos, blockState: BlockState, be: StationChunkLoaderBlockEntity ->
             with(be) {
@@ -109,8 +101,6 @@ class StationChunkLoaderBlockEntity(
             return Pair(true, Optional.empty())
         }
     }
-
-
 }
 
 fun StationBlockEntity.attachChunkLoader(be: StationChunkLoaderBlockEntity) {

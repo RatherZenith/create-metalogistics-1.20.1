@@ -1,19 +1,19 @@
-package com.xeli.createmetalogistics.distribution
+package com.xeli.createmetalogistics.blockentity.distribution
 
 import com.simibubi.create.content.logistics.BigItemStack
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
-import com.xeli.createmetalogistics.distribution.SnapshotReceiver.Companion.generateSingleManifest
 import com.xeli.createmetalogistics.item.ModItems
 import net.minecraft.world.item.ItemStack
 import java.util.*
 
-class CompilerSnapshotReceiver(
-    val be: StockManifestCompilerBlockEntity,
+class ModuleSnapshotReceiver(
+    val be: CompilerExpansionModuleBlockEntity,
     val sizeOfFun: (BigItemStack) -> Int,
     override val capacity: Int,
-    val originFrequency: UUID
+    val originFrequency: UUID,
+    val originOwnerId: Optional<UUID>
 ) : SnapshotReceiver<BigItemStack> {
     override val BigItemStack.sizeOf: Int
         get() = sizeOfFun(this)
@@ -33,11 +33,25 @@ class CompilerSnapshotReceiver(
                 sourceSize = data.sourceSize,
                 originNetworkId = Optional.of(originFrequency),
                 sourceRangeStart = Optional.of(data.slice.first),
-                sourceRangeEnd = Optional.of(data.slice.second)
+                sourceRangeEnd = Optional.of(data.slice.second),
+                originNetworkOwnerId = originOwnerId
             )
         )
-        be.inventory.setStackInSlot(0, itemStack)
+        be.acceptManifestTrigger(itemStack)
 
         return result
+    }
+
+    fun generateBlankManifest(data: ManifestData) {
+        val itemStack = ItemStack(ModItems.manifestItem.get())
+        itemStack.set(
+            ModDataComponents.MANIFEST,
+            ManifestData(
+                list = listOf(),
+                sourceSize = data.sourceSize,
+                originNetworkId = Optional.of(originFrequency)
+            )
+        )
+        be.acceptManifestTrigger(itemStack)
     }
 }

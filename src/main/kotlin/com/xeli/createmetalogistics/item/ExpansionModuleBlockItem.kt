@@ -5,16 +5,21 @@ import com.xeli.createmetalogistics.block.CompilerExpansionModuleBlock
 import com.xeli.createmetalogistics.block.StockManifestCompilerBlock
 import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
+import com.xeli.createmetalogistics.blockentity.StationChunkLoaderBlockEntity
+import net.minecraft.ChatFormatting
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Vec3i
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import java.util.*
 
 class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleConnectedBlockItem(block, properties) {
+    // SimpleConnectedBlock behavior
     override fun matchesPrimaryConnectionCriterion(level: Level, pos: BlockPos, blockState: BlockState): Boolean {
         return blockState.block is StockManifestCompilerBlock
     }
@@ -48,20 +53,22 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
             InteractionMessage.LINKED -> player actionBar Component.literal("Linked block to this compiler")
             InteractionMessage.LINKED_SECONDARY -> player actionBar Component.literal("Linked block to this block's compiler")
             InteractionMessage.NOT_LINKED -> player actionBar Component.literal("Block not linked")
-            InteractionMessage.PLACE_LINK_SUCCESS -> player actionBar "message.createmetalogistics.place_station_chunk_loader6"
-            InteractionMessage.PLACE_LINK_FAILED -> player actionBar "message.createmetalogistics.place_station_chunk_loader4"
-            InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION -> player actionBar "message.createmetalogistics.place_station_chunk_loader5"
+            InteractionMessage.PLACE_LINK_SUCCESS -> player actionBar Component.literal("Block linked to a compiler")
+            InteractionMessage.PLACE_LINK_FAILED -> player actionBar Component.literal("Block not linked to a compiler")
+            InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION -> player actionBar Component.literal("Block not linked to a compiler; wrong dimension")
             InteractionMessage.PLACE_LINK_FAILED_INVALID_OFFSET -> {
                 if(context is Pair<*, *>) {
-                    if(context.first is Int && context.second is Int) {
-                        player actionBar Component.translatable(
-                            "message.createmetalogistics.station_chunk_loader.connected_info",
-                            context.first,
-                            context.second
-                        )
-                    } else {
+                    val first = context.first
+                    val second = context.second
+                    if(first !is Int || second !is Int) {
                         LogisticsMod.LOGGER.warn("Invalid context (pair) for displayInteractionMessage: $context")
+                        return
                     }
+                    player actionBar Component.translatable(
+                        "message.createmetalogistics.station_chunk_loader.not_placed",
+                        first,
+                        second
+                    )
                 } else {
                     LogisticsMod.LOGGER.warn("Invalid context for displayInteractionMessage: $context")
                 }
@@ -69,4 +76,31 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
         }
     }
 
+    // Item behavior
+    override fun appendHoverText(
+        stack: ItemStack,
+        context: TooltipContext,
+        tooltipComponents: MutableList<Component>,
+        tooltipFlag: TooltipFlag
+    ) {
+        if(tooltipFlag.hasShiftDown()) {
+            tooltipComponents.add(Component.literal("Connects to compiler blocks (up to ${CompilerExpansionModuleBlockEntity.maxDistance} blocks away) to allow larger inventories to be encoded"))
+            tooltipComponents.add(Component.literal("Additional items are listed in manifests generated in each expansion module and can be distributed to readers as normal"))
+        }
+        val displayMessage = getTooltipState(stack, context)
+        when(displayMessage) {
+            TooltipMessage.LINKED -> {
+                tooltipComponents.add(Component.translatable("Linked to a compiler; shift+use to clear").withStyle(
+                    ChatFormatting.GRAY))
+            }
+            TooltipMessage.LINKED_OTHER_DIMENSION -> {
+                tooltipComponents.add(Component.translatable("Linked to a compiler in another dimension; shift+use to clear").withStyle(
+                    ChatFormatting.GRAY))
+            }
+            null -> {
+                // do nothing
+            }
+        }
+        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+    }
 }

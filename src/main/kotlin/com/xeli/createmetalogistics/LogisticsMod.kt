@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics
 
 import com.mojang.logging.LogUtils
 import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
@@ -89,6 +90,7 @@ class LogisticsMod {
 
         modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
+        modEventBus.addListener(CompilerExpansionModuleBlockEntity.Companion::registerCapabilities)
 
         modContainer.registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)
     }

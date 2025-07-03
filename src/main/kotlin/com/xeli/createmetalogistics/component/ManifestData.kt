@@ -4,23 +4,23 @@ import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
 import net.minecraft.core.UUIDUtil
-import net.minecraft.world.item.ItemStack
 import java.util.*
 
 class ManifestData(
     val list: List<BigItemStack>,
     val sourceSize: Int = 0,
     val originNetworkId: Optional<UUID> = Optional.empty(),
+    val originNetworkOwnerId: Optional<UUID> = Optional.empty(),
     val sourceRangeStart: Optional<Int> = Optional.empty(),
     val sourceRangeEnd: Optional<Int> = Optional.empty()
 ) {
     companion object {
-        val CODEC: Codec<ManifestData> = RecordCodecBuilder.create {
-            instance ->
+        val CODEC: Codec<ManifestData> = RecordCodecBuilder.create { instance ->
             instance.group(
                 BigItemStack.CODEC.listOf().fieldOf("list").forGetter(ManifestData::list),
                 Codec.INT.fieldOf("total").forGetter(ManifestData::sourceSize),
                 UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkId").forGetter(ManifestData::originNetworkId),
+                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkOwnerId").forGetter(ManifestData::originNetworkOwnerId),
                 Codec.INT.optionalFieldOf("sourceRangeStart").forGetter(ManifestData::sourceRangeStart),
                 Codec.INT.optionalFieldOf("sourceRangeEnd").forGetter(ManifestData::sourceRangeEnd)
             ).apply(instance, ::ManifestData)
@@ -35,16 +35,8 @@ class ManifestData(
 
         if (sourceSize != other.sourceSize) return false
 
-        // compare lists
-        for(i in list.indices) {
-            if(!ItemStack.isSameItemSameComponents(list[i].stack, other.list[i].stack)) {
-                return false
-            }
-            if(list[i].count != other.list[i].count) {
-                return false
-            }
-        }
-        
+        if(!areEqualBigItemStack(list, other.list)) return false
+
         if (originNetworkId != other.originNetworkId) return false
         if (sourceRangeStart != other.sourceRangeStart) return false
         if (sourceRangeEnd != other.sourceRangeEnd) return false
@@ -60,6 +52,4 @@ class ManifestData(
         result = 31 * result + sourceRangeEnd.hashCode()
         return result
     }
-
-
 }

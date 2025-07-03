@@ -20,14 +20,16 @@ object ModBlocks {
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
             ).noOcclusion()
+                .destroyTime(1.0f)
         )
     }
 
     val compilerExpansionModuleBlock: DeferredBlock<Block> = BLOCKS.registerBlock("expansion_module") {
         CompilerExpansionModuleBlock(
             BlockBehaviour.Properties.of().sound(
-                SoundType.METAL
+                SoundType.CHERRY_WOOD
             )
+                .destroyTime(1.0f)
         )
     }
 
@@ -35,7 +37,9 @@ object ModBlocks {
         StockManifestReaderBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
-            ).noOcclusion()
+            )
+                .noOcclusion()
+                .destroyTime(1.0f)
         )
     }
 
@@ -45,6 +49,7 @@ object ModBlocks {
                 SoundType.METAL
             )
                 .noOcclusion()
+                .destroyTime(1.2f)
                 // .forceSolidOff()
                 .isViewBlocking{state, getter, pos -> false}
         )

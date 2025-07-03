@@ -16,6 +16,7 @@ import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.SimpleMenuProvider
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -136,6 +137,10 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
             }
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
+    }
+
+    override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
+        return defaultBlockState().setValue(FACING, context.horizontalDirection.opposite)
     }
 
     enum class PoweredState: StringRepresentable {

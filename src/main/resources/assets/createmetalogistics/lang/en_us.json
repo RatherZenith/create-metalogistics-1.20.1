@@ -10,7 +10,9 @@
   "item.createmetalogistics.manifest": "Stock Manifest",
   "item.createmetalogistics.manifest.tooltip1": "Encoded %d/%d item types",
   "item.createmetalogistics.manifest.tooltip1_slice": "Encoded %d/%d item types (slice %d-%d)",
+  "item.createmetalogistics.manifest.tooltip.author": "Encoded %d/%d item types",
   "item.createmetalogistics.manifest.tooltip2": "Manifest origin ID: %s",
+  "item.createmetalogistics.manifest.tooltip3": "Manifest origin author ID: %s",
 
   "block.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
 
@@ -56,8 +58,6 @@
 
   "message.createmetalogistics.station_chunk_loader.connected_info": "Linked to train station \"%s\" with %d total chunkloaders",
 
-  "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
-
   "block.createmetalogistics.expansion_module": "Compiler Expansion Module",
 
   "container.createmetalogistics.expansion_module": "Compiler Expansion Module",
@@ -65,5 +65,16 @@
   "menu.createmetalogistics.expansion_module.output_slot_hint1": "Outputs a single additional manifest on the behalf of a linked compiler, if present",
   "menu.createmetalogistics.expansion_module.output_slot_hint2": "(Compilers will split manifests and then distribute them across linked expansion modules if the contents will not fit in a single manifest)",
   "menu.createmetalogistics.expansion_module.valid_configuration": "Connected to a compiler (module index %d)",
-  "menu.createmetalogistics.expansion_module.invalid_configuration": "Not connected to a compiler"
+  "menu.createmetalogistics.expansion_module.invalid_configuration": "Not connected to a compiler",
+
+
+  "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
+  "createmetalogistics.configuration.chunkloaderMaxCount": "Max Chunkloaders Connected",
+
+  "createmetalogistics.configuration.compilerCooldown": "Compiler Cooldown",
+  "createmetalogistics.configuration.manifestMaxBytes": "Manifest Item Max Bytes",
+
+  "createmetalogistics.configuration.expansionModuleCooldownModifier": "Expansion Module Cooldown Modifier",
+  "createmetalogistics.configuration.expansionModuleMaxDistance": "Expansion Module Max Distance",
+  "createmetalogistics.configuration.expansionModuleMaxCount": "Max Expansion Modules Connected"
 }
