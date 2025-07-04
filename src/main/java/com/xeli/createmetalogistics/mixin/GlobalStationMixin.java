@@ -4,7 +4,6 @@ import com.simibubi.create.content.trains.graph.DimensionPalette;
 import com.simibubi.create.content.trains.station.GlobalStation;
 import com.xeli.createmetalogistics.ChunkLoader;
 import com.xeli.createmetalogistics.GlobalStationHasChunkloaders;
-import com.xeli.createmetalogistics.LogisticsMod;
 import net.createmod.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -55,18 +54,16 @@ public abstract class GlobalStationMixin implements GlobalStationHasChunkloaders
         }));
     }
 
-    // add a chunk loading ticket for each postbox found
+    // add a chunk loading ticket for each connected loader found
     @Inject(method = "runMailTransfer", at = @At(value = "HEAD"))
     public void runMailTransfer(CallbackInfo ci) {
-
-        // TODO: Target station chunkloaders (station.connectedLoaders)
-        // instead of postboxes (station.connectedPorts)
-        // once they're done
         @SuppressWarnings("DataFlowIssue")
         var station = (GlobalStation) (Object) this;
         var train = station.getPresentTrain();
+        // when runMailTransfer is being called, train.navigation.destination will
+        // only be non-null when the train arrives, and become null the rest of the time
         if(train == null || train.navigation.destination == null) return;
-        // if(train == null) return;
+
         Level level = null;
         // MinecraftServer server = null;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
@@ -82,8 +79,6 @@ public abstract class GlobalStationMixin implements GlobalStationHasChunkloaders
 
                 ChunkLoader.INSTANCE.addServerLevelAndTicket(serverLevel, new ChunkPos(pos), 3, pos);
             }
-        } else {
-
         }
     }
 

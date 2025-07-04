@@ -110,7 +110,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
 
-            inventory.deserializeNBT(registries, tag)
+            inventory.deserializeNBT(registries, tag.getCompound("inventory"))
         }
     }
 

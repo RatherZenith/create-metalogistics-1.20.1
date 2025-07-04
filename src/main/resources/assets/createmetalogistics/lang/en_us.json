@@ -92,5 +92,10 @@
 
   "createmetalogistics.configuration.expansionModuleCooldownModifier": "Expansion Module Cooldown Modifier",
   "createmetalogistics.configuration.expansionModuleMaxDistance": "Expansion Module Max Distance",
-  "createmetalogistics.configuration.expansionModuleMaxCount": "Max Expansion Modules Connected"
+  "createmetalogistics.configuration.expansionModuleMaxCount": "Max Expansion Modules Connected",
+
+  "create.item_attributes.origin_network": "manifest/ticket's origin network: %s",
+  "create.item_attributes.origin_network.inverted": "manifest/ticket's origin network is not: %s",
+  "create.item_attributes.network_owner": "manifest/ticket's network owner: %s",
+  "create.item_attributes.network_owner.inverted": "manifest/ticket's network owner is not: %s"
 }

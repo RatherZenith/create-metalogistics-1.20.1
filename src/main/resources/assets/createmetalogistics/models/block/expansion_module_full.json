@@ -46,6 +46,9 @@
 				"west": {"uv": [8, 4, 12, 12], "texture": "#7", "cullface": "north"},
 				"up": {"uv": [4, 4, 12, 8], "rotation": 180, "texture": "#7", "cullface": "north"},
 				"down": {"uv": [4, 8, 12, 12], "rotation": 180, "texture": "#7", "cullface": "north"}
+			},
+			"neoforge_data": {
+				"block_light": 15
 			}
 		}
 	]
