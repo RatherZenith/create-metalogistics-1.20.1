@@ -60,7 +60,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
 
     abstract fun displayInteractionMessage(player: Player, message: InteractionMessage, context: Any? = null)
 
-    private infix fun Player?.send(message: InteractionMessage) {
+    protected infix fun Player?.send(message: InteractionMessage) {
         if(this != null) {
             displayInteractionMessage(this, message)
         }
@@ -109,7 +109,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
         if(matchesSecond) {
             var linkedSuccess = false
             offsetGetter(level, pos)?.let {
-                    targetRelativePos ->
+                targetRelativePos ->
                 val inferredOffset = pos.offset(targetRelativePos)
                 val nextBlockState = level.getBlockState(inferredOffset)
                 if(matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {

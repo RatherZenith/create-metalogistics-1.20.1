@@ -7,16 +7,17 @@ import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.MyConfig
-import com.xeli.createmetalogistics.component.ManifestData
-import com.xeli.createmetalogistics.component.ModDataComponents
-import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.blockentity.distribution.CompilerSnapshotReceiver
 import com.xeli.createmetalogistics.blockentity.distribution.ModuleSnapshotReceiver
 import com.xeli.createmetalogistics.blockentity.distribution.SnapshotReceiver
+import com.xeli.createmetalogistics.component.ManifestData
+import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
 import com.xeli.createmetalogistics.screen.custom.CompilerMenu
+import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentType
@@ -98,6 +99,9 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
     public var connectedModules: MutableList<BlockPos> = mutableListOf()
         private set
+
+    @get:Synchronized
+    @set:Synchronized
     private var cooldown: Int = 0
     public var securityPolicy = SecurityPolicy.SAME_ORIGIN
 
@@ -129,6 +133,9 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
     override fun tick() {
         super.tick()
+        if (cooldown <= 0) {
+            return
+        }
         if ((cooldown % 80) > 10 && (cooldown % 80) <= 30) {
             level?.playSound(
                 null, blockPos, SoundEvent.createFixedRangeEvent(
@@ -150,9 +157,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                     8.0f
                 ), SoundSource.BLOCKS, 0.6f, 1.0f
             )
-        }
-        if (cooldown <= 0) {
-            return
         }
         cooldown--
     }
@@ -193,48 +197,50 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         level?.getBlockEntity(pos) as? CompilerExpansionModuleBlockEntity
     }
     fun generateManifest(summary: List<BigItemStack>): Boolean {
-        if (cooldown > 0) {
+        if (cooldown > 0 || cooldown == -1) {
             return false
         }
-        val sizeOfFun = fun(stack: BigItemStack): Int {
-            val itemEncoding = stack.stack.save(level!!.registryAccess())
-            return ManifestItem.nbtSize(itemEncoding).toInt()
-        }
+        cooldown = -1
+        val expansionModules = validExpansionModules()
+        val task = Runnable {
+            val sizeOfFun = fun(stack: BigItemStack): Int {
+                val itemEncoding = stack.stack.save(level!!.registryAccess())
+                return ManifestItem.nbtSize(itemEncoding).toInt()
+            }
 
-        val summaryToSend = summary.map(::removeMetadata)
+            val summaryToSend = summary.map(::removeMetadata)
 
-        val receivers = buildList {
-            add(CompilerSnapshotReceiver(
-                be = this@StockManifestCompilerBlockEntity,
-                sizeOfFun = sizeOfFun,
-                capacity = maxEntries(),
-                originFrequency = behaviour.freqId,
-                originOwnerId = behaviour.ownerOptional
-            ))
-            for (module in validExpansionModules()) {
-                add(ModuleSnapshotReceiver(
-                    be = module,
+            val receivers = buildList {
+                add(CompilerSnapshotReceiver(
+                    be = this@StockManifestCompilerBlockEntity,
                     sizeOfFun = sizeOfFun,
-                    capacity = module.maxEntries(),
+                    capacity = maxEntries(),
                     originFrequency = behaviour.freqId,
                     originOwnerId = behaviour.ownerOptional
                 ))
+                for (module in expansionModules) {
+                    add(ModuleSnapshotReceiver(
+                        be = module,
+                        sizeOfFun = sizeOfFun,
+                        capacity = module.maxEntries(),
+                        originFrequency = behaviour.freqId,
+                        originOwnerId = behaviour.ownerOptional
+                    ))
+                }
             }
-        }
+            val receivedSnapshots = SnapshotReceiver.distributeToAllReceivers(receivers, summaryToSend)
+            val remainingSnapshotReceivers = receivers - receivedSnapshots
 
-        val receivedSnapshots = SnapshotReceiver.distributeToAllReceivers(receivers, summaryToSend)
-        val remainingSnapshotReceivers = receivers - receivedSnapshots
-
-        for(receiver in remainingSnapshotReceivers) {
-            if(receiver is ModuleSnapshotReceiver) {
-                receiver.generateBlankManifest(
-                    ManifestData(listOf(), summaryToSend.size)
-                )
+            for(receiver in remainingSnapshotReceivers) {
+                if(receiver is ModuleSnapshotReceiver) {
+                    receiver.generateBlankManifest(
+                        ManifestData(listOf(), summaryToSend.size)
+                    )
+                }
             }
+            cooldown = baseCooldown + (receivedSnapshots.size * CompilerExpansionModuleBlockEntity.cooldownModifier).toInt()
         }
-
-        cooldown = baseCooldown + (receivedSnapshots.size * CompilerExpansionModuleBlockEntity.cooldownModifier).toInt()
-
+        Util.backgroundExecutor().submit(task)
         return true
     }
 

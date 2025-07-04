@@ -28,7 +28,7 @@ object MyConfig {
             .comment("(Lower bytes = more difficult to exceed the byte limit for a chunk, and sending a full inventory will require using more readers on the other end)")
             .comment("Recommended value - 80,000 bytes or less (roughly equivalent to 1 full minecraft book), or slightly more")
             .comment("to be able to list books inside of manifests.")
-            .defineInRange("manifestMaxBytes", 1600000, 256, 1000000)
+            .defineInRange("manifestMaxBytes", 1600000, 256, 10000000)
 
 
     private val EXPANSION_MODULE_COOLDOWN_MODIFIER: ModConfigSpec.DoubleValue =

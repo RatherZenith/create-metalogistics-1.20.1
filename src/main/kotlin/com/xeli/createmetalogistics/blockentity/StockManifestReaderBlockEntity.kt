@@ -17,12 +17,14 @@ import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
 import com.xeli.createmetalogistics.screen.custom.ReaderMenu
 import net.createmod.catnip.data.Pair
+import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.UUIDUtil
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
+import net.minecraft.server.TickTask
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
@@ -164,15 +166,19 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
         if (manifestItem.`is`(ModItems.manifestItem)) {
             level?.playSound(null, blockPos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.08f, 1.0f)
-            val data = manifestItem.get(ModDataComponents.MANIFEST)
-            originFreqId = data?.originNetworkId?.getOrNull()
-            summary = InventorySummary().also {
-                if (data != null) {
-                    for (item in data.list) {
-                        it.add(item)
+            val task = Runnable {
+                val data = manifestItem.get(ModDataComponents.MANIFEST)
+                originFreqId = data?.originNetworkId?.getOrNull()
+                summary = InventorySummary().also {
+                    if (data != null) {
+                        for (item in data.list) {
+                            it.add(item)
+                        }
                     }
                 }
             }
+
+            Util.backgroundExecutor().submit(task)
             // manifestItem.consume(1, entity)
         }
     }
