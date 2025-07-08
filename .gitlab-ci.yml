@@ -43,7 +43,6 @@ deploy:
     - cp build/libs/*.* public/.
     # just publish the jar - not sources
     - ls public/.
-    - rm public/*sources.jar
   artifacts:
     paths:
       - public
