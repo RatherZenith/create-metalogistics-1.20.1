@@ -1,4 +1,4 @@
-image: gradle:jdk17
+image: gradle:jdk21
 # jdk21 for minecraft 1.21.1, jdk17 for minecraft 1.20.1
 
 stages:
