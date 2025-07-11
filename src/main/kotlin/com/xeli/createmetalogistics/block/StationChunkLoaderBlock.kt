@@ -19,12 +19,26 @@ import net.minecraft.world.phys.BlockHitResult
 
 
 class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenchable, EntityBlock {
+    // Block entity stuff
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {
         return StationChunkLoaderBlockEntity(pos, state)
     }
+    override fun <T : BlockEntity?> getTicker(
+        level: Level,
+        state: BlockState,
+        blockEntityType: BlockEntityType<T>
+    ): BlockEntityTicker<T>? {
+        if (blockEntityType === ModBlockEntities.stationChunkLoaderBlockEntityType.get())
+        {
+            @Suppress("UNCHECKED_CAST")
+            val ticker = StationChunkLoaderBlockEntity.ticker as BlockEntityTicker<T>
+            return ticker
+        } else {
+            return null
+        }
+    }
 
-    // TODO: Add a UI for the station chunk loader block item to be able to target a train station (by relative position)
-
+    // Block behavior
     override fun onRemove(
         state: BlockState,
         level: Level,
@@ -47,11 +61,9 @@ class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenc
         hitResult: BlockHitResult
     ): InteractionResult {
         val be = level.getBlockEntity(pos)
-        if(player != null) {
-            val itemInHand = player.mainHandItem
-            if(!itemInHand.isEmpty) {
-                return InteractionResult.PASS
-            }
+        val itemInHand = player.mainHandItem
+        if(!itemInHand.isEmpty) {
+            return InteractionResult.PASS
         }
         if(be is StationChunkLoaderBlockEntity) {
             val target = be.target
@@ -64,25 +76,10 @@ class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenc
                 val stationLoaders = (target.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size ?: 0
                 player.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.connected_info", stationName, stationLoaders), true)
             } else {
-                player.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader4"), true)
+                player.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"), true)
             }
             return InteractionResult.sidedSuccess(level.isClientSide)
         }
         return InteractionResult.PASS
-    }
-
-    override fun <T : BlockEntity?> getTicker(
-        level: Level,
-        state: BlockState,
-        blockEntityType: BlockEntityType<T>
-    ): BlockEntityTicker<T>? {
-        if (blockEntityType === ModBlockEntities.stationChunkLoaderBlockEntityType.get())
-        {
-            @Suppress("UNCHECKED_CAST")
-            val ticker = StationChunkLoaderBlockEntity.ticker as BlockEntityTicker<T>
-            return ticker
-        } else {
-            return null
-        }
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.ItemInteractionResult
 import net.minecraft.world.SimpleMenuProvider
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -26,7 +27,8 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 
-class StockManifestReaderBlock(properties: Properties): DirectionalBlock(properties), IBE<StockManifestReaderBlockEntity>, IWrenchable {
+class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(properties),
+    IBE<StockManifestReaderBlockEntity>, IWrenchable {
     init {
         this.registerDefaultState(
             stateDefinition.any()
@@ -34,13 +36,31 @@ class StockManifestReaderBlock(properties: Properties): DirectionalBlock(propert
         )
     }
 
+    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+        builder.add(
+            FACING
+        )
+    }
+
+    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     }
 
-    val CODEC: MapCodec<StockManifestReaderBlock> = simpleCodec(::StockManifestReaderBlock)
-    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
+    override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
+        return defaultBlockState().setValue(FACING, context.horizontalDirection.opposite)
+    }
 
+    // Block entity stuff
+    override fun getBlockEntityClass(): Class<StockManifestReaderBlockEntity> {
+        return StockManifestReaderBlockEntity::class.java
+    }
+
+    override fun getBlockEntityType(): BlockEntityType<out StockManifestReaderBlockEntity> {
+        return ModBlockEntities.stockManifestReaderBlockEntityType.get()
+    }
+
+    // Block behavior
     override fun onRemove(
         state: BlockState,
         level: Level,
@@ -48,7 +68,7 @@ class StockManifestReaderBlock(properties: Properties): DirectionalBlock(propert
         newState: BlockState,
         movedByPiston: Boolean
     ) {
-        if(state.block != newState.block) {
+        if (state.block != newState.block) {
             level.getBlockEntity(pos, ModBlockEntities.stockManifestReaderBlockEntityType.get()).ifPresent {
                 it.drops()
                 level.updateNeighbourForOutputSignal(pos, this)
@@ -74,9 +94,9 @@ class StockManifestReaderBlock(properties: Properties): DirectionalBlock(propert
         }
 
         val be = getBlockEntity(level, pos)
-        if(be != null) {
-            if(!level.isClientSide && player is ServerPlayer) {
-                if(be.behaviour.mayInteractMessage(player)) {
+        if (be != null) {
+            if (!level.isClientSide && player is ServerPlayer) {
+                if (be.behaviour.mayInteractMessage(player)) {
                     player.openMenu(SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                     }
@@ -91,15 +111,8 @@ class StockManifestReaderBlock(properties: Properties): DirectionalBlock(propert
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
     }
 
-    override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
-        builder.add(
-            FACING
-        )
-    }
-    override fun getBlockEntityClass(): Class<StockManifestReaderBlockEntity> {
-        return StockManifestReaderBlockEntity::class.java
-    }
-    override fun getBlockEntityType(): BlockEntityType<out StockManifestReaderBlockEntity> {
-        return ModBlockEntities.stockManifestReaderBlockEntityType.get()
+
+    companion object {
+        val CODEC: MapCodec<StockManifestReaderBlock> = simpleCodec(::StockManifestReaderBlock)
     }
 }

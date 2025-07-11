@@ -8,3 +8,6 @@ val LogisticallyLinkedBehaviour.ownerOptional: Optional<UUID>
     get() = Optional.ofNullable(
         Create.LOGISTICS.logisticsNetworks[freqId]?.owner
     )
+
+val LogisticallyLinkedBehaviour.locked: Boolean?
+    get() = Create.LOGISTICS.logisticsNetworks[freqId]?.locked

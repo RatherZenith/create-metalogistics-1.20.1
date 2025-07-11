@@ -20,22 +20,26 @@ object ModBlocks {
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
             ).noOcclusion()
+                .destroyTime(1.0f)
         )
     }
 
-    /* val compilerExpanderBlock: DeferredBlock<Block> = BLOCKS.registerBlock("compiler_expander") {
-        Block(
+    val compilerExpansionModuleBlock: DeferredBlock<Block> = BLOCKS.registerBlock("expansion_module") {
+        CompilerExpansionModuleBlock(
             BlockBehaviour.Properties.of().sound(
-                SoundType.METAL
+                SoundType.CHERRY_WOOD
             )
+                .destroyTime(1.0f)
         )
-    } */
+    }
 
     val stockManifestReaderBlock: DeferredBlock<StockManifestReaderBlock> = BLOCKS.registerBlock("stock_manifest_reader") {
         StockManifestReaderBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.METAL
-            ).noOcclusion()
+            )
+                .noOcclusion()
+                .destroyTime(1.0f)
         )
     }
 
@@ -45,6 +49,7 @@ object ModBlocks {
                 SoundType.METAL
             )
                 .noOcclusion()
+                .destroyTime(1.2f)
                 // .forceSolidOff()
                 .isViewBlocking{state, getter, pos -> false}
         )

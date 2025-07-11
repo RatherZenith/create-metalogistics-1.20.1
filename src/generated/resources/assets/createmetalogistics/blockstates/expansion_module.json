@@ -1,0 +1,73 @@
+{
+  "variants": {
+    "facing=down,powered_state=full": {
+      "model": "createmetalogistics:block/expansion_module_full",
+      "x": 90
+    },
+    "facing=down,powered_state=off": {
+      "model": "createmetalogistics:block/expansion_module",
+      "x": 90
+    },
+    "facing=down,powered_state=on": {
+      "model": "createmetalogistics:block/expansion_module_on",
+      "x": 90
+    },
+    "facing=east,powered_state=full": {
+      "model": "createmetalogistics:block/expansion_module_full",
+      "y": 90
+    },
+    "facing=east,powered_state=off": {
+      "model": "createmetalogistics:block/expansion_module",
+      "y": 90
+    },
+    "facing=east,powered_state=on": {
+      "model": "createmetalogistics:block/expansion_module_on",
+      "y": 90
+    },
+    "facing=north,powered_state=full": {
+      "model": "createmetalogistics:block/expansion_module_full"
+    },
+    "facing=north,powered_state=off": {
+      "model": "createmetalogistics:block/expansion_module"
+    },
+    "facing=north,powered_state=on": {
+      "model": "createmetalogistics:block/expansion_module_on"
+    },
+    "facing=south,powered_state=full": {
+      "model": "createmetalogistics:block/expansion_module_full",
+      "y": 180
+    },
+    "facing=south,powered_state=off": {
+      "model": "createmetalogistics:block/expansion_module",
+      "y": 180
+    },
+    "facing=south,powered_state=on": {
+      "model": "createmetalogistics:block/expansion_module_on",
+      "y": 180
+    },
+    "facing=up,powered_state=full": {
+      "model": "createmetalogistics:block/expansion_module_full",
+      "x": 270
+    },
+    "facing=up,powered_state=off": {
+      "model": "createmetalogistics:block/expansion_module",
+      "x": 270
+    },
+    "facing=up,powered_state=on": {
+      "model": "createmetalogistics:block/expansion_module_on",
+      "x": 270
+    },
+    "facing=west,powered_state=full": {
+      "model": "createmetalogistics:block/expansion_module_full",
+      "y": 270
+    },
+    "facing=west,powered_state=off": {
+      "model": "createmetalogistics:block/expansion_module",
+      "y": 270
+    },
+    "facing=west,powered_state=on": {
+      "model": "createmetalogistics:block/expansion_module_on",
+      "y": 270
+    }
+  }
+}

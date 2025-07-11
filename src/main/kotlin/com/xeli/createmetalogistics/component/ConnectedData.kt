@@ -8,9 +8,9 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.Level
 
 data class ConnectedData(
-    val blockPos: BlockPos,
-    val dimension: ResourceKey<Level>
-) {
+    override val blockPos: BlockPos,
+    override val dimension: ResourceKey<Level>
+): IConnectedData {
     companion object {
         val CODEC: Codec<ConnectedData> = RecordCodecBuilder.create {
             instance ->

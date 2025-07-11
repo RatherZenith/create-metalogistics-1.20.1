@@ -2,27 +2,15 @@ package com.xeli.createmetalogistics.screen.custom
 
 import com.mojang.blaze3d.systems.RenderSystem
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
-import com.xeli.createmetalogistics.network.StockManifestCompilerEditPacket
-import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.client.gui.components.AbstractButton
-import net.minecraft.client.gui.components.CycleButton
-import net.minecraft.client.gui.components.Tooltip
-import net.minecraft.client.gui.narration.NarrationElementOutput
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.renderer.GameRenderer
-import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.sounds.SoundEvent
-import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.Slot
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.api.distmarker.OnlyIn
-import net.neoforged.neoforge.items.SlotItemHandler
-import net.neoforged.neoforge.network.PacketDistributor
 
 @OnlyIn(Dist.CLIENT)
 class ReaderScreen(menu: ReaderMenu, playerInventory: Inventory, title: Component) : AbstractContainerScreen<ReaderMenu>(menu,

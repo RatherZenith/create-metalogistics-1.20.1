@@ -2,15 +2,18 @@ package com.xeli.createmetalogistics
 
 import com.mojang.logging.LogUtils
 import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
 import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.screen.custom.CompilerScreen
+import com.xeli.createmetalogistics.screen.custom.ExpansionModuleScreen
 import com.xeli.createmetalogistics.screen.custom.ReaderScreen
 import net.minecraft.client.gui.screens.Screen
 import net.neoforged.api.distmarker.Dist
@@ -49,6 +52,7 @@ class LogisticsMod {
             @SubscribeEvent
             fun registerScreens(event: RegisterMenuScreensEvent) {
                 event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
+                event.register(ModMenuTypes.EXPANSION_MODULE_MENU.get(), ::ExpansionModuleScreen)
                 event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
             }
         }
@@ -68,26 +72,17 @@ class LogisticsMod {
         ModBlockEntities.register(modEventBus)
         ModMenuTypes.register(modEventBus)
 
+        ModItemAttributeTypes.register(modEventBus)
+
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
         // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
         NeoForge.EVENT_BUS.register(this)
-        /*modEventBus.addListener {
-            event: RegisterCapabilitiesEvent ->
-            event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntities.stockManifestCompilerBlockEntityType.get(),
-                {
-                    be, context -> TODO() // be.inventory
-                }
-            )
-        }*/
 
         modEventBus.addListener(ModPackets::register)
-
         modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
-
+        modEventBus.addListener(CompilerExpansionModuleBlockEntity.Companion::registerCapabilities)
         modContainer.registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)
     }
 

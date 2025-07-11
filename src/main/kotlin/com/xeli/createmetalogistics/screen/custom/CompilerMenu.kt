@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.screen.custom
 
-import com.simibubi.create.infrastructure.ponder.scenes.fluid.HosePulleyScenes.level
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.ModBlocks
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
@@ -20,7 +19,13 @@ import net.neoforged.neoforge.items.SlotItemHandler
 import net.neoforged.neoforge.network.PacketDistributor
 
 
-class CompilerMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity, val initialMode: StockManifestCompilerBlockEntity.SecurityPolicy) :
+class CompilerMenu(
+    containerId: Int,
+    inv: Inventory,
+    blockEntity: BlockEntity,
+    val initialMode: StockManifestCompilerBlockEntity.SecurityPolicy,
+    val connectedCount: Int
+) :
     AbstractContainerMenu(ModMenuTypes.COMPILER_MENU.get(), containerId)
 {
     val blockEntity: StockManifestCompilerBlockEntity = blockEntity as StockManifestCompilerBlockEntity
@@ -30,7 +35,8 @@ class CompilerMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity, v
         containerId,
         inv,
         inv.player.level().getBlockEntity(extraData.readBlockPos())!!,
-        extraData.readEnum(StockManifestCompilerBlockEntity.SecurityPolicy::class.java)
+        extraData.readEnum(StockManifestCompilerBlockEntity.SecurityPolicy::class.java),
+        extraData.readInt()
     )
 
     fun editMode(newMode: StockManifestCompilerBlockEntity.SecurityPolicy) {

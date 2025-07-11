@@ -1,11 +1,8 @@
 package com.xeli.createmetalogistics.screen.custom
 
-import com.simibubi.create.infrastructure.ponder.scenes.fluid.HosePulleyScenes.level
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
-import com.xeli.createmetalogistics.network.StockManifestCompilerEditPacket
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -18,7 +15,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.neoforged.neoforge.items.SlotItemHandler
-import net.neoforged.neoforge.network.PacketDistributor
 
 
 class ReaderMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity) :
