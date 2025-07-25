@@ -1,6 +1,7 @@
-// 1.21.1	2025-06-11T13:07:39.6644495	Recipes
+// 1.21.1	2025-07-24T22:30:14.6257096	Recipes
 cd05f78a3920914926418a654f035b36d212ea31 data/createmetalogistics/advancement/recipes/misc/stock_manifest_compiler.json
 6a6de00d20f8bad87eea66ef1f000c74c8d49531 data/createmetalogistics/advancement/recipes/misc/stock_manifest_reader.json
+1b6eae072dd927d5966dbafa81615f538d19a7bc data/createmetalogistics/recipe/sequenced_assembly/precision_mechanism.json
 461dae095a2e712930245aaacecfed21cfdd4660 data/createmetalogistics/recipe/stock_manifest_compiler.json
 1cbc4e98e9738311e0e65888d38ffdd843522b79 data/createmetalogistics/recipe/stock_manifest_reader.json
 2bb5c86d8bba2ad5810a2c64c95e21de48bfe844 data/minecraft/advancement/recipes/misc/stock_manifest_compiler_clear.json
