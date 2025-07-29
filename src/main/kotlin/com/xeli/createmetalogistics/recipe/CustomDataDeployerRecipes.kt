@@ -96,9 +96,6 @@ object CustomDataDeployerRecipes {
         val itemTarget = event.inventory.getItem(0)
         val heldItem = event.inventory.getItem(1)
         fun DeployerRecipeSearchEvent.addOutput(inWorldAction: () -> ItemStack) = addOutput(itemTarget, heldItem, itemTarget, inWorldAction)
-        fun split(): () -> ItemStack = {
-            TODO()
-        }
 
         if(itemTarget.has(ModDataComponents.TICKET)) {
             when {
