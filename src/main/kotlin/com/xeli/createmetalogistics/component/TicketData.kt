@@ -22,6 +22,13 @@ data class TicketData(
                     .forGetter(TicketData::requestNetworkOwnerId)
             ).apply(instance, ::TicketData)
         }
+
+        fun fromManifestDataWithNetwork(
+            data: ManifestData,
+            packageAddress: String = "",
+            originNetworkId: Optional<UUID> = Optional.empty(),
+            requestNetworkOwnerId: Optional<UUID> = Optional.empty()
+        ) = TicketData(data.list, )
     }
 
     override fun equals(other: Any?): Boolean {

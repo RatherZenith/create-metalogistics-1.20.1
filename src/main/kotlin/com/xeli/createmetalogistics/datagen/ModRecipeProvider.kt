@@ -2,27 +2,15 @@ package com.xeli.createmetalogistics.datagen
 
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.AllItems
-import com.simibubi.create.AllRecipeTypes
-import com.simibubi.create.content.kinetics.crusher.CrushingRecipe
-import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe
-import com.simibubi.create.content.processing.recipe.ProcessingRecipe
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams
-import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeBuilder
-import com.simibubi.create.foundation.data.recipe.CreateRecipeProvider.I
-import com.simibubi.create.foundation.data.recipe.CrushingRecipeGen
-import com.simibubi.create.foundation.data.recipe.MechanicalCraftingRecipeBuilder
-import com.xeli.createmetalogistics.LogisticsMod
+import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeBuilder
 import com.xeli.createmetalogistics.block.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
 import net.minecraft.data.recipes.*
-import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.neoforged.neoforge.common.conditions.IConditionBuilder
 import java.util.concurrent.CompletableFuture
-import java.util.function.UnaryOperator
 
 class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFuture<HolderLookup.Provider>) :
     RecipeProvider(packOutput, lookupProvider), IConditionBuilder {
