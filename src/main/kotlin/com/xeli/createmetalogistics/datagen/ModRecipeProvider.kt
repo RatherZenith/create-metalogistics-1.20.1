@@ -48,6 +48,16 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .unlockedBy(getHasName(ModBlocks.stockManifestCompilerBlock), has(ModBlocks.stockManifestCompilerBlock))
             .save(output, "stock_manifest_compiler_clear")
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.compilerExpansionModuleBlock.asItem())
+            .pattern("L")
+            .pattern("B")
+            .pattern("C")
+            .define('L', AllBlocks.FACTORY_GAUGE.asItem())
+            .define('B', Blocks.BARREL.asItem())
+            .define('C', AllItems.BRASS_SHEET)
+            .unlockedBy(getHasName(AllBlocks.FACTORY_GAUGE), has(AllBlocks.FACTORY_GAUGE))
+            .save(output)
+
         MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoader)
             .patternLine("bbb")
             .patternLine(" e ")

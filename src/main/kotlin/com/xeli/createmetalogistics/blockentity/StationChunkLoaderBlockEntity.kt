@@ -3,7 +3,6 @@ package com.xeli.createmetalogistics.blockentity
 import com.simibubi.create.content.trains.station.GlobalStation
 import com.simibubi.create.content.trains.station.StationBlockEntity
 import com.xeli.createmetalogistics.ChunkLoader
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.GlobalStationHasChunkloaders
 import com.xeli.createmetalogistics.MyConfig
 import net.minecraft.core.BlockPos
@@ -11,7 +10,6 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
-import net.minecraft.network.chat.Component
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -36,13 +34,13 @@ class StationChunkLoaderBlockEntity(
     var targetRelativePos: Vec3i = Vec3i.ZERO
     var target: StationBlockEntity? = null
 
+    // Block entity methods
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
         }
     }
-
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
@@ -50,16 +48,6 @@ class StationChunkLoaderBlockEntity(
         }
     }
 
-    // not needed - no action to perform on unloaded
-    /*override fun onChunkUnloaded() {
-        if(level == null || level!!.isClientSide) return
-        val station = (trackedGlobalStation.get() ?: return)
-        val stationHasChunkloaders = station as GlobalStationHasChunkloaders
-
-        val globalChunkLoader = stationHasChunkloaders.connectedLoaders.get(worldPosition) ?: return
-
-        super.onChunkUnloaded()
-    }*/
 
     fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState) {
         target?.removeChunkLoader(this)
@@ -68,12 +56,10 @@ class StationChunkLoaderBlockEntity(
         val targetPos = blockPos.offset(targetRelativePos)
         return level?.getBlockEntity(targetPos) as? StationBlockEntity
     }
-    fun deregister() {
 
-    }
-    fun register() {
-    }
     companion object {
+        // Ticker is used because we don't want to hold a reference to a destroyed station block entity in our block
+        // (and because using a mixin would be inconvenient)
         val ticker = BlockEntityTicker {
             level: Level, blockPos: BlockPos, blockState: BlockState, be: StationChunkLoaderBlockEntity ->
             with(be) {
@@ -104,23 +90,17 @@ class StationChunkLoaderBlockEntity(
         }
         val maxDistance: Int
             get() = MyConfig.trainStationMaxDistance
-        fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Component>> {
+        fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Pair<Int, Int>>> {
             val thisDistance = max(offset.x.absoluteValue, max(offset.y.absoluteValue, offset.z.absoluteValue))
             if(thisDistance > maxDistance) {
                 return Pair(
                     false,
-                    Optional.of(Component.translatable(
-                        "message.createmetalogistics.station_chunk_loader.not_placed",
-                        maxDistance,
-                        thisDistance
-                    ))
+                    Optional.of(maxDistance to thisDistance)
                 )
             }
             return Pair(true, Optional.empty())
         }
     }
-
-
 }
 
 fun StationBlockEntity.attachChunkLoader(be: StationChunkLoaderBlockEntity) {
@@ -128,18 +108,20 @@ fun StationBlockEntity.attachChunkLoader(be: StationChunkLoaderBlockEntity) {
     if (station == null || level!!.isClientSide) return
     val stationChunkloaders = station as GlobalStationHasChunkloaders
 
-    be.trackedGlobalStation = WeakReference<GlobalStation>(station)
+    if(stationChunkloaders.connectedLoaders.size < MyConfig.expansionModuleMaxCount) {
+        be.trackedGlobalStation = WeakReference<GlobalStation>(station)
 
-    // not needed - no cargo to move on chunk loaders
-    /*if (station.connectedPorts.containsKey(ppbe.getBlockPos())) restoreOfflineBuffer(
-        ppbe,
-        station.connectedPorts[ppbe.getBlockPos()]
-    )*/
+        // not needed - no cargo to move on chunk loaders
+        /*if (station.connectedPorts.containsKey(ppbe.getBlockPos())) restoreOfflineBuffer(
+            ppbe,
+            station.connectedPorts[ppbe.getBlockPos()]
+        )*/
 
-    val globalChunkLoader = ChunkLoader.GlobalChunkLoader(be)
-    // globalPackagePort.address = ppbe.addressFilter
-    stationChunkloaders.connectedLoaders[be.blockPos] = globalChunkLoader
-    // LogisticsMod.LOGGER.info("Station chunk loader was attached to station $stationChunkloaders")
+        val globalChunkLoader = ChunkLoader.GlobalChunkLoader(be)
+        // globalPackagePort.address = ppbe.addressFilter
+        stationChunkloaders.connectedLoaders[be.blockPos] = globalChunkLoader
+        // LogisticsMod.LOGGER.info("Station chunk loader was attached to station $stationChunkloaders")
+    }
 }
 
 fun StationBlockEntity.removeChunkLoader(be: StationChunkLoaderBlockEntity) {

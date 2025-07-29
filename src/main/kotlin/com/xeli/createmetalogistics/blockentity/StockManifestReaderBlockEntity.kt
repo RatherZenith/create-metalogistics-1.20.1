@@ -15,15 +15,16 @@ import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.ownerOptional
-import com.xeli.createmetalogistics.screen.custom.CompilerMenu
 import com.xeli.createmetalogistics.screen.custom.ReaderMenu
 import net.createmod.catnip.data.Pair
+import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.UUIDUtil
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
+import net.minecraft.server.TickTask
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
@@ -51,41 +52,37 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     private var summary: InventorySummary = InventorySummary()
     private var originFreqId: UUID? = null
     private var storedTickets: MutableList<TicketData> = mutableListOf()
-    public var inventory: ItemStackHandler = object: ItemStackHandler(2) {
+    public var inventory: ItemStackHandler = object : ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
-            if(slot != 0) return ItemStack.EMPTY
+            if (slot != 0) return ItemStack.EMPTY
             return super.extractItem(slot, amount, simulate)
         }
+
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
-            if(slot != 1) return stack
-            if(!stack.`is`(ModItems.manifestItem)) return stack
-            if(!simulate) {
-                replaceSummaryFromManifest(manifestItem = stack)
-            }
-            val returnStack = stack.copyWithCount(stack.count - 1).also {
-                if(!simulate) {
+            if (slot != 1) return stack
+            if (!stack.`is`(ModItems.manifestItem)) return stack
+            return stack.copyWithCount(stack.count - 1).also {
+                if (!simulate) {
+                    replaceSummaryFromManifest(manifestItem = stack)
                     this.onContentsChanged(slot)
                 }
             }
-            if(returnStack.count > 0) {
-                return returnStack
-            } else {
-                return ItemStack.EMPTY
-            }
             // return super.insertItem(slot, stack, simulate)
         }
+
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-            if(slot == 0) {
+            if (slot == 0) {
                 return stack.`is`(ModItems.ticketItem)
             }
             return stack.`is`(ModItems.manifestItem)
         }
+
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
-            if(slot == 1) {
-                if(stack.`is`(ModItems.manifestItem)) {
+            if (slot == 1) {
+                if (stack.`is`(ModItems.manifestItem)) {
                     replaceSummaryFromManifest(manifestItem = stack)
                 }
-            } else if(slot == 0) {
+            } else if (slot == 0) {
                 super.setStackInSlot(slot, stack)
             }
         }
@@ -98,6 +95,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         }
     }
 
+    // (Smart) Block entity methods
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
 
@@ -110,7 +108,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
                 originFreqId = it
             }
         }
-        inventory.deserializeNBT(registries, tag)
+        inventory.deserializeNBT(registries, tag.getCompound("inventory"))
     }
 
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
@@ -118,7 +116,16 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.store("QueuedTickets", TicketData.CODEC.listOf(), storedTickets)
-            tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks)
+
+            // it seems like sending empty stacks to the player will cause a crash,
+            // (no matter what the cause of those empty stacks is)
+            tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks.also {
+                for ((index, stack) in it.iterator().withIndex()) {
+                    if (stack.stack.isEmpty) {
+                        LogisticsMod.LOGGER.info("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${blockPos}")
+                    }
+                }
+            }.filter { !it.stack.isEmpty })
         }
 
         originFreqId?.let {
@@ -126,6 +133,25 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         }
         tag.put("inventory", inventory.serializeNBT(registries))
     }
+
+    // Related methods
+    fun drops() {
+        val inv = SimpleContainer(inventory.slots)
+        for (i in 0 until inventory.slots) {
+            inv.setItem(i, inventory.getStackInSlot(i))
+        }
+        Containers.dropContents(level!!, worldPosition, inv)
+    }
+
+    // Menu provider methods
+    override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
+        return ReaderMenu(i, inventory, this)
+    }
+
+    override fun getDisplayName(): Component {
+        return Component.translatable("container.createmetalogistics.stock_manifest_reader")
+    }
+
 
     fun getManifestSummary(): InventorySummary {
         return summary
@@ -140,16 +166,20 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
         if (manifestItem.`is`(ModItems.manifestItem)) {
             level?.playSound(null, blockPos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.08f, 1.0f)
-            val data = manifestItem.get(ModDataComponents.MANIFEST)
-            originFreqId = data?.originNetworkId?.getOrNull()
-            summary = InventorySummary().also {
-                if (data != null) {
-                    for (item in data.list) {
-                        it.add(item)
+            val task = Runnable {
+                val data = manifestItem.get(ModDataComponents.MANIFEST)
+                originFreqId = data?.originNetworkId?.getOrNull()
+                summary = InventorySummary().also {
+                    if (data != null) {
+                        for (item in data.list) {
+                            it.add(item)
+                        }
                     }
                 }
             }
-            manifestItem.consume(1, entity)
+
+            Util.backgroundExecutor().submit(task)
+            // manifestItem.consume(1, entity)
         }
     }
 
@@ -168,34 +198,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         tryAddTicketItem()
     }
 
-    private class PartialMergedRequests(requests: List<PackagingRequest>) {
-        val address: String
-        val orderId: Int
-        val items: List<BigItemStack> = buildList {
-            for (request in requests) {
-                val itemStack = request.item
-                if (!request.isEmpty) {
-                    val matchingItem = this.firstOrNull { ItemStack.isSameItemSameComponents(itemStack, it.stack) }
-                    if (matchingItem != null) {
-                        matchingItem.count += request.count
-                    } else {
-                        add(BigItemStack(itemStack, request.count))
-                    }
-                }
-            }
-        }
-
-        init {
-            val first = requests.first()
-            address = first.address
-            orderId = first.orderId
-        }
-
-        fun debugPrint() {
-            LogisticsMod.LOGGER.info("Should create a ticket with address: $address, orderId: $orderId, items: $items")
-        }
-    }
-
     fun generateTicket(requests: List<PackagingRequest>): Boolean {
         val mergedRequests = PartialMergedRequests(requests)
         // .also{it.debugPrint()}
@@ -209,15 +211,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             )
         )
         return true
-    }
-
-    fun drops() {
-        val inv = SimpleContainer(inventory.slots)
-        for(i in 0 until inventory.slots) {
-            inv.setItem(i, inventory.getStackInSlot(i))
-        }
-
-        Containers.dropContents(level!!, worldPosition, inv)
     }
 
     fun isBusy(requestType: RequestType): Boolean {
@@ -238,7 +231,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
         override fun attemptToSend(queuedRequests: MutableList<PackagingRequest>) {
             // THIS is where we send a ticket. Package metadata will be lost but address can be retained
-
             // Collect orders
             val address = queuedRequests.first().address
             val orderId = queuedRequests.first().orderId
@@ -286,14 +278,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         )
     }
 
-    override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
-        return ReaderMenu(i, inventory, this)
-    }
-
-    override fun getDisplayName(): Component {
-        return Component.translatable("container.createmetalogistics.stock_manifest_reader")
-    }
-
     companion object {
 
         @JvmStatic
@@ -301,10 +285,39 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntities.stockManifestReaderBlockEntityType.get(),
-                {
-                    be, d -> be.inventory
+                { be, d ->
+                    be.inventory
                 }
             )
+        }
+    }
+
+    private class PartialMergedRequests(requests: List<PackagingRequest>) {
+        val address: String
+        val orderId: Int
+
+        init {
+            val first = requests.first()
+            address = first.address
+            orderId = first.orderId
+        }
+
+        val items: List<BigItemStack> = buildList {
+            for (request in requests) {
+                val itemStack = request.item
+                if (!request.isEmpty) {
+                    val matchingItem = this.firstOrNull { ItemStack.isSameItemSameComponents(itemStack, it.stack) }
+                    if (matchingItem != null) {
+                        matchingItem.count += request.count
+                    } else {
+                        add(BigItemStack(itemStack, request.count))
+                    }
+                }
+            }
+        }
+
+        fun debugPrint() {
+            LogisticsMod.LOGGER.info("Should create a ticket with address: $address, orderId: $orderId, items: $items")
         }
     }
 }

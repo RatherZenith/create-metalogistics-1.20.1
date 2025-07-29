@@ -1,10 +1,8 @@
 package com.xeli.createmetalogistics.network
 
-import com.mojang.serialization.Codec
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import net.minecraft.core.BlockPos
-import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.resources.ResourceLocation
