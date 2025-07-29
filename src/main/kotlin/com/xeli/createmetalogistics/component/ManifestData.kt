@@ -7,7 +7,7 @@ import net.minecraft.core.UUIDUtil
 import net.minecraft.world.item.ItemStack
 import java.util.*
 
-class ManifestData(
+data class ManifestData(
     val list: List<BigItemStack>,
     val sourceSize: Int = 0,
     val originNetworkId: Optional<UUID> = Optional.empty()

@@ -7,7 +7,7 @@ import net.minecraft.core.UUIDUtil
 import net.minecraft.world.item.ItemStack
 import java.util.*
 
-class TicketData(
+data class TicketData(
     val list: List<BigItemStack>,
     val packageAddress: String = "",
     val originNetworkId: Optional<UUID> = Optional.empty(),
@@ -43,4 +43,6 @@ class TicketData(
     }
 
     override fun hashCode(): Int = list.hashCode()
+
+    // fun copy(newList: List<BigItemStack>) = TicketData(newList, this.packageAddress, this.originNetworkId, this.requestNetworkOwnerId)
 }
