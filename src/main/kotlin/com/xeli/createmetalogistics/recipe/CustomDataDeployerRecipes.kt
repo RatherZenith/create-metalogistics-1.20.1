@@ -11,8 +11,10 @@ import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
+import com.xeli.createmetalogistics.item.ModItems
 import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.resources.ResourceLocation
@@ -66,6 +68,9 @@ object CustomDataDeployerRecipes {
     fun TicketData.filter(filterItem: ItemStack): Pair<List<BigItemStack>, List<BigItemStack>> = list.partition {
         FilterItem.testDirect(filterItem, it.stack, false)
     }
+    fun ManifestData.filter(filterItem: ItemStack): Pair<List<BigItemStack>, List<BigItemStack>> = list.partition {
+        FilterItem.testDirect(filterItem, it.stack, false)
+    }
 
     fun TicketData.filterHasInNetwork(network: LogisticallyLinkedBehaviour): Pair<List<BigItemStack>, List<BigItemStack>> {
         val summary = LogisticsManager.getSummaryOfNetwork(network.freqId, true)
@@ -96,54 +101,27 @@ object CustomDataDeployerRecipes {
         }
 
         if(itemTarget.has(ModDataComponents.TICKET)) {
-            val ticketData = itemTarget.get(ModDataComponents.TICKET)!!
-
-            if(heldItem.`is`(AllItems.FILTER) && !heldItem.has(AllDataComponents.FILTER_ITEMS)) {
-                // locate a stock link connected to the deployer
-                val packagerLink = event.blockEntity.connectedStockLink()
-                if(packagerLink != null) {
-                    /*
-                    event.addOutput {
-                        // Subtract items out of the ticket if they are not available in the network
-                        val (keep, remove) = ticketData.filterHasInNetwork(packagerLink.behaviour)
-                        val (craftingResult, removeResult) = splitTicket(itemTarget, keep, remove)
-                        if(!removeResult.isEmpty) {
-                            event.blockEntity.player.inventory.add(removeResult)
-                        }
-                        craftingResult
-                    }
-                    */
-
-                    event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitTicket, {
+            when {
+                heldItem.`is`(AllItems.FILTER) && !heldItem.has(AllDataComponents.FILTER_ITEMS) -> {
+                    val packagerLink = event.blockEntity.connectedStockLink() ?: return
+                    event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitTicket) {
                         it.get(ModDataComponents.TICKET)!!.filterHasInNetwork(packagerLink.behaviour)
-                    }))
-                    return
+                    })
+                }
+                heldItem.`is`(AllItems.FILTER) || heldItem.`is`(AllItems.ATTRIBUTE_FILTER) || heldItem.`is`(AllItems.PACKAGE_FILTER) -> {
+                    event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitTicket) {
+                        it.get(ModDataComponents.TICKET)!!.filter(heldItem)
+                    })
                 }
             }
+        }
+
+        if(itemTarget.has(ModDataComponents.MANIFEST)) {
             when {
                 heldItem.`is`(AllItems.FILTER) || heldItem.`is`(AllItems.ATTRIBUTE_FILTER) || heldItem.`is`(AllItems.PACKAGE_FILTER) -> {
-                    event.addOutput {
-                        // Subtract items out of the ticket if they are not available in the network
-                        val (keep, remove) = ticketData.filter(heldItem)
-                        val craftingResult = if(keep.isEmpty()) {
-                            itemTarget.copy().also {
-                                it.set(ModDataComponents.TICKET, ticketData.copy(list = keep))
-                            }
-                        } else {
-                            ItemStack.EMPTY
-                        }
-                        val removeResult = if(remove.isEmpty()) {
-                            itemTarget.copy().also {
-                                it.set(ModDataComponents.TICKET, ticketData.copy(list = remove))
-                            }
-                        } else {
-                            ItemStack.EMPTY
-                        }
-                        if(!removeResult.isEmpty) {
-                            event.blockEntity.player.inventory.add(removeResult)
-                        }
-                        craftingResult
-                    }
+                    event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitManifest) {
+                        it.get(ModDataComponents.MANIFEST)!!.filter(heldItem)
+                    })
                 }
             }
         }

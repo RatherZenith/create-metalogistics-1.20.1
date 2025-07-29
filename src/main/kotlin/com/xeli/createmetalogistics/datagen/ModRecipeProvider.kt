@@ -2,11 +2,15 @@ package com.xeli.createmetalogistics.datagen
 
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.AllItems
+import com.simibubi.create.AllRecipeTypes
+import com.simibubi.create.content.kinetics.crusher.CrushingRecipe
 import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe
+import com.simibubi.create.content.processing.recipe.ProcessingRecipe
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder
 import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder.ProcessingRecipeParams
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipeBuilder
 import com.simibubi.create.foundation.data.recipe.CreateRecipeProvider.I
+import com.simibubi.create.foundation.data.recipe.CrushingRecipeGen
 import com.simibubi.create.foundation.data.recipe.MechanicalCraftingRecipeBuilder
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.block.ModBlocks
@@ -70,21 +74,5 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .key('e', Items.ENDER_PEARL)
             .key('c', AllBlocks.RAILWAY_CASING)
             .build(output, "station_chunk_loader_2")
-
-        SequencedAssemblyRecipeBuilder(ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "precision_mechanism"))
-            .require(AllItems.GOLDEN_SHEET)
-            .transitionTo(AllItems.INCOMPLETE_PRECISION_MECHANISM.get())
-            .addOutput(AllItems.PRECISION_MECHANISM, 1f)
-            .loops(5)
-            .addStep<DeployerApplicationRecipe>(
-                { params: ProcessingRecipeParams -> DeployerApplicationRecipe(params) },
-                { rb: ProcessingRecipeBuilder<DeployerApplicationRecipe> -> rb.require(AllBlocks.COGWHEEL.asItem()) })
-            .addStep<DeployerApplicationRecipe>(
-                { params: ProcessingRecipeParams? -> DeployerApplicationRecipe(params) },
-                { rb: ProcessingRecipeBuilder<DeployerApplicationRecipe> -> rb.require(AllBlocks.LARGE_COGWHEEL.asItem()) })
-            .addStep<DeployerApplicationRecipe>(
-                { params: ProcessingRecipeParams? -> DeployerApplicationRecipe(params) },
-                { rb: ProcessingRecipeBuilder<DeployerApplicationRecipe> -> rb.require(Items.IRON_NUGGET)})
-            .build(output)
     }
 }
