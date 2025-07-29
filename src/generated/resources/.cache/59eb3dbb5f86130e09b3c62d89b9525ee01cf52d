@@ -1,4 +1,5 @@
-// 1.21.1	2025-06-17T20:43:32.9037413	Loot Tables
+// 1.21.1	2025-07-02T10:24:56.6173581	Loot Tables
+0d9c00a632a883a564a7dd9ffc553553f87894b3 data/createmetalogistics/loot_table/blocks/expansion_module.json
 839a22d7d2bd67d5637c260ff667f0e52409eb17 data/createmetalogistics/loot_table/blocks/station_chunk_loader.json
 86d0905024226af90faaa20d8aaeb4432ea48b31 data/createmetalogistics/loot_table/blocks/stock_manifest_compiler.json
 b74750cb0428e41f94ff4b4117f0b6b69ac88ecc data/createmetalogistics/loot_table/blocks/stock_manifest_reader.json

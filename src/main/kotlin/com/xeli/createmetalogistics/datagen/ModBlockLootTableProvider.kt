@@ -12,6 +12,7 @@ class ModBlockLootTableProvider(registries: HolderLookup.Provider): BlockLootSub
         dropSelf(ModBlocks.stockManifestCompilerBlock.get())
         dropSelf(ModBlocks.stockManifestReaderBlock.get())
         dropSelf(ModBlocks.stationChunkLoader.get())
+        dropSelf(ModBlocks.compilerExpansionModuleBlock.get())
         // dropSelf(ModBlocks.compilerExpanderBlock.get())
     }
     override fun getKnownBlocks(): Iterable<Block> {

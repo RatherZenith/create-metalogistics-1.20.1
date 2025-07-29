@@ -1,5 +1,6 @@
 package com.xeli.createmetalogistics.item
 
+import com.mojang.authlib.minecraft.client.MinecraftClient
 import com.simibubi.create.foundation.mixin.accessor.NbtAccounterAccessor
 import com.xeli.createmetalogistics.component.ModDataComponents
 import io.netty.buffer.Unpooled
@@ -22,10 +23,29 @@ class ManifestItem(settings: Properties): Item(settings) {
     ) {
         stack.get(ModDataComponents.MANIFEST)?.let {
             manifestData ->
-            tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip1", manifestData.list.size, manifestData.sourceSize))
+            // Number of items encoded
+            if(manifestData.sourceRangeStart.isPresent && manifestData.sourceRangeEnd.isPresent && (manifestData.sourceRangeStart.get() != 0 || manifestData.sourceRangeEnd.get() != manifestData.sourceSize)) {
+                    tooltipComponents.add(Component.translatable(
+                        "item.createmetalogistics.manifest.tooltip1_slice",
+                        manifestData.list.size,
+                        manifestData.sourceSize,
+                        manifestData.sourceRangeStart.get() + 1,
+                        manifestData.sourceRangeEnd.get()
+                        ))
+            } else {
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip1", manifestData.list.size, manifestData.sourceSize))
+            }
 
+            // Origin ID & owner (if applicable)
             if(tooltipFlag.hasAltDown()) {
-                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip2", manifestData.originNetworkId.forTooltip()))
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip2", manifestData.originNetworkId.forTooltipLong()))
+            }
+            /*if(manifestData.originNetworkOwnerId.isPresent) {
+                val onlineAuthor = context.level()?.getPlayerByUUID(manifestData.originNetworkOwnerId.get())
+                if()
+            }*/
+            if(tooltipFlag.hasAltDown()) {
+                tooltipComponents.add(Component.translatable("item.createmetalogistics.manifest.tooltip3", manifestData.originNetworkOwnerId.forTooltipLong()))
             }
 
             val maxItems = if(tooltipFlag.hasShiftDown()) 10 else 1
@@ -50,15 +70,6 @@ class ManifestItem(settings: Properties): Item(settings) {
             val size = (sizeTracker as NbtAccounterAccessor).`create$getUsage`()
             test.release()
             return size
-        }
-
-        fun<T> takeFromSourceUntil(list: List<T>, amount: Int, counter: (T) -> Int) = buildList {
-            var remaining = amount
-            for(element in list) {
-                if(counter(element) > remaining) return@buildList
-                add(element)
-                remaining -= counter(element)
-            }
         }
     }
 }
