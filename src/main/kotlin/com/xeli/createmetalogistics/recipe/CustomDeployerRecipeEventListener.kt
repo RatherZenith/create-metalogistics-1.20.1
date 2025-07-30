@@ -7,17 +7,13 @@ import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.box.PackageItem
 import com.simibubi.create.content.logistics.filter.FilterItemStack
 import com.simibubi.create.content.logistics.packagerLink.*
-import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
-import com.xeli.createmetalogistics.recipe.CustomDataDeployerRecipes.takeOne
 import net.createmod.catnip.data.Iterate
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.ResourceLocation
-import net.minecraft.server.packs.repository.Pack
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.*
@@ -37,7 +33,7 @@ import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET
     Planned:
 
     Empty Filter (+ deployer has a stock link) on ticket -> Subtract non-available items from ticket and insert those into a side ticket
-    Filter (or Attribute filter, or Package filter) on ticket -> Keep whitelisted items, move the rest of the items into a side ticket
+    Filter (or Attribute filter, or Package filter) on ticket ->  
     Filter (or Attribute filter, or Package filter) on manifest -> Keep whitelisted items, move the rest into a side manifest (which can be discarded)
 
     Logistically Linked Block (stock ticker, link, compiler, reader, etc) on manifest -> Convert the whole contents of the manifest into a ticket;
@@ -54,7 +50,7 @@ import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET
 */
 
 @EventBusSubscriber
-object CustomDataDeployerRecipes {
+object CustomDeployerRecipeEventListener {
     fun BlockEntity.connectedStockLink(): PackagerLinkBlockEntity? {
         loop@ for (direction in Direction.entries) {
             val targetPos = blockPos.offset(direction.normal)
@@ -228,7 +224,7 @@ object CustomDataDeployerRecipes {
                     event.addOutput {
                         val manifestData = itemTarget.get(MANIFEST_DATA)
                         ItemStack(ModItems.ticketItem.asItem(), 1).also {
-                            it.set(TICKET_DATA, TicketData(manifestData!!.list, signContents, Optional.ofNullable(network), Optional.ofNullable(ownerId)))
+                            it.set(TICKET_DATA, TicketData(manifestData!!.list, signContents, manifestData.originNetworkId, Optional.ofNullable(ownerId)))
                         }
                     }
                 }
@@ -243,14 +239,11 @@ object CustomDataDeployerRecipes {
             /*
             doesn't work
             override fun getRollableResults(): MutableList<ProcessingOutput> {
-                LogisticsMod.LOGGER.debug("getRollableResults called")
                 val returnItemStack = craftAndPerformInWorldAction()
-                LogisticsMod.LOGGER.debug("Rolled result: $returnItemStack with components ${returnItemStack.components}")
                 return mutableListOf(ProcessingOutput(returnItemStack, 1.0f))
             }
 
             override fun getResultItem(provider: HolderLookup.Provider): ItemStack {
-                LogisticsMod.LOGGER.debug("getResultItem called")
                 return craftAndPerformInWorldAction()
             }
             override fun assemble(t: RecipeWrapper, provider: HolderLookup.Provider): ItemStack {

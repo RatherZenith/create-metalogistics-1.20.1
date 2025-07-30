@@ -24,7 +24,7 @@ object ModItemAttributeTypes {
             ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, id),
             type
         )*/
-        LogisticsMod.LOGGER.debug("Registering item attribute type ${type::class.qualifiedName}")
+        // LogisticsMod.LOGGER.debug("Registering item attribute type ${type::class.qualifiedName}")
         return ITEM_ATTRIBUTE_TYPES.register(
             id, Supplier {
                 type

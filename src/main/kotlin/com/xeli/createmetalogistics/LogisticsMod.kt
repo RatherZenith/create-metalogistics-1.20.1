@@ -7,6 +7,7 @@ import com.xeli.createmetalogistics.blockentity.ModBlockEntities
 import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
@@ -16,6 +17,10 @@ import com.xeli.createmetalogistics.screen.custom.CompilerScreen
 import com.xeli.createmetalogistics.screen.custom.ExpansionModuleScreen
 import com.xeli.createmetalogistics.screen.custom.ReaderScreen
 import net.minecraft.client.gui.screens.Screen
+import net.minecraft.core.Registry
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceKey
+import net.minecraft.resources.ResourceLocation
 import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
@@ -25,11 +30,13 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
+import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
 import net.neoforged.neoforge.common.NeoForge
 import net.neoforged.neoforge.event.server.ServerStartingEvent
+import net.neoforged.neoforge.registries.NewRegistryEvent
 import org.slf4j.Logger
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -56,7 +63,20 @@ class LogisticsMod {
                 event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
             }
         }
+
+        val FAKE_DEPLOYING_RECIPE_REGISTRY_KEY: ResourceKey<Registry<FakeDeployingRecipe>> = ResourceKey.createRegistryKey(
+            ResourceLocation.fromNamespaceAndPath(MODID, "fake_deploying")
+        )
+        val FAKE_DEPLOYING_RECIPE_REGISTRY = net.neoforged.neoforge.registries.RegistryBuilder(FAKE_DEPLOYING_RECIPE_REGISTRY_KEY)
+            .sync(false)
+            .create()
+        fun registerRegistries(event: NewRegistryEvent) {
+            event.register(FAKE_DEPLOYING_RECIPE_REGISTRY)
+        }
+        fun translation(suffix: String) = Component.translatable("$MODID.$suffix")
     }
+
+
 
     constructor(modEventBus: IEventBus, modContainer: ModContainer) {
         // Register the commonSetup method for modloading
@@ -71,6 +91,7 @@ class LogisticsMod {
         ModDataComponents.register(modEventBus)
         ModBlockEntities.register(modEventBus)
         ModMenuTypes.register(modEventBus)
+        FakeDeployingRecipe.register(modEventBus)
 
         ModItemAttributeTypes.register(modEventBus)
 
@@ -83,6 +104,8 @@ class LogisticsMod {
         modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(CompilerExpansionModuleBlockEntity.Companion::registerCapabilities)
+        modEventBus.addListener(Companion::registerRegistries)
+
         modContainer.registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)
     }
 

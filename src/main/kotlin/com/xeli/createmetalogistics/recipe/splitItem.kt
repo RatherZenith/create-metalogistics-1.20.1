@@ -11,8 +11,6 @@ import net.neoforged.neoforge.common.Tags.Enchantments
 
 fun splitTicket(stack: ItemStack, keep: List<BigItemStack>, remove: List<BigItemStack>): Pair<ItemStack, ItemStack> {
     val ticketData = stack.get(ModDataComponents.TICKET)!!
-    LogisticsMod.LOGGER.info("Items to put on result: $keep")
-    LogisticsMod.LOGGER.info("Items to remove: $remove")
     val craftingResult = if(keep.isNotEmpty()) {
         stack.copy().also {
             it.set(ModDataComponents.TICKET, ticketData.copy(list = keep))
@@ -27,7 +25,6 @@ fun splitTicket(stack: ItemStack, keep: List<BigItemStack>, remove: List<BigItem
     } else {
         ItemStack.EMPTY
     }
-    LogisticsMod.LOGGER.info("Main crafting result: $craftingResult (components ${craftingResult.components})")
     return Pair(craftingResult, removeResult)
 }
 
