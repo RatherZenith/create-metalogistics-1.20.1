@@ -2,15 +2,11 @@ package com.xeli.createmetalogistics.datagen
 
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.AllItems
-import com.simibubi.create.foundation.data.recipe.MechanicalCraftingRecipeBuilder
+import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeBuilder
 import com.xeli.createmetalogistics.block.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
-import net.minecraft.data.recipes.RecipeCategory
-import net.minecraft.data.recipes.RecipeOutput
-import net.minecraft.data.recipes.RecipeProvider
-import net.minecraft.data.recipes.ShapedRecipeBuilder
-import net.minecraft.data.recipes.ShapelessRecipeBuilder
+import net.minecraft.data.recipes.*
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.Blocks
 import net.neoforged.neoforge.common.conditions.IConditionBuilder

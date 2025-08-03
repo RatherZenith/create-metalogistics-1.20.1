@@ -1,0 +1,45 @@
+package com.xeli.createmetalogistics.integration.jei
+
+import com.simibubi.create.AllBlocks
+import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
+import com.xeli.createmetalogistics.integration.jei.category.CustomDeployingCategory
+import com.xeli.createmetalogistics.item.ModItems
+import mezz.jei.api.IModPlugin
+import mezz.jei.api.JeiPlugin
+import mezz.jei.api.registration.IExtraIngredientRegistration
+import mezz.jei.api.registration.IRecipeCatalystRegistration
+import mezz.jei.api.registration.IRecipeCategoryRegistration
+import mezz.jei.api.registration.IRecipeRegistration
+import net.minecraft.network.chat.Component
+import net.minecraft.resources.ResourceLocation
+
+@JeiPlugin
+@SuppressWarnings("unused")
+class JEIPlugin: IModPlugin {
+    val ID = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "jei_plugin")
+    override fun getPluginUid(): ResourceLocation {
+        return ID
+    }
+
+    override fun registerCategories(registration: IRecipeCategoryRegistration) {
+        registration.addRecipeCategories(CustomDeployingCategory(registration.jeiHelpers.guiHelper))
+    }
+
+    override fun registerExtraIngredients(registration: IExtraIngredientRegistration) {
+        registration.addExtraItemStacks(listOf(ModItems.ticketItem.toStack(), ModItems.manifestItem.toStack()))
+    }
+
+    override fun registerRecipeCatalysts(registration: IRecipeCatalystRegistration) {
+        registration.addRecipeCatalyst(AllBlocks.DEPLOYER.asStack(), ModRecipeTypes.CUSTOM_DEPLOYING)
+    }
+
+    override fun registerRecipes(registration: IRecipeRegistration) {
+        registration.addIngredientInfo(ModItems.ticketItem, translation("jei.ticket_description"))
+        registration.addIngredientInfo(ModItems.manifestItem, translation("jei.manifest_description"))
+
+        val fakeDeployingRecipes = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList()
+
+        registration.addRecipes(ModRecipeTypes.CUSTOM_DEPLOYING, LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList())
+    }
+}

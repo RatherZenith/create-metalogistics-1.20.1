@@ -97,5 +97,21 @@
   "create.item_attributes.origin_network": "manifest/ticket's origin network: %s",
   "create.item_attributes.origin_network.inverted": "manifest/ticket's origin network is not: %s",
   "create.item_attributes.network_owner": "manifest/ticket's network owner: %s",
-  "create.item_attributes.network_owner.inverted": "manifest/ticket's network owner is not: %s"
+  "create.item_attributes.network_owner.inverted": "manifest/ticket's network owner is not: %s",
+
+  "createmetalogistics.jei.manifest_description": "Contains information about stock networks; Created when a Stock Manifest Compiler or Compiler Expansion Module is activated with redstone",
+  "createmetalogistics.jei.ticket_description": "Contains information about item requests; Created when a request is received by a Stock Manifest Reader or by manipulating a Stock Manifest",
+
+  "createmetalogistics.jei.custom_deploying": "Deploying+Data",
+
+  "createmetalogistics.jei.custom_deploying.side_output": "Excess item stored in the deployer",
+  "createmetalogistics.jei.deploying.ticket_with_filter_and_stock_link": "Stock link must be connected to the deployer. Subtracts out items that are not available in the stock network",
+  "createmetalogistics.jei.deploying.ticket_from_manifest": "Transfers contents into a ticket. Can use a sign adjacent to the deployer as a forwarding address",
+  "createmetalogistics.jei.deploying.filters": "Checks contents against the filter",
+  "createmetalogistics.jei.deploying.andesite_funnel": "Removes 1 item",
+  "createmetalogistics.jei.deploying.brass_funnel": "Removes 1 item stack",
+  "createmetalogistics.jei.deploying.brass_tunnel": "Removes 1 item type",
+  "createmetalogistics.jei.deploying.name_tag": "Sets package address",
+
+  "emi.category.createmetalogistics.custom_deploying": "Deploying+Data"
 }

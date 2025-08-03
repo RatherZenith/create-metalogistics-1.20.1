@@ -6,7 +6,7 @@ import com.simibubi.create.content.logistics.BigItemStack
 import net.minecraft.core.UUIDUtil
 import java.util.*
 
-class TicketData(
+data class TicketData(
     val list: List<BigItemStack>,
     val packageAddress: String = "",
     val originNetworkId: Optional<UUID> = Optional.empty(),
@@ -22,6 +22,13 @@ class TicketData(
                     .forGetter(TicketData::requestNetworkOwnerId)
             ).apply(instance, ::TicketData)
         }
+
+        fun fromManifestDataWithNetwork(
+            data: ManifestData,
+            packageAddress: String = "",
+            originNetworkId: Optional<UUID> = Optional.empty(),
+            requestNetworkOwnerId: Optional<UUID> = Optional.empty()
+        ) = TicketData(data.list, )
     }
 
     override fun equals(other: Any?): Boolean {
