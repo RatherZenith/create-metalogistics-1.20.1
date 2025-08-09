@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
+import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
 class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(properties),
@@ -45,6 +46,11 @@ class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(proper
     override fun codec(): MapCodec<out DirectionalBlock> = CODEC
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
+    }
+
+    override fun getOcclusionShape(state: BlockState, level: BlockGetter, pos: BlockPos): VoxelShape {
+        val shape = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0)
+        return shape
     }
 
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState {

@@ -1,6 +1,7 @@
 package com.xeli.createmetalogistics.block
 
 import com.mojang.serialization.MapCodec
+import com.simibubi.create.AllShapes
 import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packager.PackagerBlock
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
+import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<whatever>
@@ -52,6 +54,12 @@ class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(prop
     override fun codec(): MapCodec<out DirectionalBlock> = CODEC
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
+    }
+
+    override fun getOcclusionShape(state: BlockState, level: BlockGetter, pos: BlockPos): VoxelShape {
+        val shape = Block.box(0.0, 0.0, 0.0, 16.0, 12.0, 16.0)
+        val shape2 = Block.box(1.0, 12.0, 1.0, 15.0, 16.0, 15.0)
+        return Shapes.or(shape, shape2)
     }
 
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
