@@ -2,6 +2,7 @@
   "values": [
     "createmetalogistics:stock_manifest_reader",
     "createmetalogistics:stock_manifest_compiler",
-    "createmetalogistics:station_chunk_loader"
+    "createmetalogistics:station_chunk_loader",
+    "createmetalogistics:ticket_crate"
   ]
 }

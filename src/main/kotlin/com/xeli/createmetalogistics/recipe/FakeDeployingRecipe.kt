@@ -48,8 +48,13 @@ class FakeDeployingRecipe(
                         AllBlocks.FACTORY_GAUGE,
                         ModItems.stockManifestCompilerBlockItem,
                         ModItems.stockManifestReaderBlockItem
-                    ) +
-                    AllBlocks.TABLE_CLOTHS)
+                    )
+                    /*+ AllBlocks.TABLE_CLOTHS
+                    + AllBlocks.ANDESITE_TABLE_CLOTH
+                    + AllBlocks.BRASS_TABLE_CLOTH
+                    + AllBlocks.COPPER_TABLE_CLOTH*/
+                    + AllBlocks.TABLE_CLOTHS
+                )
             FakeDeployingRecipe(
                 heldItem = Ingredient.of(
                     heldItems.map{ItemStack(it)}.stream()

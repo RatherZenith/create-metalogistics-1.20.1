@@ -1,8 +1,10 @@
 package com.xeli.createmetalogistics.datagen
 
+import com.tterrag.registrate.builders.ItemBuilder
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.CompilerExpansionModuleBlock
-import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlock
+import com.xeli.createmetalogistics.ModBlocks
+import com.xeli.createmetalogistics.item.ModItems
 import net.minecraft.core.Direction
 import net.minecraft.data.PackOutput
 import net.minecraft.resources.ResourceLocation
@@ -46,6 +48,19 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
                     builder.rotationX(90)
                 }
             }
+
+            return builder.build()
+        }
+        return getVariantBuilder(block)
+            .forProperties(::propertyHandler, DirectionalBlock.FACING)
+    }
+
+    // ?
+    private fun createStaticRotatableBlock(block: Block, model: ResourceLocation): VariantBlockStateBuilder {
+        fun propertyHandler(blockState: BlockState): Array<out ConfiguredModel> {
+            val modelFile = models().getExistingFile(model)
+            val builder = ConfiguredModel.builder()
+                .modelFile(modelFile)
 
             return builder.build()
         }
@@ -134,8 +149,8 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             model = blockResourceLocation("block/stock_manifest_compiler")
         )*/
         itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
-        simpleBlock(ModBlocks.stationChunkLoader.get(), models().getExistingFile(ModBlocks.stationChunkLoader.id))
-        itemModels().simpleBlockItem(ModBlocks.stationChunkLoader.get())
+        simpleBlock(ModBlocks.stationChunkLoaderBlock.get(), models().getExistingFile(ModBlocks.stationChunkLoaderBlock.id))
+        itemModels().simpleBlockItem(ModBlocks.stationChunkLoaderBlock.get())
 
         createExpansionModuleBlock(
             ModBlocks.compilerExpansionModuleBlock.get(),
@@ -144,5 +159,10 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             modelOff = blockResourceLocation("block/expansion_module")
         )
         itemModels().simpleBlockItem(ModBlocks.compilerExpansionModuleBlock.get())
+
+        createStaticRotatableBlock(ModBlocks.ticketCrateBlock.get(), model = blockResourceLocation("block/crate/ticket_crate/single"))
+        // see: BuilderTransformers.crate
+        //      and ModelGen.customItemModel
+        itemModels().withExistingParent(ModItems.ticketCrateBlockItem.id.toString(), modLoc("block/crate/ticket_crate/single"))
     }
 }

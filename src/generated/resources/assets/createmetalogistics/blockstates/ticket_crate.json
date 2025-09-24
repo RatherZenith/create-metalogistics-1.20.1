@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "createmetalogistics:block/crate/ticket_crate/single"
+    },
+    "facing=east": {
+      "model": "createmetalogistics:block/crate/ticket_crate/single"
+    },
+    "facing=north": {
+      "model": "createmetalogistics:block/crate/ticket_crate/single"
+    },
+    "facing=south": {
+      "model": "createmetalogistics:block/crate/ticket_crate/single"
+    },
+    "facing=up": {
+      "model": "createmetalogistics:block/crate/ticket_crate/single"
+    },
+    "facing=west": {
+      "model": "createmetalogistics:block/crate/ticket_crate/single"
+    }
+  }
+}

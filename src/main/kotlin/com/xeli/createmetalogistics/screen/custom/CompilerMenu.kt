@@ -1,8 +1,8 @@
 package com.xeli.createmetalogistics.screen.custom
 
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.ModBlocks
+import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.network.StockManifestCompilerEditPacket
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
@@ -41,6 +41,9 @@ class CompilerMenu(
 
     fun editMode(newMode: StockManifestCompilerBlockEntity.SecurityPolicy) {
         PacketDistributor.sendToServer(StockManifestCompilerEditPacket(blockEntity.blockPos, newMode))
+    }
+    fun editAcceptanceMode(newMode: StockManifestCompilerBlockEntity.AcceptancePolicy) {
+        TODO()
     }
 
     val inputSlot: SlotItemHandler

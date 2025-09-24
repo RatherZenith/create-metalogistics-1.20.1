@@ -10,6 +10,11 @@ object ModPackets {
             StockManifestCompilerEditPacket.STREAM_CODEC,
             StockManifestCompilerEditPacket.Companion.ServerPayloadHandler::handlePacket
         )
+        registrar.playToServer(
+            PartialTicketItemEntryEditPacket.TYPE,
+            PartialTicketItemEntryEditPacket.STREAM_CODEC,
+            PartialTicketItemEntryEditPacket.Companion.ServerPayloadHandler::handlePacket
+        )
     }
 
 }

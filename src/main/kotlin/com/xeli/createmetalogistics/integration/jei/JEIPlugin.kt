@@ -5,13 +5,10 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
 import com.xeli.createmetalogistics.integration.jei.category.CustomDeployingCategory
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
-import mezz.jei.api.registration.IExtraIngredientRegistration
-import mezz.jei.api.registration.IRecipeCatalystRegistration
-import mezz.jei.api.registration.IRecipeCategoryRegistration
-import mezz.jei.api.registration.IRecipeRegistration
-import net.minecraft.network.chat.Component
+import mezz.jei.api.registration.*
 import net.minecraft.resources.ResourceLocation
 
 @JeiPlugin
@@ -41,5 +38,10 @@ class JEIPlugin: IModPlugin {
         val fakeDeployingRecipes = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList()
 
         registration.addRecipes(ModRecipeTypes.CUSTOM_DEPLOYING, LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList())
+    }
+
+    override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {
+        registration.addGhostIngredientHandler(TicketCrateScreen::class.java, TicketCrateScreenGhostHandler)
+        LogisticsMod.LOGGER.info("Added ghost ingredient handler ${TicketCrateScreenGhostHandler}")
     }
 }

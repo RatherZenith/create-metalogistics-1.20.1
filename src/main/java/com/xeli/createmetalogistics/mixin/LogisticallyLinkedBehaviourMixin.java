@@ -6,7 +6,7 @@ import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.packager.PackagingRequest;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
-import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity;
+import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.world.item.ItemStack;
 import org.apache.commons.lang3.mutable.MutableBoolean;

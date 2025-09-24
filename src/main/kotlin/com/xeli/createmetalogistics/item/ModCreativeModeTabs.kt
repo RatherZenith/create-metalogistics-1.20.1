@@ -1,7 +1,7 @@
 package com.xeli.createmetalogistics.item
 
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.ModBlocks
 import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.CreativeModeTab
@@ -22,8 +22,9 @@ object ModCreativeModeTabs {
             .displayItems { parameters: ItemDisplayParameters, output: CreativeModeTab.Output ->
                 output.accept(ModBlocks.stockManifestCompilerBlock)
                 output.accept(ModBlocks.stockManifestReaderBlock)
-                output.accept(ModBlocks.stationChunkLoader)
+                output.accept(ModBlocks.stationChunkLoaderBlock)
                 output.accept(ModBlocks.compilerExpansionModuleBlock)
+                output.accept(ModBlocks.ticketCrateBlock)
             }
             .build()
     })

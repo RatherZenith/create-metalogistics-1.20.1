@@ -1,21 +1,18 @@
 package com.xeli.createmetalogistics
 
 import com.mojang.logging.LogUtils
-import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
-import com.xeli.createmetalogistics.blockentity.ModBlockEntities
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
-import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
+import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlockEntity
+import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
 import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.screen.ModMenuTypes
-import com.xeli.createmetalogistics.screen.custom.CompilerScreen
-import com.xeli.createmetalogistics.screen.custom.ExpansionModuleScreen
-import com.xeli.createmetalogistics.screen.custom.ReaderScreen
+import com.xeli.createmetalogistics.screen.custom.*
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
@@ -30,7 +27,6 @@ import net.neoforged.fml.common.Mod
 import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
-import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
@@ -61,6 +57,7 @@ class LogisticsMod {
                 event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
                 event.register(ModMenuTypes.EXPANSION_MODULE_MENU.get(), ::ExpansionModuleScreen)
                 event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
+                event.register(ModMenuTypes.TICKET_CRATE_MENU.get(), ::TicketCrateScreen)
             }
         }
 
@@ -104,6 +101,7 @@ class LogisticsMod {
         modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(CompilerExpansionModuleBlockEntity.Companion::registerCapabilities)
+        modEventBus.addListener(TicketCrateBlockEntity.Companion::registerCapabilities)
         modEventBus.addListener(Companion::registerRegistries)
 
         modContainer.registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)

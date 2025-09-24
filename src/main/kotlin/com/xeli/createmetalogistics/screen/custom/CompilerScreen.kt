@@ -2,7 +2,8 @@ package com.xeli.createmetalogistics.screen.custom
 
 import com.mojang.blaze3d.systems.RenderSystem
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.blockentity.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.util.playUiSound
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphics
@@ -47,12 +48,6 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
         else -> "menu.createmetalogistics.stock_manifest_compiler.module_configuration_1"
     }, menu.connectedCount)
         .withStyle(ChatFormatting.DARK_GRAY)
-
-    protected fun playUiSound(sound: SoundEvent, volume: Float, pitch: Float) {
-        Minecraft.getInstance().soundManager.play(
-            SimpleSoundInstance.forUI(sound, pitch, volume * 0.25f)
-        )
-    }
 
     override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         RenderSystem.setShader { GameRenderer.getPositionTexShader() }

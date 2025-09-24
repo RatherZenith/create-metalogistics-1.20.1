@@ -1,6 +1,6 @@
 package com.xeli.createmetalogistics.item
 
-import com.xeli.createmetalogistics.blockentity.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.component.ConnectedData
 import com.xeli.createmetalogistics.component.IConnectedData
 import com.xeli.createmetalogistics.component.ModDataComponents

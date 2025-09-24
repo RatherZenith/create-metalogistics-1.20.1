@@ -1,6 +1,6 @@
 package com.xeli.createmetalogistics.datagen
 
-import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.loot.BlockLootSubProvider
 import net.minecraft.world.flag.FeatureFlags
@@ -11,8 +11,9 @@ class ModBlockLootTableProvider(registries: HolderLookup.Provider): BlockLootSub
     override fun generate() {
         dropSelf(ModBlocks.stockManifestCompilerBlock.get())
         dropSelf(ModBlocks.stockManifestReaderBlock.get())
-        dropSelf(ModBlocks.stationChunkLoader.get())
+        dropSelf(ModBlocks.stationChunkLoaderBlock.get())
         dropSelf(ModBlocks.compilerExpansionModuleBlock.get())
+        dropSelf(ModBlocks.ticketCrateBlock.get())
         // dropSelf(ModBlocks.compilerExpanderBlock.get())
     }
     override fun getKnownBlocks(): Iterable<Block> {

@@ -10,6 +10,9 @@ import com.simibubi.create.content.logistics.packagerLink.*
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.util.bySplitting
+import com.xeli.createmetalogistics.util.splitManifest
+import com.xeli.createmetalogistics.util.splitTicket
 import net.createmod.catnip.data.Iterate
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
@@ -70,6 +73,7 @@ object CustomDeployerRecipeEventListener {
         }
         return null
     }
+
     fun BlockEntity.connectedSign(): String? {
         loop@ for(direction in Direction.entries) {
             val blockEntity = level!!.getBlockEntity(blockPos.relative(direction)) as? SignBlockEntity ?: continue@loop

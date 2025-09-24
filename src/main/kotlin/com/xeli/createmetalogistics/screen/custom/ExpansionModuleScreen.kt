@@ -35,12 +35,6 @@ class ExpansionModuleScreen(menu: ExpansionModuleMenu, playerInventory: Inventor
         }
     }
 
-    protected fun playUiSound(sound: SoundEvent, volume: Float, pitch: Float) {
-        Minecraft.getInstance().soundManager.play(
-            SimpleSoundInstance.forUI(sound, pitch, volume * 0.25f)
-        )
-    }
-
     override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         RenderSystem.setShader { GameRenderer.getPositionTexShader() }
         RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f)

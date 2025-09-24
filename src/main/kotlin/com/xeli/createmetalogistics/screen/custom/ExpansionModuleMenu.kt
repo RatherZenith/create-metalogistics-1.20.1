@@ -1,8 +1,8 @@
 package com.xeli.createmetalogistics.screen.custom
 
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.blockentity.CompilerExpansionModuleBlockEntity
+import com.xeli.createmetalogistics.ModBlocks
+import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component

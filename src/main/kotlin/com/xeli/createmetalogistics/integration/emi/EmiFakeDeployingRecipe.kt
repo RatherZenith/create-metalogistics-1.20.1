@@ -57,19 +57,6 @@ class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe): EmiRecipe {
             )
             deployer.draw(guiGraphics, displayWidth / 2 - 13, 22)
         }
-        val font = Minecraft.getInstance().font
-        val lines = recipe.description
-        val heights = lines.map {font.wordWrapHeight(it, displayWidth)}
-        val totalHeight = heights.sum()
-        widgets.addDrawable(0, 0, displayWidth, displayHeight) {
-            // do word wrapping
-            guiGraphics: GuiGraphics, x: Int, y: Int, delta: Float ->
-            var lineHeight = totalHeight
-            for((i, line) in lines.withIndex().reversed()) {
-                guiGraphics.drawWordWrap(font, line, 0, displayHeight - lineHeight, displayWidth, 25)
-                lineHeight -= heights[i]
-            }
-        }
         widgets.addSlot(
             EmiIngredient.of(recipe.targetItem),
             27,
@@ -97,5 +84,9 @@ class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe): EmiRecipe {
             }
         }
 
+        // recipe description (additional text below the recipe visuals)
+        widgets.addDrawable(0, 0, displayWidth, displayHeight,
+            EmiTextDrawable(recipe.description, displayWidth, displayHeight)
+        )
     }
 }

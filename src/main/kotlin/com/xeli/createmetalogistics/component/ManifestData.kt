@@ -3,6 +3,7 @@ package com.xeli.createmetalogistics.component
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
+import com.xeli.createmetalogistics.util.areEqualBigItemStack
 import net.minecraft.core.UUIDUtil
 import java.util.*
 

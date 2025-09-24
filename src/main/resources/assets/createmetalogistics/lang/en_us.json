@@ -82,7 +82,10 @@
   "message.createmetalogistics.expansion_module.place_link_success": "Block linked to a compiler",
   "message.createmetalogistics.expansion_module.place_link_failed_distance": "Block not linked; maximum distance is %d, current distance is %d",
 
-
+  "block.createmetalogistics.ticket_crate": "Ticket Crate",
+  "container.createmetalogistics.ticket_crate": "Ticket Crate",
+  "block.createmetalogistics.ticket_crate.tooltip1": "Unlimited source of tickets for 9 (individual) item types, typically for use with request systems; place and open to configure",
+  "block.createmetalogistics.ticket_crate.tooltip2": "May be connected to a network frequency for generated tickets to inherit that network's owner attribute (origin network will always be N/A)",
 
   "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
   "createmetalogistics.configuration.chunkloaderMaxCount": "Max Chunkloaders Connected",
