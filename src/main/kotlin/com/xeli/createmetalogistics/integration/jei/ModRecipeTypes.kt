@@ -5,5 +5,6 @@ import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
 import mezz.jei.api.recipe.RecipeType
 
 object ModRecipeTypes {
-    val CUSTOM_DEPLOYING: RecipeType<FakeDeployingRecipe> = RecipeType.create(LogisticsMod.MODID, "custom_data", FakeDeployingRecipe::class.java)
+    val CUSTOM_DEPLOYING: RecipeType<FakeDeployingRecipe> =
+        RecipeType.create(LogisticsMod.MODID, "custom_data", FakeDeployingRecipe::class.java)
 }

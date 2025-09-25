@@ -7,7 +7,8 @@ import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.level.block.Block
 import net.neoforged.neoforge.registries.DeferredHolder
 
-class ModBlockLootTableProvider(registries: HolderLookup.Provider): BlockLootSubProvider(setOf(), FeatureFlags.REGISTRY.allFlags(), registries) {
+class ModBlockLootTableProvider(registries: HolderLookup.Provider) :
+    BlockLootSubProvider(setOf(), FeatureFlags.REGISTRY.allFlags(), registries) {
     override fun generate() {
         dropSelf(ModBlocks.stockManifestCompilerBlock.get())
         dropSelf(ModBlocks.stockManifestReaderBlock.get())
@@ -16,6 +17,7 @@ class ModBlockLootTableProvider(registries: HolderLookup.Provider): BlockLootSub
         dropSelf(ModBlocks.ticketCrateBlock.get())
         // dropSelf(ModBlocks.compilerExpanderBlock.get())
     }
+
     override fun getKnownBlocks(): Iterable<Block> {
         val streamMap = ModBlocks.BLOCKS.entries.stream().map { obj: DeferredHolder<Block, out Block> -> obj.value() }
         return Iterable(streamMap::iterator)

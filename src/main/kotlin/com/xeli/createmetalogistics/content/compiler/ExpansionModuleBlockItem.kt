@@ -55,7 +55,7 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
             val be = level.getBlockEntity(pos)
             if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
                 if (be.behaviour.locked == true) {
-                    if(context.player == null) {
+                    if (context.player == null) {
                         return InteractionResult.sidedSuccess(level.isClientSide)
                     }
                     if (!be.behaviour.mayInteractMessage(context.player)) {
@@ -67,15 +67,14 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
 
         val (matchesSecond, offsetGetter) = matchesSecondaryConnectionCriterion(level, pos, blockState)
         if (matchesSecond) {
-            offsetGetter(level, pos)?.let {
-                targetRelativePos ->
+            offsetGetter(level, pos)?.let { targetRelativePos ->
                 val inferredOffset = pos.offset(targetRelativePos)
                 val nextBlockState = level.getBlockState(inferredOffset)
                 if (matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
                     val be = level.getBlockEntity(pos)
                     if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
                         if (be.behaviour.locked == true) {
-                            if(context.player == null) {
+                            if (context.player == null) {
                                 return InteractionResult.sidedSuccess(level.isClientSide)
                             }
                             if (!be.behaviour.mayInteractMessage(context.player)) {

@@ -20,14 +20,15 @@ import java.util.function.Supplier
 
 object ModBlocks {
     val BLOCKS: DeferredRegister.Blocks = DeferredRegister.createBlocks(LogisticsMod.MODID)
-    val stockManifestCompilerBlock: DeferredBlock<StockManifestCompilerBlock> = BLOCKS.registerBlock("stock_manifest_compiler") {
-        StockManifestCompilerBlock(
-            BlockBehaviour.Properties.of().sound(
-                SoundType.METAL
-            ).noOcclusion()
-                .destroyTime(1.0f)
-        )
-    }
+    val stockManifestCompilerBlock: DeferredBlock<StockManifestCompilerBlock> =
+        BLOCKS.registerBlock("stock_manifest_compiler") {
+            StockManifestCompilerBlock(
+                BlockBehaviour.Properties.of().sound(
+                    SoundType.METAL
+                ).noOcclusion()
+                    .destroyTime(1.0f)
+            )
+        }
 
     val compilerExpansionModuleBlock: DeferredBlock<Block> = BLOCKS.registerBlock("expansion_module") {
         CompilerExpansionModuleBlock(
@@ -38,15 +39,16 @@ object ModBlocks {
         )
     }
 
-    val stockManifestReaderBlock: DeferredBlock<StockManifestReaderBlock> = BLOCKS.registerBlock("stock_manifest_reader") {
-        StockManifestReaderBlock(
-            BlockBehaviour.Properties.of().sound(
-                SoundType.METAL
+    val stockManifestReaderBlock: DeferredBlock<StockManifestReaderBlock> =
+        BLOCKS.registerBlock("stock_manifest_reader") {
+            StockManifestReaderBlock(
+                BlockBehaviour.Properties.of().sound(
+                    SoundType.METAL
+                )
+                    .noOcclusion()
+                    .destroyTime(1.0f)
             )
-                .noOcclusion()
-                .destroyTime(1.0f)
-        )
-    }
+        }
 
     val stationChunkLoaderBlock: DeferredBlock<StationChunkLoaderBlock> = BLOCKS.registerBlock("station_chunk_loader") {
         StationChunkLoaderBlock(
@@ -57,7 +59,7 @@ object ModBlocks {
                 .destroyTime(1.2f)
                 .requiresCorrectToolForDrops()
                 // .forceSolidOff()
-                .isViewBlocking{state, getter, pos -> false}
+                .isViewBlocking { state, getter, pos -> false }
         )
     }
 

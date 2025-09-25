@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics.network
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
+import io.netty.buffer.ByteBuf
 import net.minecraft.core.BlockPos
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
@@ -12,22 +13,23 @@ import net.neoforged.neoforge.network.handling.IPayloadContext
 data class AddressEditPacket(
     val blockPos: BlockPos,
     val newAddress: String
-): CustomPacketPayload {
+) : CustomPacketPayload {
     companion object {
         val TYPE = CustomPacketPayload.Type<AddressEditPacket>(
             ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "ticket_crate_address_edit")
         )
-        val STREAM_CODEC = StreamCodec.composite(
+        val STREAM_CODEC: StreamCodec<ByteBuf, AddressEditPacket> = StreamCodec.composite(
             BlockPos.STREAM_CODEC, AddressEditPacket::blockPos,
             ByteBufCodecs.STRING_UTF8, AddressEditPacket::newAddress,
             ::AddressEditPacket
         )
+
         object ServerPayloadHandler {
             fun handlePacket(packet: AddressEditPacket, context: IPayloadContext) {
                 val level = context.player().level()
 
                 val blockEntity = level.getBlockEntity(packet.blockPos)
-                if(blockEntity is TicketCrateBlockEntity) {
+                if (blockEntity is TicketCrateBlockEntity) {
                     blockEntity.playerTrySetAddress(context.player(), packet.newAddress)
                 }
             }

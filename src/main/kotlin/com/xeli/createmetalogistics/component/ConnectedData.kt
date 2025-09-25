@@ -10,10 +10,9 @@ import net.minecraft.world.level.Level
 data class ConnectedData(
     override val blockPos: BlockPos,
     override val dimension: ResourceKey<Level>
-): IConnectedData {
+) : IConnectedData {
     companion object {
-        val CODEC: Codec<ConnectedData> = RecordCodecBuilder.create {
-            instance ->
+        val CODEC: Codec<ConnectedData> = RecordCodecBuilder.create { instance ->
             instance.group(
                 BlockPos.CODEC.fieldOf("blockPos").forGetter(ConnectedData::blockPos),
                 ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(ConnectedData::dimension)

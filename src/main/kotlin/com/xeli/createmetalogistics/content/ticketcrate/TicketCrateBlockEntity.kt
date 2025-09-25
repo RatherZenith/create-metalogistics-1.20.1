@@ -1,8 +1,8 @@
 package com.xeli.createmetalogistics.content.ticketcrate
 
+import com.mojang.serialization.Codec
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.ModBlockEntities
-import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity.SecurityPolicy
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.TicketCrateMenu
 import com.xeli.createmetalogistics.util.EncoderContext
@@ -31,30 +31,25 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     state
 ), MenuProvider {
     private val size = 9
-    public var storedTickets: MutableList<Optional<PartialTicketItemEntry>> =
+    var storedTickets: MutableList<Optional<PartialTicketItemEntry>> =
         MutableList(size) {
             Optional.empty<PartialTicketItemEntry>()
         }
-    // public fun getStoredTickets() = storedTickets.toList()
-/*        MutableList(size) {
-            val entry = when(it) {
-                0 -> Optional.of(PartialTicketItemEntry(ItemStack(Items.STONE)))
-                else -> Optional.empty()
-            }
-            entry
-        }*/
-    // Stored ghosts of items (including stack counts)
 
-    public var defaultAddress = ""
-    public var inventory: ItemStackHandler = BottomlessTicketItemHandler()
+    var defaultAddress = ""
+    var inventory: ItemStackHandler = BottomlessTicketItemHandler()
 
     // (Smart) Block entity methods
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
 
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
-            tag.get("StoredTickets").runIfPresent(PartialTicketItemEntry.CODEC.optionalFieldOf("entry").codec().listOf()) {
-                storedTickets = it.toMutableList()
+            tag.get("StoredTickets")
+                .runIfPresent(PartialTicketItemEntry.CODEC.optionalFieldOf("entry").codec().listOf()) {
+                    storedTickets = it.toMutableList()
+                }
+            tag.get("DefaultAddress").runIfPresent(Codec.STRING) {
+                defaultAddress = it
             }
         }
     }
@@ -62,9 +57,15 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.write(tag, registries, clientPacket)
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
-            tag.store("StoredTickets", PartialTicketItemEntry.CODEC.optionalFieldOf("entry").codec().listOf(), storedTickets)
+            tag.store(
+                "StoredTickets",
+                PartialTicketItemEntry.CODEC.optionalFieldOf("entry").codec().listOf(),
+                storedTickets
+            )
+            tag.store("DefaultAddress", Codec.STRING, defaultAddress)
         }
     }
+
     // Related methods
     fun drops() {
         val inv = SimpleContainer(inventory.slots)
@@ -78,9 +79,11 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     override fun createMenu(i: Int, inventory: Inventory, player: Player): AbstractContainerMenu {
         return TicketCrateMenu(i, inventory, this)
     }
+
     override fun getDisplayName(): Component {
         return Component.translatable("container.createmetalogistics.ticket_crate")
     }
+
     // Related methods
     fun playerTryMakeEdit(player: Player, slot: Int, entry: Optional<PartialTicketItemEntry>) {
         if (player.canInteractWithBlock(blockPos, 4.0)) {
@@ -95,6 +98,7 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
             }
         }
     }
+
     fun playerTrySetAddress(player: Player, newAddress: String) {
         if (player.canInteractWithBlock(blockPos, 4.0)) {
             if (behaviour.mayAdministrate(player)) {
@@ -109,13 +113,13 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
         }
     }
 
-    private inner class BottomlessTicketItemHandler: ItemStackHandler(9) {
+    private inner class BottomlessTicketItemHandler : ItemStackHandler(9) {
         // See also:
         //  com.simibubi.create.content.logistics.crate.CreativeCrateBlockEntity,
         //  com.simibubi.create.content.logistics.crate.BottomlessItemHandler
         private fun ticketOfSlot(slot: Int): ItemStack {
             val entry = storedTickets[slot]
-            if(entry.isPresent) {
+            if (entry.isPresent) {
                 return entry.get().toTicketItemWithNetwork(
                     behaviour,
                     defaultAddress
@@ -128,15 +132,19 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             return ticketOfSlot(slot)
         }
+
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
             return stack.`is`(ModItems.ticketItem)
         }
+
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
             return ItemStack.EMPTY
         }
+
         override fun getStackInSlot(slot: Int): ItemStack {
             return ticketOfSlot(slot)
         }
+
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
 
         }

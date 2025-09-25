@@ -2,13 +2,10 @@ package com.xeli.createmetalogistics.recipe
 
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.AllItems
-import com.simibubi.create.AllTags
 import com.simibubi.create.AllTags.AllItemTags
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
 import com.xeli.createmetalogistics.item.ModItems
-import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.core.registries.Registries
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
@@ -49,21 +46,22 @@ class FakeDeployingRecipe(
                         ModItems.stockManifestCompilerBlockItem,
                         ModItems.stockManifestReaderBlockItem
                     )
-                    /*+ AllBlocks.TABLE_CLOTHS
-                    + AllBlocks.ANDESITE_TABLE_CLOTH
-                    + AllBlocks.BRASS_TABLE_CLOTH
-                    + AllBlocks.COPPER_TABLE_CLOTH*/
-                    + AllBlocks.TABLE_CLOTHS
-                )
+                            /*+ AllBlocks.TABLE_CLOTHS
+                            + AllBlocks.ANDESITE_TABLE_CLOTH
+                            + AllBlocks.BRASS_TABLE_CLOTH
+                            + AllBlocks.COPPER_TABLE_CLOTH*/
+                            + AllBlocks.TABLE_CLOTHS
+                    )
             FakeDeployingRecipe(
                 heldItem = Ingredient.of(
-                    heldItems.map{ItemStack(it)}.stream()
+                    heldItems.map { ItemStack(it) }.stream()
                 ),
                 targetItem = Ingredient.of(ModItems.manifestItem),
                 mainOutput = Ingredient.of(ModItems.ticketItem),
                 description = listOf(translation("jei.deploying.ticket_from_manifest"))
             )
         })
+
         private fun filteringRecipes(itemLike: ItemLike, itemName: String) {
             val DEPLOYING_WITH_FILTERS = RECIPES.register("${itemName}_with_filters", Supplier {
                 FakeDeployingRecipe(

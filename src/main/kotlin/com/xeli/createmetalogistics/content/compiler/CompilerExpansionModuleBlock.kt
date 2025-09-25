@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
 import kotlin.jvm.optionals.getOrNull
 
-class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(properties), EntityBlock, IWrenchable {
+class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(properties), EntityBlock, IWrenchable {
     init {
         this.registerDefaultState(
             stateDefinition.any()
@@ -37,6 +37,7 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
                 .setValue(POWERED, PoweredState.OFF)
         )
     }
+
     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
         builder.add(
             FACING,
@@ -57,7 +58,7 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
         newState: BlockState,
         movedByPiston: Boolean
     ) {
-        if(state.block != newState.block) {
+        if (state.block != newState.block) {
             level.getBlockEntity(pos, ModBlockEntities.compilerExpansionModuleBlockEntityType.get()).ifPresent {
                 it.drops()
                 it.onRemove(state, level, pos, newState)
@@ -87,12 +88,13 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
         state: BlockState,
         level: Level,
         blockEntity: BlockEntity?,
-        pos: BlockPos): BlockState {
+        pos: BlockPos
+    ): BlockState {
         blockEntity as CompilerExpansionModuleBlockEntity
-        if(!blockEntity.inventory.getStackInSlot(0).isEmpty) {
+        if (!blockEntity.inventory.getStackInSlot(0).isEmpty) {
             return state.setValue(POWERED, PoweredState.FULL)
         }
-        if(blockEntity.findCompilerBlockEntity() != null) {
+        if (blockEntity.findCompilerBlockEntity() != null) {
             return state.setValue(POWERED, PoweredState.ON)
         } else {
             return state.setValue(POWERED, PoweredState.OFF)
@@ -116,12 +118,12 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
         }
 
         val be = level.getBlockEntity(pos, ModBlockEntities.compilerExpansionModuleBlockEntityType.get()).getOrNull()
-        if(be != null) {
-            if(!level.isClientSide && player is ServerPlayer) {
+        if (be != null) {
+            if (!level.isClientSide && player is ServerPlayer) {
                 val behaviourOfParent = be.behaviourOfParent
-                if(behaviourOfParent == null || behaviourOfParent.mayInteractMessage(player)) {
+                if (behaviourOfParent == null || behaviourOfParent.mayInteractMessage(player)) {
                     val target = be.findCompilerBlockEntity()
-                    player.openMenu(SimpleMenuProvider(be as CompilerExpansionModuleBlockEntity, be.displayName)) {
+                    player.openMenu(SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                         it.writeBoolean(target != null)
                         it.writeInt(target?.validExpansionModules()?.indexOf(be) ?: -1)
@@ -141,7 +143,7 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
         return defaultBlockState().setValue(FACING, context.horizontalDirection.opposite)
     }
 
-    enum class PoweredState: StringRepresentable {
+    enum class PoweredState : StringRepresentable {
         FULL {
             override fun getSerializedName() = "full"
         },
@@ -154,7 +156,7 @@ class CompilerExpansionModuleBlock(properties: Properties): DirectionalBlock(pro
     }
 
     companion object {
-        val POWERED = EnumProperty.create("powered_state", PoweredState::class.java)
+        val POWERED: EnumProperty<PoweredState> = EnumProperty.create("powered_state", PoweredState::class.java)
         val CODEC: MapCodec<CompilerExpansionModuleBlock> = simpleCodec(::CompilerExpansionModuleBlock)
     }
 

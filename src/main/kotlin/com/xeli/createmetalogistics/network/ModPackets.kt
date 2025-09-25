@@ -6,9 +6,14 @@ object ModPackets {
     fun register(event: RegisterPayloadHandlersEvent) {
         val registrar = event.registrar("1")
         registrar.playToServer(
-            StockManifestCompilerEditPacket.TYPE,
-            StockManifestCompilerEditPacket.STREAM_CODEC,
-            StockManifestCompilerEditPacket.Companion.ServerPayloadHandler::handlePacket
+            SecurityPolicyEditPacket.TYPE,
+            SecurityPolicyEditPacket.STREAM_CODEC,
+            SecurityPolicyEditPacket.Companion.ServerPayloadHandler::handlePacket
+        )
+        registrar.playToServer(
+            AcceptancePolicyEditPacket.TYPE,
+            AcceptancePolicyEditPacket.STREAM_CODEC,
+            AcceptancePolicyEditPacket.Companion.ServerPayloadHandler::handlePacket
         )
         registrar.playToServer(
             PartialTicketItemEntryEditPacket.TYPE,

@@ -13,8 +13,8 @@ import net.minecraft.resources.ResourceLocation
 
 @JeiPlugin
 @SuppressWarnings("unused")
-class JEIPlugin: IModPlugin {
-    val ID = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "jei_plugin")
+class JEIPlugin : IModPlugin {
+    val ID: ResourceLocation = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "jei_plugin")
     override fun getPluginUid(): ResourceLocation {
         return ID
     }

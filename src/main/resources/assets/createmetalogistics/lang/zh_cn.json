@@ -26,7 +26,7 @@
 
   "menu.createmetalogistics.stock_manifest_compiler.input_slot": "接受票证",
   "menu.createmetalogistics.stock_manifest_compiler.output_slot": "输出货单",
-  "menu.createmetalogistics.stock_manifest_compiler.button": "安全策略",
+  "menu.createmetalogistics.stock_manifest_compiler.security_button": "安全策略",
   "message.createmetalogistics.stock_manifest_compiler.access_denied": "编译器拒绝访问",
 
   "block.createmetalogistics.stock_manifest_reader": "仓储货单读取器",

@@ -3,10 +3,12 @@ package com.xeli.createmetalogistics.screen.custom
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlocks
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
-import com.xeli.createmetalogistics.network.StockManifestCompilerEditPacket
+import com.xeli.createmetalogistics.network.AcceptancePolicyEditPacket
+import com.xeli.createmetalogistics.network.SecurityPolicyEditPacket
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -24,41 +26,44 @@ class CompilerMenu(
     inv: Inventory,
     blockEntity: BlockEntity,
     val initialMode: StockManifestCompilerBlockEntity.SecurityPolicy,
+    val initialAcceptanceMode: StockManifestCompilerBlockEntity.AcceptancePolicy,
     val connectedCount: Int
 ) :
-    AbstractContainerMenu(ModMenuTypes.COMPILER_MENU.get(), containerId)
-{
+    AbstractContainerMenu(ModMenuTypes.COMPILER_MENU.get(), containerId) {
     val blockEntity: StockManifestCompilerBlockEntity = blockEntity as StockManifestCompilerBlockEntity
     private val level: Level = inv.player.level()
 
-    constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf): this(
+    constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf) : this(
         containerId,
         inv,
         inv.player.level().getBlockEntity(extraData.readBlockPos())!!,
         extraData.readEnum(StockManifestCompilerBlockEntity.SecurityPolicy::class.java),
+        extraData.readEnum(StockManifestCompilerBlockEntity.AcceptancePolicy::class.java),
         extraData.readInt()
     )
 
     fun editMode(newMode: StockManifestCompilerBlockEntity.SecurityPolicy) {
-        PacketDistributor.sendToServer(StockManifestCompilerEditPacket(blockEntity.blockPos, newMode))
+        PacketDistributor.sendToServer(SecurityPolicyEditPacket(blockEntity.blockPos, newMode))
     }
-    fun editAcceptanceMode(newMode: StockManifestCompilerBlockEntity.AcceptancePolicy) {
-        TODO()
+    fun editMode(newMode: StockManifestCompilerBlockEntity.AcceptancePolicy) {
+        PacketDistributor.sendToServer(AcceptancePolicyEditPacket(blockEntity.blockPos, newMode))
     }
 
     val inputSlot: SlotItemHandler
-    val inputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_compiler.input_slot")
+    val inputSlotDescription: MutableComponent = Component.translatable("menu.createmetalogistics.stock_manifest_compiler.input_slot")
     val outputSlot: SlotItemHandler
-    val outputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_compiler.output_slot")
+    val outputSlotDescription: MutableComponent = Component.translatable("menu.createmetalogistics.stock_manifest_compiler.output_slot")
 
     init {
         addPlayerInventory(inv)
         addPlayerHotbar(inv)
 
-        this.addSlot(SlotItemHandler(this.blockEntity.inventory, 0, 8, 18)
-            .also{outputSlot = it})
-        this.addSlot(SlotItemHandler(this.blockEntity.inventory, 1, 26, 18)
-            .also{inputSlot = it})
+        this.addSlot(
+            SlotItemHandler(this.blockEntity.inventory, 0, 8, 18)
+                .also { outputSlot = it })
+        this.addSlot(
+            SlotItemHandler(this.blockEntity.inventory, 1, 26, 18)
+                .also { inputSlot = it })
     }
 
     companion object {
@@ -74,6 +79,7 @@ class CompilerMenu(
         private const val TE_INVENTORY_SLOT_COUNT: Int = 2 // must be the number of slots you have!
 
     }
+
     override fun quickMoveStack(playerIn: Player, pIndex: Int): ItemStack {
         val sourceSlot = slots[pIndex]
         if (!sourceSlot.hasItem()) return ItemStack.EMPTY //EMPTY_ITEM

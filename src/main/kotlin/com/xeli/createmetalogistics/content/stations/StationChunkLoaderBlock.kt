@@ -20,18 +20,18 @@ import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
 
-class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenchable, EntityBlock {
+class StationChunkLoaderBlock(properties: Properties) : Block(properties), IWrenchable, EntityBlock {
     // Block entity stuff
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {
         return StationChunkLoaderBlockEntity(pos, state)
     }
+
     override fun <T : BlockEntity?> getTicker(
         level: Level,
         state: BlockState,
         blockEntityType: BlockEntityType<T>
     ): BlockEntityTicker<T>? {
-        if (blockEntityType === ModBlockEntities.stationChunkLoaderBlockEntityType.get())
-        {
+        if (blockEntityType === ModBlockEntities.stationChunkLoaderBlockEntityType.get()) {
             @Suppress("UNCHECKED_CAST")
             val ticker = StationChunkLoaderBlockEntity.ticker as BlockEntityTicker<T>
             return ticker
@@ -41,8 +41,8 @@ class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenc
     }
 
     override fun getOcclusionShape(state: BlockState, level: BlockGetter, pos: BlockPos): VoxelShape {
-        val shape = Block.box(0.0, 0.0, 0.0, 16.0, 4.0, 16.0)
-        val shape2 = Block.box(0.0, 12.0, 0.0, 16.0, 16.0, 16.0)
+        val shape = box(0.0, 0.0, 0.0, 16.0, 4.0, 16.0)
+        val shape2 = box(0.0, 12.0, 0.0, 16.0, 16.0, 16.0)
         return Shapes.or(shape, shape2)
     }
 
@@ -55,7 +55,7 @@ class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenc
         movedByPiston: Boolean
     ) {
         val be = level.getBlockEntity(pos)
-        if(be is StationChunkLoaderBlockEntity) {
+        if (be is StationChunkLoaderBlockEntity) {
             be.onRemove(state, level, pos, newState)
         }
         super.onRemove(state, level, pos, newState, movedByPiston)
@@ -70,21 +70,30 @@ class StationChunkLoaderBlock(properties: Properties): Block(properties), IWrenc
     ): InteractionResult {
         val be = level.getBlockEntity(pos)
         val itemInHand = player.mainHandItem
-        if(!itemInHand.isEmpty) {
+        if (!itemInHand.isEmpty) {
             return InteractionResult.PASS
         }
-        if(be is StationChunkLoaderBlockEntity) {
+        if (be is StationChunkLoaderBlockEntity) {
             val target = be.target
-            if(level.isClientSide) {
+            if (level.isClientSide) {
                 player.swing(player.usedItemHand)
                 return InteractionResult.sidedSuccess(level.isClientSide)
             }
-            if(target != null && target.station != null) {
+            if (target != null && target.station != null) {
                 val stationName = target.station!!.name
                 val stationLoaders = (target.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size ?: 0
-                player.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.connected_info", stationName, stationLoaders), true)
+                player.displayClientMessage(
+                    Component.translatable(
+                        "message.createmetalogistics.station_chunk_loader.connected_info",
+                        stationName,
+                        stationLoaders
+                    ), true
+                )
             } else {
-                player.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"), true)
+                player.displayClientMessage(
+                    Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"),
+                    true
+                )
             }
             return InteractionResult.sidedSuccess(level.isClientSide)
         }

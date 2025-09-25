@@ -11,13 +11,13 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
-import com.xeli.createmetalogistics.util.ownerOptional
 import com.xeli.createmetalogistics.screen.custom.ReaderMenu
+import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.ownerOptional
 import net.createmod.catnip.data.Pair
 import net.minecraft.Util
 import net.minecraft.core.BlockPos
@@ -32,7 +32,6 @@ import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.player.Inventory as PlayerInventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
@@ -44,6 +43,7 @@ import org.apache.commons.lang3.mutable.MutableBoolean
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.min
+import net.minecraft.world.entity.player.Inventory as PlayerInventory
 
 class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
     ModBlockEntities.stockManifestReaderBlockEntityType.get(),
@@ -53,7 +53,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     private var summary: InventorySummary = InventorySummary()
     private var originFreqId: UUID? = null
     private var storedTickets: MutableList<TicketData> = mutableListOf()
-    public val inventory: ItemStackHandler = Inventory()
+    val inventory: ItemStackHandler = Inventory()
 
     // (Smart) Block entity methods
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
@@ -93,6 +93,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         }
         tag.put("inventory", inventory.serializeNBT(registries))
     }
+
     override fun invalidate() {
         super.invalidate()
         if (inventory != null) {
@@ -287,7 +288,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         }
     }
 
-    private inner class Inventory: ItemStackHandler(2) {
+    private inner class Inventory : ItemStackHandler(2) {
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if (slot != 0) return ItemStack.EMPTY
             return super.extractItem(slot, amount, simulate)

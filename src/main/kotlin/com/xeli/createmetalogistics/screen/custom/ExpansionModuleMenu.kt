@@ -6,6 +6,7 @@ import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBloc
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -17,13 +18,18 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.neoforged.neoforge.items.SlotItemHandler
 
 
-class ExpansionModuleMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity, val connectedState: Boolean, val connectedId: Int?) :
-    AbstractContainerMenu(ModMenuTypes.EXPANSION_MODULE_MENU.get(), containerId)
-{
+class ExpansionModuleMenu(
+    containerId: Int,
+    inv: Inventory,
+    blockEntity: BlockEntity,
+    val connectedState: Boolean,
+    val connectedId: Int?
+) :
+    AbstractContainerMenu(ModMenuTypes.EXPANSION_MODULE_MENU.get(), containerId) {
     val blockEntity: CompilerExpansionModuleBlockEntity = blockEntity as CompilerExpansionModuleBlockEntity
     private val level: Level = inv.player.level()
 
-    constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf): this(
+    constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf) : this(
         containerId,
         inv,
         inv.player.level().getBlockEntity(extraData.readBlockPos())!!,
@@ -32,7 +38,7 @@ class ExpansionModuleMenu(containerId: Int, inv: Inventory, blockEntity: BlockEn
     )
 
     val inputSlot: SlotItemHandler
-    val inputSlotDescription = Component.translatable("menu.createmetalogistics.expansion_module.input_slot")
+    val inputSlotDescription: MutableComponent = Component.translatable("menu.createmetalogistics.expansion_module.input_slot")
     val outputSlot: SlotItemHandler
     val outputSlotHints = listOf(
         Component.translatable("menu.createmetalogistics.expansion_module.output_slot_hint1"),
@@ -43,10 +49,12 @@ class ExpansionModuleMenu(containerId: Int, inv: Inventory, blockEntity: BlockEn
         addPlayerInventory(inv)
         addPlayerHotbar(inv)
 
-        this.addSlot(SlotItemHandler(this.blockEntity.inventory, 0, 8, 18)
-            .also{outputSlot = it})
-        this.addSlot(SlotItemHandler(this.blockEntity.inventory, 1, 26, 18)
-            .also{inputSlot = it})
+        this.addSlot(
+            SlotItemHandler(this.blockEntity.inventory, 0, 8, 18)
+                .also { outputSlot = it })
+        this.addSlot(
+            SlotItemHandler(this.blockEntity.inventory, 1, 26, 18)
+                .also { inputSlot = it })
     }
 
     companion object {
@@ -62,6 +70,7 @@ class ExpansionModuleMenu(containerId: Int, inv: Inventory, blockEntity: BlockEn
         private const val TE_INVENTORY_SLOT_COUNT: Int = 2 // must be the number of slots you have!
 
     }
+
     override fun quickMoveStack(playerIn: Player, pIndex: Int): ItemStack {
         val sourceSlot = slots[pIndex]
         if (!sourceSlot.hasItem()) return ItemStack.EMPTY //EMPTY_ITEM

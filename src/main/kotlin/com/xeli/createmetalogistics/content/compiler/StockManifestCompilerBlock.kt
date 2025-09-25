@@ -132,6 +132,7 @@ class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(prop
                     player.openMenu(SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                         it.writeEnum(be.securityPolicy)
+                        it.writeEnum(be.acceptancePolicy)
                         it.writeInt(be.validExpansionModules().size)
                     }
                 }

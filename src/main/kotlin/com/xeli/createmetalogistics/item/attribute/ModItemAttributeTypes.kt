@@ -3,8 +3,6 @@ package com.xeli.createmetalogistics.item.attribute
 import com.simibubi.create.api.registry.CreateBuiltInRegistries
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttributeType
 import com.xeli.createmetalogistics.LogisticsMod
-import net.minecraft.core.Registry
-import net.minecraft.resources.ResourceLocation
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.neoforge.registries.DeferredHolder
 import net.neoforged.neoforge.registries.DeferredRegister
@@ -12,7 +10,8 @@ import java.util.function.Supplier
 
 // Adds support for filtering with these criteria through Create's attribute filters (etc.)
 object ModItemAttributeTypes {
-    val ITEM_ATTRIBUTE_TYPES: DeferredRegister<ItemAttributeType> = DeferredRegister.create(CreateBuiltInRegistries.ITEM_ATTRIBUTE_TYPE, LogisticsMod.MODID)
+    val ITEM_ATTRIBUTE_TYPES: DeferredRegister<ItemAttributeType> =
+        DeferredRegister.create(CreateBuiltInRegistries.ITEM_ATTRIBUTE_TYPE, LogisticsMod.MODID)
 
     val ORIGIN_NETWORK = register("meta_origin_network", OriginNetworkAttribute.Type)
     val OWNER_ID = register("meta_network_owner_id", NetworkOwnerAttribute.Type)

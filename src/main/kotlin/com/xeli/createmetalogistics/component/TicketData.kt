@@ -38,7 +38,7 @@ data class TicketData(
 
         other as TicketData
 
-        if(!areEqualBigItemStack(list, other.list)) return false
+        if (!areEqualBigItemStack(list, other.list)) return false
 
         if (packageAddress != other.packageAddress) return false
         if (originNetworkId != other.originNetworkId) return false

@@ -9,11 +9,11 @@ fun TicketData.filterHasInNetwork(network: LogisticallyLinkedBehaviour): Pair<Li
     val summary = LogisticsManager.getSummaryOfNetwork(network.freqId, true)
     val itemsCanBeTaken = mutableListOf<BigItemStack>()
     val remainder = mutableListOf<BigItemStack>()
-    for(item in list) {
+    for (item in list) {
         val count = summary.getCountOf(item.stack)
-        if(count >= item.count) {
+        if (count >= item.count) {
             itemsCanBeTaken.add(item)
-        } else if(count > 0) {
+        } else if (count > 0) {
             itemsCanBeTaken.add(BigItemStack(item.stack, count))
             remainder.add(BigItemStack(item.stack, item.count - count))
         } else {

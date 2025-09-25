@@ -25,27 +25,30 @@ object ModItems {
     }
 
     // Blocks
-    val stockManifestCompilerBlockItem: DeferredItem<LogisticallyLinkedBlockItem> = ITEMS.registerItem("stock_manifest_compiler") {
-        LogisticallyLinkedBlockItem(ModBlocks.stockManifestCompilerBlock.get(), Item.Properties())
-    }
+    val stockManifestCompilerBlockItem: DeferredItem<LogisticallyLinkedBlockItem> =
+        ITEMS.registerItem("stock_manifest_compiler") {
+            LogisticallyLinkedBlockItem(ModBlocks.stockManifestCompilerBlock.get(), Item.Properties())
+        }
     val compilerExpansionModuleBlockItem: DeferredItem<BlockItem> = ITEMS.registerItem("expansion_module") {
         ExpansionModuleBlockItem(ModBlocks.compilerExpansionModuleBlock.get(), Item.Properties())
     }
-    val stockManifestReaderBlockItem: DeferredItem<LogisticallyLinkedBlockItem> = ITEMS.registerItem("stock_manifest_reader") {
-        LogisticallyLinkedBlockItem(ModBlocks.stockManifestReaderBlock.get(), Item.Properties())
-    }
-    val stationChunkLoaderBlockItem: DeferredItem<StationChunkLoaderBlockItem> = ITEMS.registerItem("station_chunk_loader") {
-        StationChunkLoaderBlockItem(ModBlocks.stationChunkLoaderBlock.get(), Item.Properties())
-    }
+    val stockManifestReaderBlockItem: DeferredItem<LogisticallyLinkedBlockItem> =
+        ITEMS.registerItem("stock_manifest_reader") {
+            LogisticallyLinkedBlockItem(ModBlocks.stockManifestReaderBlock.get(), Item.Properties())
+        }
+    val stationChunkLoaderBlockItem: DeferredItem<StationChunkLoaderBlockItem> =
+        ITEMS.registerItem("station_chunk_loader") {
+            StationChunkLoaderBlockItem(ModBlocks.stationChunkLoaderBlock.get(), Item.Properties())
+        }
     val ticketCrateBlockItem: DeferredItem<LogisticallyLinkedBlockItem> = ITEMS.registerItem("ticket_crate") {
-        object : LogisticallyLinkedBlockItem(ModBlocks.ticketCrateBlock.get(), Item.Properties()) {
+        object : LogisticallyLinkedBlockItem(ModBlocks.ticketCrateBlock.get(), Properties()) {
             override fun appendHoverText(
                 stack: ItemStack,
                 tooltipContext: TooltipContext,
                 tooltipComponents: MutableList<Component>,
                 tooltipFlag: TooltipFlag
             ) {
-                if(tooltipFlag.hasShiftDown()) {
+                if (tooltipFlag.hasShiftDown()) {
                     tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip1"))
                     tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip2"))
                 }

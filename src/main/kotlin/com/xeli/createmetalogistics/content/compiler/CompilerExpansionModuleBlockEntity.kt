@@ -1,12 +1,12 @@
 package com.xeli.createmetalogistics.content.compiler
 
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
-import com.xeli.createmetalogistics.MyConfig
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.ModBlockEntities
+import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.ExpansionModuleMenu
+import com.xeli.createmetalogistics.util.EncoderContext
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
@@ -16,7 +16,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
-import net.minecraft.world.entity.player.Inventory as PlayerInventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
@@ -29,6 +28,7 @@ import net.neoforged.neoforge.items.ItemStackHandler
 import java.util.*
 import kotlin.math.absoluteValue
 import kotlin.math.max
+import net.minecraft.world.entity.player.Inventory as PlayerInventory
 
 class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : BlockEntity(
     ModBlockEntities.compilerExpansionModuleBlockEntityType.get(),
@@ -36,7 +36,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
     state
 ), MenuProvider {
     var targetRelativePos: Vec3i = Vec3i.ZERO
-    public val inventory: ItemStackHandler = Inventory()
+    val inventory: ItemStackHandler = Inventory()
 
     val behaviourOfParent: LogisticallyLinkedBehaviour?
         get() {
@@ -71,13 +71,15 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
         Containers.dropContents(level!!, worldPosition, inv)
     }
+
     fun onPlace(state: BlockState, level: Level, pos: BlockPos, oldState: BlockState) {
-        if(!level.isClientSide) {
+        if (!level.isClientSide) {
             findCompilerBlockEntity()?.attachModule(this)
         }
     }
+
     fun onRemove(state: BlockState, level: Level, pos: BlockPos, newState: BlockState) {
-        if(!level.isClientSide) {
+        if (!level.isClientSide) {
             findCompilerBlockEntity()?.removeModule(this)
         }
     }
@@ -85,7 +87,13 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
     // Menu provider methods
     override fun createMenu(i: Int, inventory: PlayerInventory, player: Player): AbstractContainerMenu {
         val target = findCompilerBlockEntity()
-        return ExpansionModuleMenu(i, inventory, this, target != null, target?.validExpansionModules()?.indexOf(this) ?: -1)
+        return ExpansionModuleMenu(
+            i,
+            inventory,
+            this,
+            target != null,
+            target?.validExpansionModules()?.indexOf(this) ?: -1
+        )
     }
 
     override fun getDisplayName(): Component {
@@ -118,9 +126,10 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
         val maxDistance: Int
             get() = MyConfig.expansionModuleMaxDistance
+
         fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Pair<Int, Int>>> {
             val thisDistance = max(offset.x.absoluteValue, max(offset.y.absoluteValue, offset.z.absoluteValue))
-            if(thisDistance > maxDistance) {
+            if (thisDistance > maxDistance) {
                 return Pair(
                     false,
                     Optional.of(maxDistance to thisDistance)
@@ -137,14 +146,14 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         override fun extractItem(slot: Int, amount: Int, simulate: Boolean): ItemStack {
             if (slot != 0) return ItemStack.EMPTY
             return super.extractItem(slot, amount, simulate).also {
-                if(!simulate) {
+                if (!simulate) {
                     onContentsChanged(0)
                 }
             }
         }
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-            if(slot == 0) {
+            if (slot == 0) {
                 return stack.`is`(ModItems.manifestItem)
             }
             return stack.`is`(ModItems.ticketItem)
@@ -153,11 +162,11 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
             if (stack.isEmpty) return ItemStack.EMPTY
             if (!isItemValid(slot, stack)) return stack
-            if(slot != 1) return stack
+            if (slot != 1) return stack
             val target = findCompilerBlockEntity()
             if (!simulate && target != null) {
                 // accept items
-                if(stack.`is`(ModItems.ticketItem)) {
+                if (stack.`is`(ModItems.ticketItem)) {
                     target.makeRequest(stack.get(ModDataComponents.TICKET)!!)
                 }
                 onContentsChanged(slot)
@@ -167,12 +176,12 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         }
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
-            if(slot == 1) {
+            if (slot == 1) {
                 val target = findCompilerBlockEntity()
-                if(stack.`is`(ModItems.ticketItem) && target != null) {
+                if (stack.`is`(ModItems.ticketItem) && target != null) {
                     target.makeRequest(stack.get(ModDataComponents.TICKET)!!)
                 }
-            } else if(slot == 0) {
+            } else if (slot == 0) {
                 super.setStackInSlot(slot, stack)
             }
         }
@@ -183,7 +192,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
                 val blockState = level!!.getBlockState(blockPos)
                 val block = blockState.block
-                if(block is CompilerExpansionModuleBlock) {
+                if (block is CompilerExpansionModuleBlock) {
                     level!!.setBlockAndUpdate(
                         blockPos,
                         block.updateStateBasedOnDetectedStates(

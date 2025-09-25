@@ -12,7 +12,7 @@ fun StationBlockEntity.attachChunkLoader(be: StationChunkLoaderBlockEntity) {
     if (station == null || level!!.isClientSide) return
     val stationChunkloaders = station as GlobalStationHasChunkloaders
 
-    if(stationChunkloaders.connectedLoaders.size < MyConfig.expansionModuleMaxCount) {
+    if (stationChunkloaders.connectedLoaders.size < MyConfig.expansionModuleMaxCount) {
         be.trackedGlobalStation = WeakReference<GlobalStation>(station)
 
         // not needed - no cargo to move on chunk loaders

@@ -13,7 +13,8 @@ import net.neoforged.neoforge.registries.DeferredRegister
 import java.util.function.Supplier
 
 object ModCreativeModeTabs {
-    val CREATIVE_MODE_TABS: DeferredRegister<CreativeModeTab> = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, LogisticsMod.MODID)
+    val CREATIVE_MODE_TABS: DeferredRegister<CreativeModeTab> =
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, LogisticsMod.MODID)
 
     val MY_TAB: DeferredHolder<CreativeModeTab, CreativeModeTab> = CREATIVE_MODE_TABS.register("item_group", Supplier {
         CreativeModeTab.builder()
@@ -28,6 +29,7 @@ object ModCreativeModeTabs {
             }
             .build()
     })
+
     fun register(eventBus: IEventBus) {
         CREATIVE_MODE_TABS.register(eventBus)
     }

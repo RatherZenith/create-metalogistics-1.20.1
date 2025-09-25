@@ -15,6 +15,7 @@ class ModItemModelProvider(output: PackOutput, existingFileHelper: ExistingFileH
         simpleItem(ModItems.ticketItem)
         simpleItem(ModItems.manifestItem)
     }
+
     fun <T : Item> handheldItem(item: DeferredItem<T>): ItemModelBuilder {
         return withExistingParent(
             item.id.path,
@@ -24,6 +25,7 @@ class ModItemModelProvider(output: PackOutput, existingFileHelper: ExistingFileH
             modLoc("item/" + item.id.path)
         )
     }
+
     fun <T : Item> simpleItem(item: DeferredItem<T>): ItemModelBuilder {
         return withExistingParent(
             item.id.path,

@@ -20,7 +20,8 @@ import java.util.function.Supplier
 typealias Holder<E> = DeferredHolder<BlockEntityType<*>, BlockEntityType<E>>
 
 object ModBlockEntities {
-    val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, LogisticsMod.MODID)
+    val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> =
+        DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, LogisticsMod.MODID)
 
     val stockManifestCompilerBlockEntityType: Holder<StockManifestCompilerBlockEntity> =
         registerSimpleBE(
@@ -55,7 +56,7 @@ object ModBlockEntities {
             // ModBlocks.ticketCrateBlock
         )
 
-    private fun<E: BlockEntity, B: Block> registerSimpleBE(
+    private fun <E : BlockEntity, B : Block> registerSimpleBE(
         name: String,
         constructor: (BlockPos, BlockState) -> E,
         block: DeferredBlock<B>

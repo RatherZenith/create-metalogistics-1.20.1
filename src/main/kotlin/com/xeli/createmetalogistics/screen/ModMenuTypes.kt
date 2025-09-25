@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister
 import java.util.function.Supplier
 
 object ModMenuTypes {
-    val MENUS = DeferredRegister.create(Registries.MENU, LogisticsMod.MODID)
+    val MENUS: DeferredRegister<MenuType<*>> = DeferredRegister.create(Registries.MENU, LogisticsMod.MODID)
 
     val COMPILER_MENU = registerMenuType("compiler_menu", ::CompilerMenu)
     val EXPANSION_MODULE_MENU = registerMenuType("expansion_module_menu", ::ExpansionModuleMenu)

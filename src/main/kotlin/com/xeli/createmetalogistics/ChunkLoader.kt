@@ -14,7 +14,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent
 
 @EventBusSubscriber(modid = LogisticsMod.MODID, bus = EventBusSubscriber.Bus.GAME)
 object ChunkLoader {
-    private fun MinecraftServer.task(durationInTicks: Int, callback: () -> Unit) = doRunTask(TickTask(durationInTicks, callback))
+    private fun MinecraftServer.task(durationInTicks: Int, callback: () -> Unit) =
+        doRunTask(TickTask(durationInTicks, callback))
 
     fun addServerLevelAndTicket(serverLevel: ServerLevel, chunkPos: ChunkPos, distance: Int, pos: BlockPos) {
         // Load chunk
@@ -22,39 +23,41 @@ object ChunkLoader {
         // Required to load chunks in a dimension with no players
         serverLevel.resetEmptyTime()
         resetEmptyTimeTasksInLevels.getOrPut(serverLevel, ::mutableSetOf)
-            .also {
-                set ->
+            .also { set ->
                 val myTask = TimeTask(time = timeToKeepLoaded, level = serverLevel)
-                set.removeIf {it.time < myTask.time}
+                set.removeIf { it.time < myTask.time }
                 set.add(myTask)
             }
 
     }
+
     private class TimeTask(var time: Int, val level: ServerLevel) {
         fun tick() {
             time--
             level.resetEmptyTime()
         }
+
         fun shouldRemove() = time <= 0
     }
+
     private val resetEmptyTimeTasksInLevels: MutableMap<ServerLevel, MutableSet<TimeTask>> = mutableMapOf()
 
     @SubscribeEvent
     fun onServerTick(event: ServerTickEvent.Post) {
-        for((level, levelSet) in resetEmptyTimeTasksInLevels) {
-            val wasRemoved = levelSet.removeIf {
-                    task ->
+        for ((level, levelSet) in resetEmptyTimeTasksInLevels) {
+            val wasRemoved = levelSet.removeIf { task ->
                 task.tick()
                 return@removeIf task.shouldRemove()
             }
         }
     }
+
     var timeToKeepLoaded = 20 * 60 * 5
     private val MY_TICKET: TicketType<BlockPos> = TicketType.create(
         "station_keep_loaded", Vec3i::compareTo, timeToKeepLoaded
     )
 
     class GlobalChunkLoader() {
-        constructor(chunkLoader: BlockEntity): this()
+        constructor(chunkLoader: BlockEntity) : this()
     }
 }
