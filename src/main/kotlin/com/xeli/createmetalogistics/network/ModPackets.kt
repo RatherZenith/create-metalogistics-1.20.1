@@ -15,6 +15,11 @@ object ModPackets {
             PartialTicketItemEntryEditPacket.STREAM_CODEC,
             PartialTicketItemEntryEditPacket.Companion.ServerPayloadHandler::handlePacket
         )
+        registrar.playToServer(
+            AddressEditPacket.TYPE,
+            AddressEditPacket.STREAM_CODEC,
+            AddressEditPacket.Companion.ServerPayloadHandler::handlePacket
+        )
     }
 
 }

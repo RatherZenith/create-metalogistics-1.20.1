@@ -6,6 +6,7 @@ import com.xeli.createmetalogistics.ModBlocks
 import com.xeli.createmetalogistics.content.ticketcrate.PartialTicketItemEntry
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.network.AddressEditPacket
 import com.xeli.createmetalogistics.network.PartialTicketItemEntryEditPacket
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.util.playUiSound
@@ -28,6 +29,7 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.neoforged.neoforge.items.IItemHandler
 import net.neoforged.neoforge.items.IItemHandlerModifiable
+import net.neoforged.neoforge.items.ItemStackHandler
 import net.neoforged.neoforge.items.SlotItemHandler
 import net.neoforged.neoforge.network.PacketDistributor
 import java.util.*
@@ -43,7 +45,6 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
     AbstractContainerMenu(ModMenuTypes.TICKET_CRATE_MENU.get(), containerId)
 {
     val blockEntity: TicketCrateBlockEntity = blockEntity as TicketCrateBlockEntity
-    val localTicketListCopy: MutableList<Optional<PartialTicketItemEntry>> = this.blockEntity.getStoredTickets().toMutableList()
     private val level: Level = inv.player.level()
 
     constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf): this(
@@ -67,37 +68,17 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
         }
     }
 
-    val ghostInventory: IItemHandlerModifiable = object: IItemHandlerModifiable {
-        override fun getSlots(): Int = 9
-
-        override fun getStackInSlot(slot: Int): ItemStack {
-            val entry = localTicketListCopy[slot]
-            if(entry.isPresent) {
-                return entry.get().item.stack
+    val ghostInventory = ItemStackHandler(9)
+    init {
+        val initialTicketList = this.blockEntity.storedTickets
+        for(i in 0 until 9) {
+            val entry = initialTicketList[i]
+            val fakeItemStack = if(entry.isPresent) {
+                entry.get().item.stack
             } else {
-                return ItemStack.EMPTY
+                ItemStack.EMPTY
             }
-        }
-
-        override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
-            if(!simulate) {
-
-            }
-            return stack
-        }
-
-        override fun extractItem(slot: Int, p1: Int, simulate: Boolean): ItemStack {
-            return ItemStack.EMPTY
-        }
-
-        override fun getSlotLimit(slot: Int): Int = 64
-
-        override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-            return !stack.`is`(ModItems.ticketItem) && !stack.`is`(ModItems.manifestItem)
-        }
-        override fun setStackInSlot(slot: Int, stack: ItemStack) {
-            localTicketListCopy[slot]
-
+            ghostInventory.setStackInSlot(i, fakeItemStack)
         }
     }
 
@@ -110,23 +91,29 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
     }
 
     fun editSlot(slot: Int, entry: Optional<PartialTicketItemEntry>) {
+        this.blockEntity.storedTickets[slot] = entry
         PacketDistributor.sendToServer(PartialTicketItemEntryEditPacket(blockEntity.blockPos, slot, entry))
     }
+    fun editAddress(newAddress: String) {
+        this.blockEntity.defaultAddress = newAddress
+        PacketDistributor.sendToServer(AddressEditPacket(blockEntity.blockPos, newAddress))
+    }
+
     fun editSlot(slot: Int, newItemStack: ItemStack) {
         if(newItemStack.isEmpty) {
             return editSlot(slot, Optional.empty())
         }
-        val entry = blockEntity.getStoredTickets()[slot]
+        val entry = blockEntity.storedTickets[slot]
         val newAddress = if(entry.isPresent) {
             entry.get().packageAddress
         } else {
             Optional.empty()
         }
-        return editSlot(slot, Optional.of(PartialTicketItemEntry(BigItemStack(newItemStack), newAddress)))
+        return editSlot(slot, Optional.of(PartialTicketItemEntry(BigItemStack(newItemStack.copyWithCount(1), newItemStack.count), newAddress)))
     }
     fun scrollOnSlot(slot: SlotItemHandler, scrollX: Double, scrollY: Double): Boolean {
         val index = ghostSlots.indexOf(slot)
-        val entryOptional = blockEntity.getStoredTickets()[index]
+        val entryOptional = blockEntity.storedTickets[index]
 
         val remove = scrollY < 0
         val transfer = Mth.ceil(abs(scrollY)) * (if (Screen.hasControlDown()) 10 else 1)
@@ -135,7 +122,7 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
             val item = entry.item
 
             val minStackSize = 1
-            val maxStackSize = 1000 // item.getOrDefault(DataComponents.MAX_STACK_SIZE, 64)
+            val maxStackSize = 999 // item.getOrDefault(DataComponents.MAX_STACK_SIZE, 64)
 
             val newCount = BigItemStack(
                 item.stack,
@@ -167,10 +154,9 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
         }
         val carriedStack = carried
         val ghostSlotIndex = ghostSlots.indexOf(slot)
-        LogisticsMod.LOGGER.info("Player $player clicked in ghost slot $ghostSlotIndex with item $carriedStack")
         if(clickType == ClickType.CLONE) {
             if (player.isCreative && carriedStack.isEmpty()) {
-                val entry = blockEntity.getStoredTickets()[ghostSlotIndex]
+                val entry = blockEntity.storedTickets[ghostSlotIndex]
                 val stackInSlot: ItemStack = (if(entry.isPresent) entry.get().item.stack else ItemStack.EMPTY)
                     .copy()
                 stackInSlot.count = stackInSlot.getOrDefault(DataComponents.MAX_STACK_SIZE, 64)
@@ -186,13 +172,11 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
             carriedStack.copy()
         }
 
-        slot.set(insert)
-        LogisticsMod.LOGGER.info("Player setting stack $ghostSlotIndex in ticket crate to $insert")
+        slot.set(insert.copyWithCount(1))
         editSlot(ghostSlotIndex, insert)
     }
 
     override fun clicked(slotId: Int, button: Int, clickType: ClickType, player: Player) {
-        LogisticsMod.LOGGER.info("Player $player clicked on slot $slotId")
         for(slot in ghostSlots) {
             val newIndex = slot.slotIndex + TE_INVENTORY_FIRST_SLOT_INDEX + TE_INVENTORY_SLOT_COUNT
             if(slotId == newIndex) {
@@ -245,7 +229,7 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
                 return ItemStack.EMPTY
             }
         } else {
-            LogisticsMod.LOGGER.info("Invalid slotIndex:$pIndex")
+            LogisticsMod.LOGGER.warn("Invalid slotIndex:$pIndex")
             return ItemStack.EMPTY
         }
         // If stack size == 0 (the entire stack was moved) set slot contents to null
@@ -266,16 +250,18 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
     }
 
     private fun addPlayerInventory(playerInventory: Inventory) {
+        val inventoryMarginTop = 120
         for (i in 0..2) {
             for (l in 0..8) {
-                this.addSlot(Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18))
+                this.addSlot(Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, inventoryMarginTop + i * 18))
             }
         }
     }
 
     private fun addPlayerHotbar(playerInventory: Inventory) {
+        val inventoryMarginTop = 120
         for (i in 0..8) {
-            this.addSlot(Slot(playerInventory, i, 8 + i * 18, 142))
+            this.addSlot(Slot(playerInventory, i, 8 + i * 18, inventoryMarginTop + 58))
         }
     }
 

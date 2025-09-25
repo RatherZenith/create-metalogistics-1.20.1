@@ -26,11 +26,12 @@ object TicketCrateScreenGhostHandler : IGhostIngredientHandler<TicketCrateScreen
                     override fun accept(ingredient: I) {
                         LogisticsMod.LOGGER.info("Ghost ingredient type: ${ingredient::class.qualifiedName}")
                         ingredient as ItemStack
+                        slot.set(ingredient.copyWithCount(1))
                         menu.editSlot(menu.ghostSlots.indexOf(slot), ingredient)
                     }
                     override fun getArea(): Rect2i {
                         return Rect2i(
-                            slot.x, slot.y, 16, 16
+                            gui.guiLeft + slot.x, gui.guiTop + slot.y, 16, 16
                         )
                     }
                 })

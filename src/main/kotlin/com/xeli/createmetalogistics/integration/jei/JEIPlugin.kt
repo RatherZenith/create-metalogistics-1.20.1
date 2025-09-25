@@ -42,6 +42,5 @@ class JEIPlugin: IModPlugin {
 
     override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {
         registration.addGhostIngredientHandler(TicketCrateScreen::class.java, TicketCrateScreenGhostHandler)
-        LogisticsMod.LOGGER.info("Added ghost ingredient handler ${TicketCrateScreenGhostHandler}")
     }
 }

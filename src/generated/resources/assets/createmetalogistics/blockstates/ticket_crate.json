@@ -1,22 +1,22 @@
 {
   "variants": {
     "facing=down": {
-      "model": "createmetalogistics:block/crate/ticket_crate/single"
+      "model": "createmetalogistics:block/ticket_crate"
     },
     "facing=east": {
-      "model": "createmetalogistics:block/crate/ticket_crate/single"
+      "model": "createmetalogistics:block/ticket_crate"
     },
     "facing=north": {
-      "model": "createmetalogistics:block/crate/ticket_crate/single"
+      "model": "createmetalogistics:block/ticket_crate"
     },
     "facing=south": {
-      "model": "createmetalogistics:block/crate/ticket_crate/single"
+      "model": "createmetalogistics:block/ticket_crate"
     },
     "facing=up": {
-      "model": "createmetalogistics:block/crate/ticket_crate/single"
+      "model": "createmetalogistics:block/ticket_crate"
     },
     "facing=west": {
-      "model": "createmetalogistics:block/crate/ticket_crate/single"
+      "model": "createmetalogistics:block/ticket_crate"
     }
   }
 }

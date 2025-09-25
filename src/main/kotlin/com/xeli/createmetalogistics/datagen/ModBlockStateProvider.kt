@@ -160,9 +160,12 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
         )
         itemModels().simpleBlockItem(ModBlocks.compilerExpansionModuleBlock.get())
 
-        createStaticRotatableBlock(ModBlocks.ticketCrateBlock.get(), model = blockResourceLocation("block/crate/ticket_crate/single"))
+        createStaticRotatableBlock(ModBlocks.ticketCrateBlock.get(), model =
+            /*blockResourceLocation("block/crate/ticket_crate/single")*/
+            blockResourceLocation("block/ticket_crate")
+        )
         // see: BuilderTransformers.crate
         //      and ModelGen.customItemModel
-        itemModels().withExistingParent(ModItems.ticketCrateBlockItem.id.toString(), modLoc("block/crate/ticket_crate/single"))
+        itemModels().withExistingParent(ModItems.ticketCrateBlockItem.id.toString(), modLoc("block/ticket_crate"))
     }
 }

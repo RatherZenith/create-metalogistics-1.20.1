@@ -86,6 +86,9 @@
   "container.createmetalogistics.ticket_crate": "Ticket Crate",
   "block.createmetalogistics.ticket_crate.tooltip1": "Unlimited source of tickets for 9 (individual) item types, typically for use with request systems; place and open to configure",
   "block.createmetalogistics.ticket_crate.tooltip2": "May be connected to a network frequency for generated tickets to inherit that network's owner attribute (origin network will always be N/A)",
+  "menu.createmetalogistics.ticket_crate.input_slot": "Place Item to set Ticket request",
+  "menu.createmetalogistics.ticket_crate.address": "Forwarding address",
+  "menu.createmetalogistics.ticket_crate.address_hint": "Forwarding address",
 
   "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
   "createmetalogistics.configuration.chunkloaderMaxCount": "Max Chunkloaders Connected",

@@ -31,11 +31,11 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     state
 ), MenuProvider {
     private val size = 9
-    private var storedTickets: MutableList<Optional<PartialTicketItemEntry>> =
+    public var storedTickets: MutableList<Optional<PartialTicketItemEntry>> =
         MutableList(size) {
             Optional.empty<PartialTicketItemEntry>()
         }
-    public fun getStoredTickets() = storedTickets.toList()
+    // public fun getStoredTickets() = storedTickets.toList()
 /*        MutableList(size) {
             val entry = when(it) {
                 0 -> Optional.of(PartialTicketItemEntry(ItemStack(Items.STONE)))
@@ -86,6 +86,19 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
         if (player.canInteractWithBlock(blockPos, 4.0)) {
             if (behaviour.mayAdministrate(player)) {
                 this.storedTickets[slot] = entry
+                setChanged()
+            } else {
+                player.displayClientMessage(
+                    Component.translatable("message.createmetalogistics.ticket_crate.access_denied"),
+                    false
+                )
+            }
+        }
+    }
+    fun playerTrySetAddress(player: Player, newAddress: String) {
+        if (player.canInteractWithBlock(blockPos, 4.0)) {
+            if (behaviour.mayAdministrate(player)) {
+                this.defaultAddress = newAddress
                 setChanged()
             } else {
                 player.displayClientMessage(

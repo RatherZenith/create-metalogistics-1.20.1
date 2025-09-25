@@ -45,8 +45,10 @@ object ModItems {
                 tooltipComponents: MutableList<Component>,
                 tooltipFlag: TooltipFlag
             ) {
-                tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip1"))
-                tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip2"))
+                if(tooltipFlag.hasShiftDown()) {
+                    tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip1"))
+                    tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip2"))
+                }
                 super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag)
             }
         }
