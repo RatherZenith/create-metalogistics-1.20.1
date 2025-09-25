@@ -250,7 +250,8 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
     }
 
     private fun addPlayerInventory(playerInventory: Inventory) {
-        val inventoryMarginTop = 120
+        val imageHeight = 114 + (18 * 3) + 22
+        val inventoryMarginTop = imageHeight - 82 // normally 84
         for (i in 0..2) {
             for (l in 0..8) {
                 this.addSlot(Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, inventoryMarginTop + i * 18))
@@ -259,7 +260,8 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
     }
 
     private fun addPlayerHotbar(playerInventory: Inventory) {
-        val inventoryMarginTop = 120
+        val imageHeight = 114 + (18 * 3) + 22
+        val inventoryMarginTop = imageHeight - 82 // normally 84
         for (i in 0..8) {
             this.addSlot(Slot(playerInventory, i, 8 + i * 18, inventoryMarginTop + 58))
         }

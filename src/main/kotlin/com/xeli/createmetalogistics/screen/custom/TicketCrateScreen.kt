@@ -28,15 +28,16 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
         val GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/ticket_crate/menu.png")
     }
     init {
-        imageHeight = 114 + (18 * 2) + 25
+        imageHeight = 114 + (18 * 3) + 22
         this.inventoryLabelY = this.imageHeight - 94
+
     }
     var addressBox: EditBox? = null
     override fun init() {
         super.init()
         val x = guiLeft
         val y = guiTop
-        addressBox = EditBox(font, x + 55, y + 68, 110, 10, Component.translatable("menu.createmetalogistics.ticket_crate.address"))
+        addressBox = EditBox(font, x + 7, y + 74, 162, 20, Component.translatable("menu.createmetalogistics.ticket_crate.address"))
         addressBox!!.setValue(menu.blockEntity.defaultAddress)
         // addressBox!!.setTextColor(0x555555)
         addressBox!!.setMaxLength(25)
