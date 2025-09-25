@@ -3,6 +3,8 @@ package com.xeli.createmetalogistics.integration.emi
 import com.simibubi.create.AllBlocks
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
+import dev.emi.emi.api.EmiDragDropHandler
 import dev.emi.emi.api.EmiEntrypoint
 import dev.emi.emi.api.EmiPlugin
 import dev.emi.emi.api.EmiRegistry
@@ -44,5 +46,12 @@ class MyEMIPlugin: EmiPlugin {
         } catch (e: ClassNotFoundException) {
             LogisticsMod.LOGGER.info("JEI not present; not attempting to add EMI integration")
         }
+
+        registry.addDragDropHandler(TicketCrateScreen::class.java, EmiDragDropHandler.SlotBased(
+            {screen: TicketCrateScreen ->
+                screen.menu.ghostSlots
+            },
+            TicketCrateScreenGhostHandler::handleDragDrop
+        ))
     }
 }
