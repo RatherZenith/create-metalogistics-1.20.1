@@ -52,6 +52,7 @@ import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET
         combine entries where possible;
     Ticket on ticket -> Combine entries of the tickets (up to a limit of 9x items);
         combine entries where possible
+    Clipboard/Book with materials checklist on Ticket -> Replace contents of the ticket with any missing items in the checklist
 */
 
 @EventBusSubscriber

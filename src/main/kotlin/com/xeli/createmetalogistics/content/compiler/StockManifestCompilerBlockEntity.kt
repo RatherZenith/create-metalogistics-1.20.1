@@ -5,7 +5,6 @@ import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.component.ManifestData
@@ -20,7 +19,6 @@ import com.xeli.createmetalogistics.screen.custom.CompilerMenu
 import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.util.filterHasInNetwork
 import com.xeli.createmetalogistics.util.ownerOptional
-import io.netty.buffer.ByteBuf
 import net.minecraft.Util
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
@@ -28,12 +26,9 @@ import net.minecraft.core.component.DataComponentType
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
-import net.minecraft.util.ByIdMap
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
@@ -45,10 +40,17 @@ import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
 import net.neoforged.neoforge.registries.DeferredHolder
-import java.util.function.IntFunction
-import kotlin.jvm.optionals.getOrNull
 import net.minecraft.world.entity.player.Inventory as PlayerInventory
 
+// Stock manifest reader BE:
+/*
+    `generateManifest` triggered by StockManifestCompilerBlock.triggerManifest (triggered by redstone signal, limited by cooldown period)
+    "manifest" consists of a full list of item stacks, that list is split into "snapshot" slices,
+    metadata is added, and then the slices are distributed between SnapshotReceiver instances
+    (which can be stock manifest compilers or expansion modules).
+
+    Menu for item interaction/adjusting `securityPolicy` and `acceptancePolicy` modes
+ */
 class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
     ModBlockEntities.stockManifestCompilerBlockEntityType.get(),
     pos,
@@ -236,79 +238,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         return true
     }
 
-    enum class SecurityPolicy(val requiresOwner: Boolean = false, val requiresOrigin: Boolean = false) {
-        // For security, players can set 1 of 4 modes;
-        // SAME_OWNER means that if the compiler is on a locked network, the ticket must come from a network that's locked
-        // and has the same owner
-        // SAME_ORIGIN means that the ticket must come from a manifest created by a compiler from this network
-        // (i.e. it can't be spoofed by a ticket made by somebody else, and it can't be substituted)
-
-        ANY(),
-        SAME_OWNER(requiresOwner = true),
-        SAME_ORIGIN(requiresOrigin = true),
-        SAME_OWNER_SAME_ORIGIN(requiresOwner = true, requiresOrigin = true);
-
-        fun canTicketMakeRequest(compiler: StockManifestCompilerBlockEntity, ticketData: TicketData): Boolean {
-            if (requiresOwner) {
-                val owner = compiler.behaviour.ownerOptional
-                if (owner.isPresent && owner != ticketData.requestNetworkOwnerId) {
-                    return false
-                }
-            }
-            if (requiresOrigin) {
-                val originFrequencyId = compiler.behaviour.freqId
-                if (originFrequencyId != ticketData.originNetworkId.getOrNull()) {
-                    return false
-                }
-            }
-            return true
-        }
-
-        open fun getDescription(): Component =
-            Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}.description")
-
-        open fun getName(): Component =
-            Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}")
-
-        companion object {
-            val default = SAME_ORIGIN
-            val BY_ID: IntFunction<SecurityPolicy> = ByIdMap.continuous(
-                SecurityPolicy::ordinal,
-                SecurityPolicy.entries.toTypedArray(),
-                ByIdMap.OutOfBoundsStrategy.ZERO
-            )
-
-            val ID_STREAM_CODEC: StreamCodec<ByteBuf, SecurityPolicy> = ByteBufCodecs.idMapper(
-                BY_ID, SecurityPolicy::ordinal
-            )
-        }
-    }
-
-    enum class AcceptancePolicy {
-        ACCEPT_PARTIAL_CONSUME_ALL,
-        REQUIRE_ALL,
-        ACCEPT_PARTIAL_CONSUME_PART;
-
-        open fun getDescription(): Component =
-            Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}.description")
-
-        open fun getName(): Component =
-            Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}")
-
-        companion object {
-            val default = ACCEPT_PARTIAL_CONSUME_ALL
-            val BY_ID: IntFunction<AcceptancePolicy> = ByIdMap.continuous(
-                AcceptancePolicy::ordinal,
-                AcceptancePolicy.entries.toTypedArray(),
-                ByIdMap.OutOfBoundsStrategy.ZERO
-            )
-
-            val ID_STREAM_CODEC: StreamCodec<ByteBuf, AcceptancePolicy> = ByteBufCodecs.idMapper(
-                BY_ID, AcceptancePolicy::ordinal
-            )
-        }
-    }
-
     fun makeRequest(ticketData: TicketData) {
         if (!securityPolicy.canTicketMakeRequest(this, ticketData)) {
             // Make failure sound
@@ -400,7 +329,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                     val remainder = data.filterHasInNetwork(network).second
                     return remainder.isEmpty()
                 }
-
                 AcceptancePolicy.ACCEPT_PARTIAL_CONSUME_PART -> return true
             }
         }
@@ -418,66 +346,28 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                 }
                 return stack.copyWithCount(stack.count - 1)
             }
-            when(acceptancePolicy) {
-                AcceptancePolicy.ACCEPT_PARTIAL_CONSUME_ALL -> {
+            return acceptancePolicy.processTicketWith(
+                stack = stack,
+                behaviour = behaviour,
+                sendRequest = {
+                    ticketData ->
+                    // To make a request from the stock network
                     if (!simulate) {
-                        // accept items
-                        if (stack.`is`(ModItems.ticketItem)) {
-                            makeRequest(stack.get(ModDataComponents.TICKET)!!)
-                        }
+                        makeRequest(ticketData)
+                    }
+                },
+                placeInOutput = {
+                    ticketData ->
+                    // To store a ticket in the ticket slot
+                    // (using super)
+                    if(!simulate) {
+                        super.setStackInSlot(1, stack.copy().also {
+                            it.set(ModDataComponents.TICKET, ticketData)
+                        })
                         onContentsChanged(slot)
-
-                    }
-                    return stack.copyWithCount(stack.count - 1)
-                }
-                AcceptancePolicy.REQUIRE_ALL -> {
-                    val data = stack.get(ModDataComponents.TICKET)!!
-                    val remainder = data.filterHasInNetwork(behaviour).second
-                    if(remainder.isEmpty()) {
-                        if (!simulate) {
-                            // accept items
-                            if (stack.`is`(ModItems.ticketItem)) {
-                                makeRequest(stack.get(ModDataComponents.TICKET)!!)
-                            }
-                            onContentsChanged(slot)
-
-                        }
-                        return stack.copyWithCount(stack.count - 1)
-                    }
-                    return stack
-                }
-                AcceptancePolicy.ACCEPT_PARTIAL_CONSUME_PART -> {
-                    val data = stack.get(ModDataComponents.TICKET)!!
-                    val (itemsHasInNetwork, remainder) = data.filterHasInNetwork(behaviour)
-                    if(remainder.isEmpty()) {
-                        if (!simulate) {
-                            // accept items
-                            if (stack.`is`(ModItems.ticketItem)) {
-                                makeRequest(data)
-                            }
-                            onContentsChanged(slot)
-                        }
-                        return stack.copyWithCount(stack.count - 1)
-                    } else {
-                        if(itemsHasInNetwork.isNotEmpty()) {
-                            // accept items and place the remainder back onto the ticket
-                            val acceptData = data.copy(list = itemsHasInNetwork)
-                            val remainderData = data.copy(list = remainder)
-                            if (!simulate) {
-                                if (stack.`is`(ModItems.ticketItem)) {
-                                    makeRequest(acceptData)
-                                }
-                                super.setStackInSlot(1, stack.copy().also {
-                                    it.set(ModDataComponents.TICKET, remainderData)
-                                })
-                                onContentsChanged(slot)
-                            }
-                            return stack.copyWithCount(stack.count - 1)
-                        }
-                        return stack
                     }
                 }
-            }
+            )
         }
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {

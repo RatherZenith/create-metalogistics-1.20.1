@@ -45,6 +45,18 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.math.min
 import net.minecraft.world.entity.player.Inventory as PlayerInventory
 
+// Stock manifest reader BE:
+/*
+    Store cataloged items inside `summary`
+    Connect to create stock networks
+    Use com.xeli.createmetalogistics.mixin.LogisticallyLinkedBehaviourMixin to list the fake packager
+    (`fakePackager`) as a source of items to the connected stock network
+    Override methods of the fake packager so that when an item is requested,
+    instead of producing an item, it collects the requests into a ticket.
+    Tickets are stored inside `inventory` or `storedTickets`
+
+    Menu for item interaction (insert manifests into input, remove tickets from output slot)
+ */
 class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
     ModBlockEntities.stockManifestReaderBlockEntityType.get(),
     pos,

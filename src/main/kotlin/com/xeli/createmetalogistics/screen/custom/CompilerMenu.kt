@@ -2,6 +2,8 @@ package com.xeli.createmetalogistics.screen.custom
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlocks
+import com.xeli.createmetalogistics.content.compiler.AcceptancePolicy
+import com.xeli.createmetalogistics.content.compiler.SecurityPolicy
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.network.AcceptancePolicyEditPacket
 import com.xeli.createmetalogistics.network.SecurityPolicyEditPacket
@@ -25,8 +27,8 @@ class CompilerMenu(
     containerId: Int,
     inv: Inventory,
     blockEntity: BlockEntity,
-    val initialMode: StockManifestCompilerBlockEntity.SecurityPolicy,
-    val initialAcceptanceMode: StockManifestCompilerBlockEntity.AcceptancePolicy,
+    val initialMode: SecurityPolicy,
+    val initialAcceptanceMode: AcceptancePolicy,
     val connectedCount: Int
 ) :
     AbstractContainerMenu(ModMenuTypes.COMPILER_MENU.get(), containerId) {
@@ -37,15 +39,15 @@ class CompilerMenu(
         containerId,
         inv,
         inv.player.level().getBlockEntity(extraData.readBlockPos())!!,
-        extraData.readEnum(StockManifestCompilerBlockEntity.SecurityPolicy::class.java),
-        extraData.readEnum(StockManifestCompilerBlockEntity.AcceptancePolicy::class.java),
+        extraData.readEnum(SecurityPolicy::class.java),
+        extraData.readEnum(AcceptancePolicy::class.java),
         extraData.readInt()
     )
 
-    fun editMode(newMode: StockManifestCompilerBlockEntity.SecurityPolicy) {
+    fun editMode(newMode: SecurityPolicy) {
         PacketDistributor.sendToServer(SecurityPolicyEditPacket(blockEntity.blockPos, newMode))
     }
-    fun editMode(newMode: StockManifestCompilerBlockEntity.AcceptancePolicy) {
+    fun editMode(newMode: AcceptancePolicy) {
         PacketDistributor.sendToServer(AcceptancePolicyEditPacket(blockEntity.blockPos, newMode))
     }
 

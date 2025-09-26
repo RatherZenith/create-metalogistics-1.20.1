@@ -2,7 +2,8 @@ package com.xeli.createmetalogistics.screen.custom
 
 import com.mojang.blaze3d.systems.RenderSystem
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.content.compiler.AcceptancePolicy
+import com.xeli.createmetalogistics.content.compiler.SecurityPolicy
 import com.xeli.createmetalogistics.util.playUiSound
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.GuiGraphics
@@ -29,10 +30,10 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
         val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/compiler/menu.png")
     }
 
-    val securityPolicyCycleButton: CycleButton<StockManifestCompilerBlockEntity.SecurityPolicy> = CycleButton.builder<StockManifestCompilerBlockEntity.SecurityPolicy> {
+    val securityPolicyCycleButton: CycleButton<SecurityPolicy> = CycleButton.builder<SecurityPolicy> {
         it.getName()
     }.withValues(
-        StockManifestCompilerBlockEntity.SecurityPolicy.entries
+        SecurityPolicy.entries
     ).withInitialValue(
         menu.initialMode
     ).create(
@@ -43,10 +44,10 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
     }.also {
         it.setSize(80, 20)
     }
-    val acceptancePolicyCycleButton: CycleButton<StockManifestCompilerBlockEntity.AcceptancePolicy> = CycleButton.builder<StockManifestCompilerBlockEntity.AcceptancePolicy> {
+    val acceptancePolicyCycleButton: CycleButton<AcceptancePolicy> = CycleButton.builder<AcceptancePolicy> {
         it.getName()
     }.withValues(
-        StockManifestCompilerBlockEntity.AcceptancePolicy.entries
+        AcceptancePolicy.entries
     ).withInitialValue(
         menu.initialAcceptanceMode
     ).create(

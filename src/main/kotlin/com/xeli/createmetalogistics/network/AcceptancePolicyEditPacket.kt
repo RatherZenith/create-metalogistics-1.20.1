@@ -1,6 +1,7 @@
 package com.xeli.createmetalogistics.network
 
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.content.compiler.AcceptancePolicy
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import io.netty.buffer.ByteBuf
 import net.minecraft.core.BlockPos
@@ -11,7 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext
 
 data class AcceptancePolicyEditPacket(
     val blockPos: BlockPos,
-    val newPolicy: StockManifestCompilerBlockEntity.AcceptancePolicy
+    val newPolicy: AcceptancePolicy
 ) : CustomPacketPayload {
     companion object {
         val TYPE = CustomPacketPayload.Type<AcceptancePolicyEditPacket>(
@@ -20,7 +21,7 @@ data class AcceptancePolicyEditPacket(
         val STREAM_CODEC: StreamCodec<ByteBuf, AcceptancePolicyEditPacket> = StreamCodec.composite(
             BlockPos.STREAM_CODEC,
             AcceptancePolicyEditPacket::blockPos,
-            StockManifestCompilerBlockEntity.AcceptancePolicy.ID_STREAM_CODEC,
+            AcceptancePolicy.ID_STREAM_CODEC,
             AcceptancePolicyEditPacket::newPolicy,
             ::AcceptancePolicyEditPacket
         )

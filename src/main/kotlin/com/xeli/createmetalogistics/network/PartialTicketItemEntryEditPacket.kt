@@ -38,7 +38,7 @@ data class PartialTicketItemEntryEditPacket(
 
                 val blockEntity = level.getBlockEntity(packet.blockPos)
                 if (blockEntity is TicketCrateBlockEntity) {
-                    blockEntity.playerTryMakeEdit(context.player(), packet.slot, packet.newTicketEntry)
+                    blockEntity.playerTrySetEntry(context.player(), packet.slot, packet.newTicketEntry)
                 }
             }
         }

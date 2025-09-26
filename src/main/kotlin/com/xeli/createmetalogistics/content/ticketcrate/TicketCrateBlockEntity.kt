@@ -24,6 +24,14 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
 import java.util.*
 
+// Ticket crate BE:
+/*
+    Store 9 types of items, associated quantities, (up to) 9 forwarding addresses (strings)
+    Items are represented by "ghost" slots, ticket slots are real but for all intents and purposes should
+        behave as infinite ticket sources
+    Empty slots may accept a ticket (similar to how a creative crate can accept items), which does nothing
+ */
+
 class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
     /*ModBlockEntities.compilerExpansionModuleBlockEntityType.get()*/
     ModBlockEntities.ticketCrateBlockEntityType.get(),
@@ -85,7 +93,7 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     }
 
     // Related methods
-    fun playerTryMakeEdit(player: Player, slot: Int, entry: Optional<PartialTicketItemEntry>) {
+    fun playerTrySetEntry(player: Player, slot: Int, entry: Optional<PartialTicketItemEntry>) {
         if (player.canInteractWithBlock(blockPos, 4.0)) {
             if (behaviour.mayAdministrate(player)) {
                 this.storedTickets[slot] = entry

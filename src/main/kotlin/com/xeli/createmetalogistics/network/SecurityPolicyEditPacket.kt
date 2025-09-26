@@ -1,6 +1,7 @@
 package com.xeli.createmetalogistics.network
 
 import com.xeli.createmetalogistics.LogisticsMod
+import com.xeli.createmetalogistics.content.compiler.SecurityPolicy
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import io.netty.buffer.ByteBuf
 import net.minecraft.core.BlockPos
@@ -11,7 +12,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext
 
 data class SecurityPolicyEditPacket(
     val blockPos: BlockPos,
-    val newPolicy: StockManifestCompilerBlockEntity.SecurityPolicy
+    val newPolicy: SecurityPolicy
 ) : CustomPacketPayload {
     companion object {
         val TYPE = CustomPacketPayload.Type<SecurityPolicyEditPacket>(
@@ -20,7 +21,7 @@ data class SecurityPolicyEditPacket(
         val STREAM_CODEC: StreamCodec<ByteBuf, SecurityPolicyEditPacket> = StreamCodec.composite(
             BlockPos.STREAM_CODEC,
             SecurityPolicyEditPacket::blockPos,
-            StockManifestCompilerBlockEntity.SecurityPolicy.ID_STREAM_CODEC,
+            SecurityPolicy.ID_STREAM_CODEC,
             SecurityPolicyEditPacket::newPolicy,
             ::SecurityPolicyEditPacket
         )
