@@ -31,7 +31,7 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
     }
 
     init {
-        imageHeight = 114 + (18 * 3) + 22
+        imageHeight = 191
         this.inventoryLabelY = this.imageHeight - 94
 
     }
