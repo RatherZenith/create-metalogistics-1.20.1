@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "create:andesite_alloy"
+    },
+    "B": {
+      "item": "minecraft:barrel"
+    },
+    "C": {
+      "item": "create:bound_cardboard_block"
+    },
+    "P": {
+      "item": "create:placard"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "ABA"
+  ],
+  "result": {
+    "count": 4,
+    "id": "createmetalogistics:ticket_crate"
+  }
+}
