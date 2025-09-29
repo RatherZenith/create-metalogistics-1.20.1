@@ -94,7 +94,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks.also {
                 for ((index, stack) in it.iterator().withIndex()) {
                     if (stack.stack.isEmpty) {
-                        LogisticsMod.LOGGER.info("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${blockPos}")
+                        LogisticsMod.LOGGER.info("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
                     }
                 }
             }.filter { !it.stack.isEmpty })
@@ -108,9 +108,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
     override fun invalidate() {
         super.invalidate()
-        if (inventory != null) {
-            invalidateCapabilities()
-        }
+        invalidateCapabilities()
     }
 
     // Related methods

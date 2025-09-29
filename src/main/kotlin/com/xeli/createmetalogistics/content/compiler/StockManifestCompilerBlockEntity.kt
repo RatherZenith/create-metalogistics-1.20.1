@@ -128,9 +128,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
     override fun invalidate() {
         super.invalidate()
-        if (inventory != null) {
-            invalidateCapabilities()
-        }
+        invalidateCapabilities()
     }
 
     // Related methods
