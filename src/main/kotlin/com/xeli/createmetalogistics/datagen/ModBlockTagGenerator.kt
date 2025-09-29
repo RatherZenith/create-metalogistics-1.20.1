@@ -1,7 +1,7 @@
 package com.xeli.createmetalogistics.datagen
 
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
 import net.minecraft.tags.BlockTags
@@ -18,12 +18,14 @@ class ModBlockTagGenerator(
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
             ModBlocks.stockManifestReaderBlock.get(),
             ModBlocks.stockManifestCompilerBlock.get(),
-            ModBlocks.stationChunkLoader.get()
+            ModBlocks.stationChunkLoaderBlock.get(),
+            ModBlocks.ticketCrateBlock.get(),
         )
         tag(BlockTags.MINEABLE_WITH_AXE).add(
             ModBlocks.stockManifestReaderBlock.get(),
             ModBlocks.stockManifestCompilerBlock.get(),
-            ModBlocks.compilerExpansionModuleBlock.get()
+            ModBlocks.compilerExpansionModuleBlock.get(),
+            ModBlocks.ticketCrateBlock.get(),
         )
     }
 }

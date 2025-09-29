@@ -1,11 +1,12 @@
 package com.xeli.createmetalogistics.screen.custom
 
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.block.ModBlocks
-import com.xeli.createmetalogistics.blockentity.StockManifestReaderBlockEntity
+import com.xeli.createmetalogistics.ModBlocks
+import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
@@ -18,30 +19,31 @@ import net.neoforged.neoforge.items.SlotItemHandler
 
 
 class ReaderMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity) :
-    AbstractContainerMenu(ModMenuTypes.READER_MENU.get(), containerId)
-{
+    AbstractContainerMenu(ModMenuTypes.READER_MENU.get(), containerId) {
     val blockEntity: StockManifestReaderBlockEntity = blockEntity as StockManifestReaderBlockEntity
     private val level: Level = inv.player.level()
 
-    constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf): this(
+    constructor(containerId: Int, inv: Inventory, extraData: FriendlyByteBuf) : this(
         containerId,
         inv,
         inv.player.level().getBlockEntity(extraData.readBlockPos())!!
     )
 
     val inputSlot: SlotItemHandler
-    val inputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_reader.input_slot")
+    val inputSlotDescription: MutableComponent = Component.translatable("menu.createmetalogistics.stock_manifest_reader.input_slot")
     val outputSlot: SlotItemHandler
-    val outputSlotDescription = Component.translatable("menu.createmetalogistics.stock_manifest_reader.output_slot")
+    val outputSlotDescription: MutableComponent = Component.translatable("menu.createmetalogistics.stock_manifest_reader.output_slot")
 
     init {
         addPlayerInventory(inv)
         addPlayerHotbar(inv)
 
-        this.addSlot(SlotItemHandler(this.blockEntity.inventory, 0, 8, 18)
-            .also{outputSlot = it})
-        this.addSlot(SlotItemHandler(this.blockEntity.inventory, 1, 26, 18)
-            .also{inputSlot = it})
+        this.addSlot(
+            SlotItemHandler(this.blockEntity.inventory, 0, 8, 18)
+                .also { outputSlot = it })
+        this.addSlot(
+            SlotItemHandler(this.blockEntity.inventory, 1, 26, 18)
+                .also { inputSlot = it })
     }
 
     companion object {
@@ -57,6 +59,7 @@ class ReaderMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity) :
         private const val TE_INVENTORY_SLOT_COUNT: Int = 2 // must be the number of slots you have!
 
     }
+
     override fun quickMoveStack(playerIn: Player, pIndex: Int): ItemStack {
         val sourceSlot = slots[pIndex]
         if (!sourceSlot.hasItem()) return ItemStack.EMPTY //EMPTY_ITEM

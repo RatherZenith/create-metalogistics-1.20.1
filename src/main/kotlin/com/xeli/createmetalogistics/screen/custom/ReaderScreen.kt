@@ -13,11 +13,13 @@ import net.neoforged.api.distmarker.Dist
 import net.neoforged.api.distmarker.OnlyIn
 
 @OnlyIn(Dist.CLIENT)
-class ReaderScreen(menu: ReaderMenu, playerInventory: Inventory, title: Component) : AbstractContainerScreen<ReaderMenu>(menu,
-    playerInventory, title
-) {
+class ReaderScreen(menu: ReaderMenu, playerInventory: Inventory, title: Component) :
+    AbstractContainerScreen<ReaderMenu>(
+        menu,
+        playerInventory, title
+    ) {
     companion object {
-        val GUI_TEXTURE = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/reader/menu.png")
+        val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/reader/menu.png")
     }
 
     override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
@@ -32,18 +34,19 @@ class ReaderScreen(menu: ReaderMenu, playerInventory: Inventory, title: Componen
     }
 
     override fun renderTooltip(guiGraphics: GuiGraphics, x: Int, y: Int) {
-        if(isHovering(menu.inputSlot, x, y) && menu.inputSlot.item.isEmpty) {
+        if (isHovering(menu.inputSlot, x, y) && menu.inputSlot.item.isEmpty) {
             guiGraphics.renderTooltip(this.font, menu.inputSlotDescription, x, y)
             return
         }
-        if(isHovering(menu.outputSlot, x, y) && menu.outputSlot.item.isEmpty) {
+        if (isHovering(menu.outputSlot, x, y) && menu.outputSlot.item.isEmpty) {
             guiGraphics.renderTooltip(this.font, menu.outputSlotDescription, x, y)
             return
         }
         super.renderTooltip(guiGraphics, x, y)
     }
 
-    private fun isHovering(slot: Slot, mouseX: Int, mouseY: Int) = isHovering(slot.x, slot.y, 16, 16, mouseX.toDouble(), mouseY.toDouble())
+    private fun isHovering(slot: Slot, mouseX: Int, mouseY: Int) =
+        isHovering(slot.x, slot.y, 16, 16, mouseX.toDouble(), mouseY.toDouble())
 
     override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         super.render(guiGraphics, mouseX, mouseY, partialTick)

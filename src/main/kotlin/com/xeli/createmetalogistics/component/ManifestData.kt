@@ -3,6 +3,7 @@ package com.xeli.createmetalogistics.component
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
+import com.xeli.createmetalogistics.util.areEqualBigItemStack
 import net.minecraft.core.UUIDUtil
 import java.util.*
 
@@ -20,7 +21,8 @@ data class ManifestData(
                 BigItemStack.CODEC.listOf().fieldOf("list").forGetter(ManifestData::list),
                 Codec.INT.fieldOf("total").forGetter(ManifestData::sourceSize),
                 UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkId").forGetter(ManifestData::originNetworkId),
-                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkOwnerId").forGetter(ManifestData::originNetworkOwnerId),
+                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkOwnerId")
+                    .forGetter(ManifestData::originNetworkOwnerId),
                 Codec.INT.optionalFieldOf("sourceRangeStart").forGetter(ManifestData::sourceRangeStart),
                 Codec.INT.optionalFieldOf("sourceRangeEnd").forGetter(ManifestData::sourceRangeEnd)
             ).apply(instance, ::ManifestData)
@@ -35,7 +37,7 @@ data class ManifestData(
 
         if (sourceSize != other.sourceSize) return false
 
-        if(!areEqualBigItemStack(list, other.list)) return false
+        if (!areEqualBigItemStack(list, other.list)) return false
 
         if (originNetworkId != other.originNetworkId) return false
         if (sourceRangeStart != other.sourceRangeStart) return false

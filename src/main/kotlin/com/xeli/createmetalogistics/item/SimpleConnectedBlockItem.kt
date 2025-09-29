@@ -1,11 +1,10 @@
 package com.xeli.createmetalogistics.item
 
-import com.xeli.createmetalogistics.blockentity.EncoderContext
 import com.xeli.createmetalogistics.component.ConnectedData
 import com.xeli.createmetalogistics.component.IConnectedData
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.util.EncoderContext
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
 import net.minecraft.core.HolderLookup.Provider
 import net.minecraft.core.Vec3i
 import net.minecraft.core.component.DataComponents
@@ -29,21 +28,28 @@ import java.util.*
 
 abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : BlockItem(block, properties) {
     abstract fun matchesPrimaryConnectionCriterion(level: Level, pos: BlockPos, blockState: BlockState): Boolean
-    abstract fun matchesSecondaryConnectionCriterion(level: Level, pos: BlockPos, blockState: BlockState): Pair<Boolean, (Level, BlockPos) -> Vec3i?>
+    abstract fun matchesSecondaryConnectionCriterion(
+        level: Level,
+        pos: BlockPos,
+        blockState: BlockState
+    ): Pair<Boolean, (Level, BlockPos) -> Vec3i?>
+
     abstract fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<*>>
-    open fun createCustomData(itemStack: ItemStack, offset: Vec3i, registries: HolderLookup.Provider): CustomData {
+    open fun createCustomData(itemStack: ItemStack, offset: Vec3i, registries: Provider): CustomData {
         val tag = CompoundTag()
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
             tag.store("TargetPos", Vec3i.CODEC, offset)
         }
         return CustomData.of(tag)
     }
+
     open fun clearCustomData(itemStack: ItemStack, registries: Provider) {
         itemStack.set<CustomData>(DataComponents.BLOCK_ENTITY_DATA, null)
     }
 
     enum class InteractionMessage {
         LINKED, // when connected - by right clicking a "primary" block
+
         // i.e. one that matches the primary connection criterion
         LINKED_SECONDARY, // when connected indirectly - by right clicking a "secondary" block
         NOT_LINKED, // when e.g. right clicking on a block that could be indirectly connected, but doesn't have a valid connection
@@ -61,7 +67,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
     abstract fun displayInteractionMessage(player: Player, message: InteractionMessage, context: Any? = null)
 
     protected infix fun Player?.send(message: InteractionMessage) {
-        if(this != null) {
+        if (this != null) {
             displayInteractionMessage(this, message)
         }
     }
@@ -71,9 +77,11 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
     open fun linkItem(stack: ItemStack, level: Level, pos: BlockPos, dimension: ResourceKey<Level>) {
         stack.set(ModDataComponents.CONNECTED, ConnectedData(pos, dimension))
     }
+
     open fun unlinkItem(stack: ItemStack) {
         stack.set<ConnectedData>(ModDataComponents.CONNECTED, null)
     }
+
     open fun getItemLink(stack: ItemStack): IConnectedData? {
         return stack.get(ModDataComponents.CONNECTED)
     }
@@ -81,8 +89,8 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
     open fun getTooltipState(stack: ItemStack, context: TooltipContext): TooltipMessage? {
         val level = context.level()
         val connectedData = stack.get(ModDataComponents.CONNECTED)
-        if(connectedData != null) {
-            if(level?.dimension() == connectedData.dimension) {
+        if (connectedData != null) {
+            if (level?.dimension() == connectedData.dimension) {
                 return TooltipMessage.LINKED
             } else {
                 return TooltipMessage.LINKED_OTHER_DIMENSION
@@ -97,7 +105,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
         val level = context.level
 
         val blockState = level.getBlockState(pos)
-        if(matchesPrimaryConnectionCriterion(level, pos, blockState)) {
+        if (matchesPrimaryConnectionCriterion(level, pos, blockState)) {
             linkItem(context.itemInHand, level, pos, level.dimension())
             return InteractionResult.sidedSuccess(level.isClientSide).also {
                 context.player send InteractionMessage.LINKED
@@ -106,22 +114,21 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
         }
 
         val (matchesSecond, offsetGetter) = matchesSecondaryConnectionCriterion(level, pos, blockState)
-        if(matchesSecond) {
+        if (matchesSecond) {
             var linkedSuccess = false
-            offsetGetter(level, pos)?.let {
-                targetRelativePos ->
+            offsetGetter(level, pos)?.let { targetRelativePos ->
                 val inferredOffset = pos.offset(targetRelativePos)
                 val nextBlockState = level.getBlockState(inferredOffset)
-                if(matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
+                if (matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
                     linkItem(context.itemInHand, level, inferredOffset, level.dimension())
                     linkedSuccess = true
                 }
             }
-            if(linkedSuccess) {
+            if (linkedSuccess) {
                 context.player send InteractionMessage.LINKED_SECONDARY
                 // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader2"), true)
             } else {
-                if(!level.isClientSide) {
+                if (!level.isClientSide) {
                     context.player send InteractionMessage.NOT_LINKED
                     // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.not_linked"), true)
                 }
@@ -135,8 +142,8 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
         val connectedData = getItemLink(context.itemInHand) // context.itemInHand.get(ModDataComponents.CONNECTED)
         val originalItem = context.itemInHand.item
 
-        if(connectedData != null) {
-            if(connectedData.dimension != context.level.dimension()) {
+        if (connectedData != null) {
+            if (connectedData.dimension != context.level.dimension()) {
                 unlinkItem(context.itemInHand)
                 return super.place(context).also {
                     context.player send InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION
@@ -146,11 +153,15 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
             // Same dimension, has connected data
             val offset = connectedData.blockPos.subtract(context.clickedPos)
             val (canLink, message) = isOffsetValid(context.level, context.clickedPos, offset)
-            if(!canLink) {
+            if (!canLink) {
                 return super.place(context).also {
                     val player = context.player
-                    if(message.isPresent && player != null) {
-                        displayInteractionMessage(player, InteractionMessage.PLACE_LINK_FAILED_INVALID_OFFSET, message.get())
+                    if (message.isPresent && player != null) {
+                        displayInteractionMessage(
+                            player,
+                            InteractionMessage.PLACE_LINK_FAILED_INVALID_OFFSET,
+                            message.get()
+                        )
                     }
                 }
             } else {
@@ -159,7 +170,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
                     createCustomData(context.itemInHand, offset, context.level.registryAccess())
                 )
                 return super.place(context).also {
-                    if(context.itemInHand.`is`(originalItem)) {
+                    if (context.itemInHand.`is`(originalItem)) {
                         clearCustomData(context.itemInHand, context.level.registryAccess())
                         // context.itemInHand.set<CustomData>(DataComponents.BLOCK_ENTITY_DATA, null)
                         context.player send InteractionMessage.PLACE_LINK_SUCCESS
@@ -177,12 +188,15 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
 
     override fun use(level: Level, player: Player, usedHand: InteractionHand): InteractionResultHolder<ItemStack> {
         val stack = player.getItemInHand(usedHand)
-        if(player.isShiftKeyDown) {
-            if(stack.has(ModDataComponents.CONNECTED)) {
+        if (player.isShiftKeyDown) {
+            if (stack.has(ModDataComponents.CONNECTED)) {
                 return InteractionResultHolder.sidedSuccess(
                     stack.also {
                         it.set<ConnectedData>(ModDataComponents.CONNECTED, null)
-                        player.displayClientMessage(Component.translatable("message.createmetalogistics.block.clear"), true)
+                        player.displayClientMessage(
+                            Component.translatable("message.createmetalogistics.block.clear"),
+                            true
+                        )
                     },
                     level.isClientSide
                 )

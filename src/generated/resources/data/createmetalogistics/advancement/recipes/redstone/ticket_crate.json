@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_stock_manifest_compiler": {
+      "conditions": {
+        "items": [
+          {
+            "items": "createmetalogistics:stock_manifest_compiler"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "createmetalogistics:ticket_crate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_stock_manifest_compiler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "createmetalogistics:ticket_crate"
+    ]
+  }
+}

@@ -3,7 +3,7 @@ package com.xeli.createmetalogistics.datagen
 import com.simibubi.create.AllBlocks
 import com.simibubi.create.AllItems
 import com.simibubi.create.api.data.recipe.MechanicalCraftingRecipeBuilder
-import com.xeli.createmetalogistics.block.ModBlocks
+import com.xeli.createmetalogistics.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
 import net.minecraft.data.recipes.*
@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture
 class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFuture<HolderLookup.Provider>) :
     RecipeProvider(packOutput, lookupProvider), IConditionBuilder {
     override fun buildRecipes(output: RecipeOutput) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.stockManifestReaderBlock.asItem())
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.stockManifestReaderBlock.asItem())
             .pattern("L")
             .pattern("B")
             .pattern("C")
@@ -24,7 +24,7 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .define('C', AllBlocks.BRASS_CASING.asItem())
             .unlockedBy(getHasName(AllBlocks.STOCK_LINK), has(AllBlocks.STOCK_LINK))
             .save(output)
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.stockManifestCompilerBlock.asItem())
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.stockManifestCompilerBlock.asItem())
             .pattern(" r ")
             .pattern("aBa")
             .pattern(" C ")
@@ -43,8 +43,12 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .requires(ModBlocks.stockManifestCompilerBlock)
             .unlockedBy(getHasName(ModBlocks.stockManifestCompilerBlock), has(ModBlocks.stockManifestCompilerBlock))
             .save(output, "stock_manifest_compiler_clear")
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.ticketCrateBlock)
+            .requires(ModBlocks.ticketCrateBlock)
+            .unlockedBy(getHasName(ModBlocks.ticketCrateBlock), has(ModBlocks.ticketCrateBlock))
+            .save(output, "ticket_crate_clear")
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.compilerExpansionModuleBlock.asItem())
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.compilerExpansionModuleBlock.asItem())
             .pattern("L")
             .pattern("B")
             .pattern("C")
@@ -53,8 +57,17 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .define('C', AllItems.BRASS_SHEET)
             .unlockedBy(getHasName(AllBlocks.FACTORY_GAUGE), has(AllBlocks.FACTORY_GAUGE))
             .save(output)
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ticketCrateBlock.asItem(), 4)
+            .pattern("PCP")
+            .pattern("ABA")
+            .define('P', AllBlocks.PLACARD.asItem())
+            .define('A', AllItems.ANDESITE_ALLOY)
+            .define('B', Blocks.BARREL.asItem())
+            .define('C', AllBlocks.BOUND_CARDBOARD_BLOCK.asItem())
+            .unlockedBy(getHasName(ModBlocks.stockManifestCompilerBlock), has(ModBlocks.stockManifestCompilerBlock))
+            .save(output)
 
-        MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoader)
+        MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoaderBlock)
             .patternLine("bbb")
             .patternLine(" e ")
             .patternLine(" c ")
@@ -63,7 +76,7 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .key('e', Items.ENDER_PEARL)
             .key('c', AllBlocks.RAILWAY_CASING)
             .build(output, "station_chunk_loader_1")
-        MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoader)
+        MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoaderBlock)
             .patternLine("bbb")
             .patternLine(" c ")
             .patternLine(" e ")

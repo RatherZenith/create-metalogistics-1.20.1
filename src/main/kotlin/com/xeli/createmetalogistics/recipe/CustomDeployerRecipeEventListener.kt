@@ -10,20 +10,25 @@ import com.simibubi.create.content.logistics.packagerLink.*
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.util.bySplitting
+import com.xeli.createmetalogistics.util.splitManifest
+import com.xeli.createmetalogistics.util.splitTicket
 import net.createmod.catnip.data.Iterate
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import net.minecraft.world.item.crafting.*
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.Recipe
+import net.minecraft.world.item.crafting.RecipeHolder
+import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.SignBlockEntity
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.EventBusSubscriber
 import java.util.*
-
 import com.xeli.createmetalogistics.component.ModDataComponents.MANIFEST as MANIFEST_DATA
 import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET_DATA
 
@@ -47,6 +52,7 @@ import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET
         combine entries where possible;
     Ticket on ticket -> Combine entries of the tickets (up to a limit of 9x items);
         combine entries where possible
+    Clipboard/Book with materials checklist on Ticket -> Replace contents of the ticket with any missing items in the checklist
 */
 
 @EventBusSubscriber
@@ -56,11 +62,11 @@ object CustomDeployerRecipeEventListener {
             val targetPos = blockPos.offset(direction.normal)
             val targetBlockState = level?.getBlockState(targetPos) ?: continue@loop
             val block = targetBlockState.block as? PackagerLinkBlock
-            if(block != null) {
+            if (block != null) {
                 val connectedDirection = PackagerLinkBlock.getConnectedDirection(targetBlockState)
-                if(connectedDirection == direction) {
+                if (connectedDirection == direction) {
                     val be = AllBlockEntityTypes.PACKAGER_LINK.get(level ?: continue@loop, targetPos)
-                    if(be.isEmpty) {
+                    if (be.isEmpty) {
                         continue@loop
                     } else {
                         return be.get()
@@ -70,8 +76,9 @@ object CustomDeployerRecipeEventListener {
         }
         return null
     }
+
     fun BlockEntity.connectedSign(): String? {
-        loop@ for(direction in Direction.entries) {
+        loop@ for (direction in Direction.entries) {
             val blockEntity = level!!.getBlockEntity(blockPos.relative(direction)) as? SignBlockEntity ?: continue@loop
             for (front in Iterate.trueAndFalse) {
                 val text = blockEntity.getText(front)
@@ -87,14 +94,19 @@ object CustomDeployerRecipeEventListener {
         return null
     }
 
-    fun List<BigItemStack>.filter(level: Level, filterItem: FilterItemStack): Pair<List<BigItemStack>, List<BigItemStack>> = partition {
+    fun List<BigItemStack>.filter(
+        level: Level,
+        filterItem: FilterItemStack
+    ): Pair<List<BigItemStack>, List<BigItemStack>> = partition {
         filterItem.test(level, it.stack)
     }
+
     fun List<BigItemStack>.takeOne(): Pair<List<BigItemStack>, List<BigItemStack>> = when {
         isEmpty() -> this to listOf()
         this[0].count == 1 -> {
             drop(1) to take(1)
         }
+
         else -> Pair(
             toMutableList().also {
                 it[0] = BigItemStack(it[0].stack, it[0].count - 1)
@@ -102,6 +114,7 @@ object CustomDeployerRecipeEventListener {
             listOf(BigItemStack(this[0].stack, 1))
         )
     }
+
     fun List<BigItemStack>.takeOneStack(): Pair<List<BigItemStack>, List<BigItemStack>> {
         val firstStackSize = (this[0].stack.get(DataComponents.MAX_STACK_SIZE) ?: 64)
         return when {
@@ -109,6 +122,7 @@ object CustomDeployerRecipeEventListener {
             this[0].count <= firstStackSize -> {
                 drop(1) to take(1)
             }
+
             else -> Pair(
                 toMutableList().also {
                     it[0] = BigItemStack(it[0].stack, it[0].count - firstStackSize)
@@ -124,11 +138,11 @@ object CustomDeployerRecipeEventListener {
         val summary = LogisticsManager.getSummaryOfNetwork(network.freqId, true)
         val itemsCanBeTaken = mutableListOf<BigItemStack>()
         val remainder = mutableListOf<BigItemStack>()
-        for(item in list) {
+        for (item in list) {
             val count = summary.getCountOf(item.stack)
-            if(count >= item.count) {
+            if (count >= item.count) {
                 itemsCanBeTaken.add(item)
-            } else if(count > 0) {
+            } else if (count > 0) {
                 itemsCanBeTaken.add(BigItemStack(item.stack, count))
                 remainder.add(BigItemStack(item.stack, item.count - count))
             } else {
@@ -143,9 +157,10 @@ object CustomDeployerRecipeEventListener {
     fun onSearchEvent(event: DeployerRecipeSearchEvent) {
         val itemTarget = event.inventory.getItem(0)
         val heldItem = event.inventory.getItem(1)
-        fun DeployerRecipeSearchEvent.addOutput(inWorldAction: () -> ItemStack) = addOutput(itemTarget, heldItem, itemTarget, inWorldAction)
+        fun DeployerRecipeSearchEvent.addOutput(inWorldAction: () -> ItemStack) =
+            addOutput(itemTarget, heldItem, itemTarget, inWorldAction)
 
-        if(itemTarget.has(TICKET_DATA)) {
+        if (itemTarget.has(TICKET_DATA)) {
             val packagerLink = event.blockEntity.connectedStockLink()
             when {
                 heldItem.`is`(AllItems.FILTER) && packagerLink != null -> {
@@ -153,6 +168,7 @@ object CustomDeployerRecipeEventListener {
                         it.get(TICKET_DATA)!!.filterHasInNetwork(packagerLink.behaviour)
                     })
                 }
+
                 heldItem.`is`(AllItems.FILTER) || heldItem.`is`(AllItems.ATTRIBUTE_FILTER) || heldItem.`is`(AllItems.PACKAGE_FILTER) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitTicket) {
                         it.get(TICKET_DATA)!!.list.filter(event.blockEntity.level!!, FilterItemStack.of(heldItem))
@@ -164,11 +180,13 @@ object CustomDeployerRecipeEventListener {
                         it.get(TICKET_DATA)!!.list.takeOne()
                     })
                 }
+
                 heldItem.`is`(AllBlocks.BRASS_FUNNEL.asItem()) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitTicket) {
                         it.get(TICKET_DATA)!!.list.takeOneStack()
                     })
                 }
+
                 heldItem.`is`(AllBlocks.BRASS_TUNNEL.asItem()) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitTicket) {
                         it.get(TICKET_DATA)!!.list.takeOneType()
@@ -177,7 +195,7 @@ object CustomDeployerRecipeEventListener {
             }
         }
 
-        if(PackageItem.isPackage(itemTarget)) {
+        if (PackageItem.isPackage(itemTarget)) {
             when {
                 heldItem.`is`(Items.NAME_TAG) -> {
                     val customName = heldItem.get(DataComponents.CUSTOM_NAME)?.string ?: ""
@@ -190,23 +208,26 @@ object CustomDeployerRecipeEventListener {
             }
         }
 
-        if(itemTarget.has(MANIFEST_DATA)) {
+        if (itemTarget.has(MANIFEST_DATA)) {
             when {
                 heldItem.`is`(AllItems.FILTER) || heldItem.`is`(AllItems.ATTRIBUTE_FILTER) || heldItem.`is`(AllItems.PACKAGE_FILTER) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitManifest) {
                         it.get(MANIFEST_DATA)!!.list.filter(event.blockEntity.level!!, FilterItemStack.of(heldItem))
                     })
                 }
+
                 heldItem.`is`(AllBlocks.ANDESITE_FUNNEL.asItem()) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitManifest) {
                         it.get(MANIFEST_DATA)!!.list.takeOne()
                     })
                 }
+
                 heldItem.`is`(AllBlocks.BRASS_FUNNEL.asItem()) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitManifest) {
                         it.get(MANIFEST_DATA)!!.list.takeOneStack()
                     })
                 }
+
                 heldItem.`is`(AllBlocks.BRASS_TUNNEL.asItem()) -> {
                     event.addOutput(bySplitting(event.blockEntity, itemTarget, ::splitManifest) {
                         it.get(MANIFEST_DATA)!!.list.takeOneType()
@@ -215,7 +236,7 @@ object CustomDeployerRecipeEventListener {
 
                 heldItem.item is LogisticallyLinkedBlockItem -> {
                     val network = LogisticallyLinkedBlockItem.networkFromStack(heldItem)
-                    val ownerId = if(network != null) {
+                    val ownerId = if (network != null) {
                         Create.LOGISTICS.logisticsNetworks[network]?.owner
                     } else {
                         null
@@ -224,7 +245,15 @@ object CustomDeployerRecipeEventListener {
                     event.addOutput {
                         val manifestData = itemTarget.get(MANIFEST_DATA)
                         ItemStack(ModItems.ticketItem.asItem(), 1).also {
-                            it.set(TICKET_DATA, TicketData(manifestData!!.list, signContents, manifestData.originNetworkId, Optional.ofNullable(ownerId)))
+                            it.set(
+                                TICKET_DATA,
+                                TicketData(
+                                    manifestData!!.list,
+                                    signContents,
+                                    manifestData.originNetworkId,
+                                    Optional.ofNullable(ownerId)
+                                )
+                            )
                         }
                     }
                 }
@@ -232,25 +261,32 @@ object CustomDeployerRecipeEventListener {
         }
     }
 
-    fun DeployerRecipeSearchEvent.addOutput(itemTarget: ItemStack, heldItem: ItemStack, outputItemPlaceholder: ItemStack, craftAndPerformInWorldAction: () -> ItemStack) {
+    fun DeployerRecipeSearchEvent.addOutput(
+        itemTarget: ItemStack,
+        heldItem: ItemStack,
+        outputItemPlaceholder: ItemStack,
+        craftAndPerformInWorldAction: () -> ItemStack
+    ) {
         // Optional<out RecipeHolder<out Recipe<out RecipeInput>>>
         val id = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "custom_data")
-        val recipe = ItemApplicationRecipe.Builder({ params -> object : ItemApplicationRecipe(AllRecipeTypes.DEPLOYING, params) {
-            /*
-            doesn't work
-            override fun getRollableResults(): MutableList<ProcessingOutput> {
-                val returnItemStack = craftAndPerformInWorldAction()
-                return mutableListOf(ProcessingOutput(returnItemStack, 1.0f))
-            }
+        val recipe = ItemApplicationRecipe.Builder({ params ->
+            object : ItemApplicationRecipe(AllRecipeTypes.DEPLOYING, params) {
+                /*
+                doesn't work
+                override fun getRollableResults(): MutableList<ProcessingOutput> {
+                    val returnItemStack = craftAndPerformInWorldAction()
+                    return mutableListOf(ProcessingOutput(returnItemStack, 1.0f))
+                }
 
-            override fun getResultItem(provider: HolderLookup.Provider): ItemStack {
-                return craftAndPerformInWorldAction()
+                override fun getResultItem(provider: HolderLookup.Provider): ItemStack {
+                    return craftAndPerformInWorldAction()
+                }
+                override fun assemble(t: RecipeWrapper, provider: HolderLookup.Provider): ItemStack {
+                    return craftAndPerformInWorldAction()
+                }*/
+                override fun shouldKeepHeldItem(): Boolean = true
             }
-            override fun assemble(t: RecipeWrapper, provider: HolderLookup.Provider): ItemStack {
-                return craftAndPerformInWorldAction()
-            }*/
-            override fun shouldKeepHeldItem(): Boolean = true
-        } }, id)
+        }, id)
             .require(Ingredient.of(itemTarget))
             .require(Ingredient.of(heldItem))
             .output(Items.BARRIER)

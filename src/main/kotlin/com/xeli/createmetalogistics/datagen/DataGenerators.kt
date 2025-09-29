@@ -14,7 +14,7 @@ import java.util.*
 object DataGenerators {
     @SubscribeEvent
     fun gatherData(event: GatherDataEvent) {
-        fun <T: DataProvider> DataGenerator.add(provider: T) {
+        fun <T : DataProvider> DataGenerator.add(provider: T) {
             addProvider(event.includeServer(), provider)
         }
         LogisticsMod.LOGGER.info("Loading gatherdata")
@@ -25,11 +25,15 @@ object DataGenerators {
 
         generator.add(ModBlockStateProvider(packOutput, existingFileHelper))
         val blockTagGenerator = ModBlockTagGenerator(packOutput, lookupProvider, existingFileHelper)
-            .also{generator.add(it)}
+            .also { generator.add(it) }
 
         generator.add(
-            LootTableProvider(packOutput, Collections.emptySet(),
-            listOf(LootTableProvider.SubProviderEntry(::ModBlockLootTableProvider, LootContextParamSets.BLOCK)), lookupProvider)
+            LootTableProvider(
+                packOutput,
+                Collections.emptySet(),
+                listOf(LootTableProvider.SubProviderEntry(::ModBlockLootTableProvider, LootContextParamSets.BLOCK)),
+                lookupProvider
+            )
         )
 
 

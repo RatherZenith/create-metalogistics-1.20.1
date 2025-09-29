@@ -27,9 +27,18 @@
   "menu.createmetalogistics.stock_manifest_compiler.same_origin.description": "Only accepts tickets created from this network's manifests",
   "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin.description": "If this network is locked, only accepts tickets from networks with the same owner & only accepts tickets created from this network's manifests",
 
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_all": "Accept partial & consume all on tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.require_all": "Require all items on tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_part": "Accept partial & consume part on tickets",
+
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_all.description": "All tickets are consumed, and only items currently in stock will be sent",
+  "menu.createmetalogistics.stock_manifest_compiler.require_all.description": "Tickets are not consumed if items are not currently in stock",
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_part.description": "Sends items that are in stock and puts the remainder of the ticket entries in the input",
+
   "menu.createmetalogistics.stock_manifest_compiler.input_slot": "Accepts tickets",
   "menu.createmetalogistics.stock_manifest_compiler.output_slot": "Outputs manifests",
-  "menu.createmetalogistics.stock_manifest_compiler.button": "Security policy",
+  "menu.createmetalogistics.stock_manifest_compiler.security_button": "Security policy",
+  "menu.createmetalogistics.stock_manifest_compiler.acceptance_button": "Acceptance policy",
   "message.createmetalogistics.stock_manifest_compiler.access_denied": "Compiler block access denied",
   "menu.createmetalogistics.stock_manifest_compiler.module_configuration": "%d module connected",
   "menu.createmetalogistics.stock_manifest_compiler.module_configuration_1": "%d modules connected",
@@ -82,7 +91,13 @@
   "message.createmetalogistics.expansion_module.place_link_success": "Block linked to a compiler",
   "message.createmetalogistics.expansion_module.place_link_failed_distance": "Block not linked; maximum distance is %d, current distance is %d",
 
-
+  "block.createmetalogistics.ticket_crate": "Ticket Crate",
+  "container.createmetalogistics.ticket_crate": "Ticket Crate",
+  "block.createmetalogistics.ticket_crate.tooltip1": "Unlimited source of tickets for 9 (individual) item types, typically for use with request systems; place and open to configure",
+  "block.createmetalogistics.ticket_crate.tooltip2": "May be connected to a network frequency for generated tickets to inherit that network's owner attribute (origin network will always be N/A)",
+  "menu.createmetalogistics.ticket_crate.input_slot": "Place Item to set Ticket request",
+  "menu.createmetalogistics.ticket_crate.address": "Forwarding address",
+  "menu.createmetalogistics.ticket_crate.address_hint": "Forwarding address",
 
   "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
   "createmetalogistics.configuration.chunkloaderMaxCount": "Max Chunkloaders Connected",
