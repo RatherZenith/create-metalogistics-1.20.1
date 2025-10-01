@@ -16,7 +16,6 @@ import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.ReaderMenu
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.ownerOptional
 import net.createmod.catnip.data.Pair
@@ -25,7 +24,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.UUIDUtil
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource

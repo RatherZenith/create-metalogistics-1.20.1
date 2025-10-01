@@ -26,10 +26,8 @@ import net.neoforged.api.distmarker.Dist
 import net.neoforged.bus.api.IEventBus
 import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.ModContainer
-import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.config.ModConfig
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
@@ -48,23 +46,6 @@ class LogisticsMod {
 
         // Directly reference a slf4j logger
         val LOGGER: Logger = LogUtils.getLogger()
-
-        // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-        @EventBusSubscriber(modid = MODID, bus = EventBusSubscriber.Bus.MOD, value = [Dist.CLIENT])
-        object ClientModEvents {
-            @SubscribeEvent
-            fun onClientSetup(event: FMLClientSetupEvent) {
-
-            }
-
-            @SubscribeEvent
-            fun registerScreens(event: RegisterMenuScreensEvent) {
-                event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
-                event.register(ModMenuTypes.EXPANSION_MODULE_MENU.get(), ::ExpansionModuleScreen)
-                event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
-                event.register(ModMenuTypes.TICKET_CRATE_MENU.get(), ::TicketCrateScreen)
-            }
-        }
 
         public val FAKE_DEPLOYING_RECIPE_REGISTRY_KEY: ResourceKey<Registry<FakeDeployingRecipe>> =
             ResourceKey.createRegistryKey(
@@ -132,5 +113,13 @@ class LogisticsModClient {
         modContainer.registerExtensionPoint(
             IConfigScreenFactory::class.java,
             IConfigScreenFactory { mod: ModContainer, parent: Screen -> ConfigurationScreen(mod, parent) })
+    }
+
+    @SubscribeEvent
+    fun registerScreens(event: RegisterMenuScreensEvent) {
+        event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
+        event.register(ModMenuTypes.EXPANSION_MODULE_MENU.get(), ::ExpansionModuleScreen)
+        event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
+        event.register(ModMenuTypes.TICKET_CRATE_MENU.get(), ::TicketCrateScreen)
     }
 }

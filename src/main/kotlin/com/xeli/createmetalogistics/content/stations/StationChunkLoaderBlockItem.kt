@@ -1,7 +1,6 @@
 package com.xeli.createmetalogistics.content.stations
 
 import com.simibubi.create.content.trains.station.StationBlock
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.SimpleConnectedBlockItem
 import net.minecraft.ChatFormatting

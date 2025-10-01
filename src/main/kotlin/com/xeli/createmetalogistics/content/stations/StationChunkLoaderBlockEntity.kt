@@ -4,13 +4,11 @@ import com.simibubi.create.content.trains.station.GlobalStation
 import com.simibubi.create.content.trains.station.StationBlockEntity
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity

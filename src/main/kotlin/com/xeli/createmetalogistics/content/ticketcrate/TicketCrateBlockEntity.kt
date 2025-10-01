@@ -5,12 +5,10 @@ import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntit
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.TicketCrateMenu
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider

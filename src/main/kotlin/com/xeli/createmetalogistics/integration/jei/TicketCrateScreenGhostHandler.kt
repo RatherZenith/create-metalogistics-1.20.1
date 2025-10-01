@@ -24,7 +24,6 @@ object TicketCrateScreenGhostHandler : IGhostIngredientHandler<TicketCrateScreen
             for (slot in menu.ghostSlots) {
                 add(object : IGhostIngredientHandler.Target<I> {
                     override fun accept(ingredient: I) {
-                        LogisticsMod.LOGGER.info("Ghost ingredient type: ${ingredient::class.qualifiedName}")
                         ingredient as ItemStack
                         slot.set(ingredient.copyWithCount(1))
                         menu.editSlot(menu.ghostSlots.indexOf(slot), ingredient)

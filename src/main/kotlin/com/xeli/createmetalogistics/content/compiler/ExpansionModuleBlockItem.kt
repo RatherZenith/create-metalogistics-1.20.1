@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.content.compiler
 
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.SimpleConnectedBlockItem
 import com.xeli.createmetalogistics.util.locked
@@ -55,11 +54,12 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
             val be = level.getBlockEntity(pos)
             if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
                 if (be.behaviour.locked == true) {
-                    if (context.player == null) {
-                        return InteractionResult.sidedSuccess(level.isClientSide)
-                    }
-                    if (!be.behaviour.mayInteractMessage(context.player)) {
-                        return InteractionResult.sidedSuccess(level.isClientSide)
+                    return InteractionResult.sidedSuccess(level.isClientSide).also {
+                        if(context.player != null) {
+                            if (!be.behaviour.mayInteractMessage(context.player)) {
+                                return InteractionResult.sidedSuccess(level.isClientSide)
+                            }
+                        }
                     }
                 }
             }
@@ -74,11 +74,12 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
                     val be = level.getBlockEntity(pos)
                     if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
                         if (be.behaviour.locked == true) {
-                            if (context.player == null) {
-                                return InteractionResult.sidedSuccess(level.isClientSide)
-                            }
-                            if (!be.behaviour.mayInteractMessage(context.player)) {
-                                return InteractionResult.sidedSuccess(level.isClientSide)
+                            return InteractionResult.sidedSuccess(level.isClientSide).also {
+                                if(context.player != null) {
+                                    if (!be.behaviour.mayInteractMessage(context.player)) {
+                                        return InteractionResult.sidedSuccess(level.isClientSide)
+                                    }
+                                }
                             }
                         }
                     }
