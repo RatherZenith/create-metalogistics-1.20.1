@@ -34,7 +34,18 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
         blockState: BlockState
     ): Pair<Boolean, (Level, BlockPos) -> Vec3i?>
 
+    // isOffsetValid
+    /*
+    returns Pair<
+        Boolean (whether or not the given offset is valid i.e. return false if too far away)
+        Optional<MessageCtx>
+    >
+    if a message should be sent for an invalid offset (i.e. tell the person who's placing the block that it's too far away)
+    then return non-empty optional;
+    if a message should not be sent, then return an empty optional
+     */
     abstract fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<MessageCtx>>
+
     open fun createCustomData(itemStack: ItemStack, offset: Vec3i, registries: Provider): CustomData {
         val tag = CompoundTag()
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {

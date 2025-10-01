@@ -56,7 +56,7 @@ interface SnapshotReceiver<T> {
         }
     }
 
-    fun <T> takeFromSourceUntil(list: ListIterator<T>, amount: Int, counter: (T) -> Int) = buildList {
+    private inline fun <T> takeFromSourceUntil(list: ListIterator<T>, amount: Int, counter: (T) -> Int) = buildList {
         var remaining = amount
         for (element in list) {
             val complexity = counter(element)

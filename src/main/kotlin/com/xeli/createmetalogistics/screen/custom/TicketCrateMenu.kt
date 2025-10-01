@@ -274,5 +274,4 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
             this.addSlot(Slot(playerInventory, i, 8 + i * 18, inventoryMarginTop + 58))
         }
     }
-
 }

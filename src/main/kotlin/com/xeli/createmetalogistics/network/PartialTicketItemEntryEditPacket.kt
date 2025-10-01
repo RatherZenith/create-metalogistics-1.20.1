@@ -31,9 +31,16 @@ data class PartialTicketItemEntryEditPacket(
                 PartialTicketItemEntryEditPacket::newTicketEntry,
                 ::PartialTicketItemEntryEditPacket
             )
+        const val MAX_ITEM_COUNT = 999
 
         object ServerPayloadHandler {
             fun handlePacket(packet: PartialTicketItemEntryEditPacket, context: IPayloadContext) {
+                if(packet.newTicketEntry.isPresent) {
+                    val entry = packet.newTicketEntry.get()
+                    if(entry.item.count < 1 || entry.item.count > MAX_ITEM_COUNT) {
+                        throw IllegalStateException("Player may not set item count in a ticket entry below 1 or above $MAX_ITEM_COUNT")
+                    }
+                }
                 val level = context.player().level()
 
                 val blockEntity = level.getBlockEntity(packet.blockPos)
