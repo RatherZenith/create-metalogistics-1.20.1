@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import java.util.*
 
-abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : BlockItem(block, properties) {
+abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Properties) : BlockItem(block, properties) {
     abstract fun matchesPrimaryConnectionCriterion(level: Level, pos: BlockPos, blockState: BlockState): Boolean
     abstract fun matchesSecondaryConnectionCriterion(
         level: Level,
@@ -34,7 +34,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
         blockState: BlockState
     ): Pair<Boolean, (Level, BlockPos) -> Vec3i?>
 
-    abstract fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<*>>
+    abstract fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<MessageCtx>>
     open fun createCustomData(itemStack: ItemStack, offset: Vec3i, registries: Provider): CustomData {
         val tag = CompoundTag()
         with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
@@ -64,7 +64,7 @@ abstract class SimpleConnectedBlockItem(block: Block, properties: Properties) : 
         LINKED_OTHER_DIMENSION
     }
 
-    abstract fun displayInteractionMessage(player: Player, message: InteractionMessage, context: Any? = null)
+    abstract fun displayInteractionMessage(player: Player, message: InteractionMessage, context: MessageCtx? = null)
 
     protected infix fun Player?.send(message: InteractionMessage) {
         if (this != null) {

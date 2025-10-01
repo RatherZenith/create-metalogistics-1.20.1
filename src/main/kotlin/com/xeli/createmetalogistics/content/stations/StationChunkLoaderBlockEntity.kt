@@ -94,12 +94,15 @@ class StationChunkLoaderBlockEntity(
         val maxDistance: Int
             get() = MyConfig.trainStationMaxDistance
 
-        fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<Pair<Int, Int>>> {
+        fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<StationChunkLoaderBlockItem.InteractionMessageContext>> {
             val thisDistance = max(offset.x.absoluteValue, max(offset.y.absoluteValue, offset.z.absoluteValue))
             if (thisDistance > maxDistance) {
                 return Pair(
                     false,
-                    Optional.of(maxDistance to thisDistance)
+                    Optional.of(StationChunkLoaderBlockItem.InteractionMessageContext(
+                        maxDistance = maxDistance,
+                        thisDistance = thisDistance
+                    ))
                 )
             }
             return Pair(true, Optional.empty())

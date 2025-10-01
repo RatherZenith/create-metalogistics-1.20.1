@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import java.util.*
 
-class StationChunkLoaderBlockItem(block: Block, properties: Properties) : SimpleConnectedBlockItem(block, properties) {
+class StationChunkLoaderBlockItem(block: Block, properties: Properties) : SimpleConnectedBlockItem<StationChunkLoaderBlockItem.InteractionMessageContext>(block, properties) {
     // SimpleConnectedBlock behavior
     override fun matchesPrimaryConnectionCriterion(level: Level, pos: BlockPos, blockState: BlockState): Boolean {
         return blockState.block is StationBlock
@@ -40,7 +40,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
         )
     }
 
-    override fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<*>> {
+    override fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<InteractionMessageContext>> {
         return StationChunkLoaderBlockEntity.isOffsetValid(level, blockPos, offset)
         /*
         Component.translatable(
@@ -51,7 +51,11 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
          */
     }
 
-    override fun displayInteractionMessage(player: Player, message: InteractionMessage, context: Any?) {
+    override fun displayInteractionMessage(
+        player: Player,
+        message: InteractionMessage,
+        context: InteractionMessageContext?
+    ) {
         infix fun Player.actionBar(key: String) = this.displayClientMessage(Component.translatable(key), true)
         infix fun Player.actionBar(component: Component) = this.displayClientMessage(component, true)
         when (message) {
@@ -62,20 +66,12 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
             InteractionMessage.PLACE_LINK_FAILED -> player actionBar "message.createmetalogistics.station_chunk_loader.place_link_failed"
             InteractionMessage.PLACE_LINK_FAILED_WRONG_DIMENSION -> player actionBar "message.createmetalogistics.station_chunk_loader.place_link_failed_wrong_dimension"
             InteractionMessage.PLACE_LINK_FAILED_INVALID_OFFSET -> {
-                if (context is Pair<*, *>) {
-                    val first = context.first
-                    val second = context.second
-                    if (first !is Int || second !is Int) {
-                        LogisticsMod.LOGGER.warn("Invalid context (pair) for displayInteractionMessage: $context")
-                        return
-                    }
+                if (context != null) {
                     player actionBar Component.translatable(
                         "message.createmetalogistics.station_chunk_loader.not_placed",
-                        first,
-                        second
+                        context.maxDistance,
+                        context.thisDistance
                     )
-                } else {
-                    LogisticsMod.LOGGER.warn("Invalid context for displayInteractionMessage: $context")
                 }
             }
         }
@@ -122,4 +118,6 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
         }
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
     }
+
+    class InteractionMessageContext(val maxDistance: Int, val thisDistance: Int)
 }
