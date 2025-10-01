@@ -16,20 +16,21 @@ data class TicketData(
     companion object {
         val CODEC: Codec<TicketData> = RecordCodecBuilder.create { instance ->
             instance.group(
-                BigItemStack.CODEC.listOf().fieldOf("list").forGetter(TicketData::list),
-                Codec.STRING.fieldOf("packageAddress").forGetter(TicketData::packageAddress),
-                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkId").forGetter(TicketData::originNetworkId),
-                UUIDUtil.STRING_CODEC.optionalFieldOf("requestNetworkOwnerId")
+                BigItemStack.CODEC
+                    .listOf()
+                    .fieldOf("list")
+                    .forGetter(TicketData::list),
+                Codec.STRING
+                    .fieldOf("packageAddress")
+                    .forGetter(TicketData::packageAddress),
+                UUIDUtil.STRING_CODEC
+                    .optionalFieldOf("originNetworkId")
+                    .forGetter(TicketData::originNetworkId),
+                UUIDUtil.STRING_CODEC
+                    .optionalFieldOf("requestNetworkOwnerId")
                     .forGetter(TicketData::requestNetworkOwnerId)
             ).apply(instance, ::TicketData)
         }
-
-        fun fromManifestDataWithNetwork(
-            data: ManifestData,
-            packageAddress: String = "",
-            originNetworkId: Optional<UUID> = Optional.empty(),
-            requestNetworkOwnerId: Optional<UUID> = Optional.empty()
-        ) = TicketData(data.list)
     }
 
     override fun equals(other: Any?): Boolean {

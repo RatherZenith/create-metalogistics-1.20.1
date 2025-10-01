@@ -18,13 +18,25 @@ data class ManifestData(
     companion object {
         val CODEC: Codec<ManifestData> = RecordCodecBuilder.create { instance ->
             instance.group(
-                BigItemStack.CODEC.listOf().fieldOf("list").forGetter(ManifestData::list),
-                Codec.INT.fieldOf("total").forGetter(ManifestData::sourceSize),
-                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkId").forGetter(ManifestData::originNetworkId),
-                UUIDUtil.STRING_CODEC.optionalFieldOf("originNetworkOwnerId")
+                BigItemStack.CODEC
+                    .listOf()
+                    .fieldOf("list")
+                    .forGetter(ManifestData::list),
+                Codec.INT
+                    .fieldOf("total")
+                    .forGetter(ManifestData::sourceSize),
+                UUIDUtil.STRING_CODEC
+                    .optionalFieldOf("originNetworkId")
+                    .forGetter(ManifestData::originNetworkId),
+                UUIDUtil.STRING_CODEC
+                    .optionalFieldOf("originNetworkOwnerId")
                     .forGetter(ManifestData::originNetworkOwnerId),
-                Codec.INT.optionalFieldOf("sourceRangeStart").forGetter(ManifestData::sourceRangeStart),
-                Codec.INT.optionalFieldOf("sourceRangeEnd").forGetter(ManifestData::sourceRangeEnd)
+                Codec.INT
+                    .optionalFieldOf("sourceRangeStart")
+                    .forGetter(ManifestData::sourceRangeStart),
+                Codec.INT
+                    .optionalFieldOf("sourceRangeEnd")
+                    .forGetter(ManifestData::sourceRangeEnd)
             ).apply(instance, ::ManifestData)
         }
     }
