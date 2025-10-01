@@ -7,38 +7,40 @@ import net.minecraft.world.item.ItemStack
 
 fun splitTicket(stack: ItemStack, keep: List<BigItemStack>, remove: List<BigItemStack>): Pair<ItemStack, ItemStack> {
     val ticketData = stack.get(ModDataComponents.TICKET)!!
-    val craftingResult = if (keep.isNotEmpty()) {
-        stack.copy().also {
-            it.set(ModDataComponents.TICKET, ticketData.copy(list = keep))
-        }
+    val craftingResult: ItemStack
+    if (keep.isNotEmpty()) {
+        craftingResult = stack.copy()
+        craftingResult.set(ModDataComponents.TICKET, ticketData.copy(list = keep))
     } else {
-        ItemStack.EMPTY
+        craftingResult = ItemStack.EMPTY
     }
-    val removeResult = if (remove.isNotEmpty()) {
-        stack.copy().also {
-            it.set(ModDataComponents.TICKET, ticketData.copy(list = remove))
-        }
+
+    val removeResult: ItemStack
+    if (remove.isNotEmpty()) {
+        removeResult = stack.copy()
+        removeResult.set(ModDataComponents.TICKET, ticketData.copy(list = remove))
     } else {
-        ItemStack.EMPTY
+        removeResult = ItemStack.EMPTY
     }
     return Pair(craftingResult, removeResult)
 }
 
 fun splitManifest(stack: ItemStack, keep: List<BigItemStack>, remove: List<BigItemStack>): Pair<ItemStack, ItemStack> {
     val manifestData = stack.get(ModDataComponents.MANIFEST)!!
-    val craftingResult = if (keep.isNotEmpty()) {
-        stack.copy().also {
-            it.set(ModDataComponents.MANIFEST, manifestData.copy(list = keep))
-        }
+    val craftingResult: ItemStack
+    if (keep.isNotEmpty()) {
+        craftingResult = stack.copy()
+        craftingResult.set(ModDataComponents.MANIFEST, manifestData.copy(list = keep))
     } else {
-        ItemStack.EMPTY
+        craftingResult = ItemStack.EMPTY
     }
-    val removeResult = if (remove.isNotEmpty()) {
-        stack.copy().also {
-            it.set(ModDataComponents.MANIFEST, manifestData.copy(list = remove))
-        }
+
+    val removeResult: ItemStack
+    if (remove.isNotEmpty()) {
+        removeResult = stack.copy()
+        removeResult.set(ModDataComponents.MANIFEST, manifestData.copy(list = remove))
     } else {
-        ItemStack.EMPTY
+        removeResult = ItemStack.EMPTY
     }
     return Pair(craftingResult, removeResult)
 }
