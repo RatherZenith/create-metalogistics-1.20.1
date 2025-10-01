@@ -165,16 +165,37 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
             if (stack.isEmpty) return ItemStack.EMPTY
             if (!isItemValid(slot, stack)) return stack
             if (slot != 1) return stack
-            val target = findCompilerBlockEntity()
-            if (!simulate && target != null) {
-                // accept items
-                if (stack.`is`(ModItems.ticketItem)) {
-                    target.makeRequest(stack.get(ModDataComponents.TICKET)!!)
+            if(level!!.isClientSide) {
+                // cannot fully simulate the block's stock network (or behaviour) on the client,
+                // but we want tickets to be accepted in the screen
+                if(!simulate) {
+                    onContentsChanged(slot)
                 }
-                onContentsChanged(slot)
-
+                return stack.copyWithCount(stack.count - 1)
             }
-            return stack.copyWithCount(stack.count - 1)
+            val target = findCompilerBlockEntity()
+            return target?.acceptancePolicy?.processTicketWith(
+                stack = stack,
+                behaviour = target.behaviour,
+                sendRequest = {
+                        ticketData ->
+                    // To make a request from the stock network
+                    if (!simulate) {
+                        target.makeRequest(ticketData)
+                    }
+                },
+                placeInOutput = {
+                        ticketData ->
+                    // To store a ticket in the ticket slot
+                    // (using super)
+                    if(!simulate) {
+                        super.setStackInSlot(1, stack.copy().also {
+                            it.set(ModDataComponents.TICKET, ticketData)
+                        })
+                        onContentsChanged(slot)
+                    }
+                }
+            ) ?: super.insertItem(slot, stack, simulate)
         }
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
