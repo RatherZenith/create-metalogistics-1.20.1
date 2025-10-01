@@ -20,27 +20,24 @@ class ExpansionModuleScreen(menu: ExpansionModuleMenu, playerInventory: Inventor
         playerInventory, title
     ) {
     companion object {
-        val GUI_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/expansion_module/menu.png")
+        val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(
+            LogisticsMod.MODID,
+            "textures/gui/expansion_module/menu.png"
+        )
     }
 
-    val text: Component
-
-    init {
-        if (menu.connectedState) {
-            text = Component.translatable(
+    val text: Component = when(menu.connectedState) {
+        true ->
+            Component.translatable(
                 "menu.createmetalogistics.expansion_module.valid_configuration",
                 (menu.connectedId ?: -1) + 1
             )
-                .withStyle(ChatFormatting.DARK_GRAY)
-        } else {
-            text = Component.translatable(
-                "menu.createmetalogistics.expansion_module.invalid_configuration",
-                menu.connectedId
+        false ->
+            Component.translatable(
+                "menu.createmetalogistics.expansion_module.invalid_configuration"
             )
-                .withStyle(ChatFormatting.DARK_GRAY)
-        }
     }
+        .withStyle(ChatFormatting.DARK_GRAY)
 
     override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
         RenderSystem.setShader { GameRenderer.getPositionTexShader() }

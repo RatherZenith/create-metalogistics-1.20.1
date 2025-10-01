@@ -30,35 +30,32 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
         val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/compiler/menu.png")
     }
 
-    val securityPolicyCycleButton: CycleButton<SecurityPolicy> = CycleButton.builder<SecurityPolicy> {
-        it.getName()
-    }.withValues(
-        SecurityPolicy.entries
-    ).withInitialValue(
-        menu.initialMode
-    ).create(
-        Component.translatable("menu.createmetalogistics.stock_manifest_compiler.security_button")
-    ) { button, newValue ->
-        menu.editMode(newValue)
-        playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
-    }.also {
-        it.setSize(80, 20)
+    val securityPolicyCycleButton: CycleButton<SecurityPolicy> = CycleButton.builder {
+        policy: SecurityPolicy -> policy.getName()
     }
-    val acceptancePolicyCycleButton: CycleButton<AcceptancePolicy> = CycleButton.builder<AcceptancePolicy> {
-        it.getName()
-    }.withValues(
-        AcceptancePolicy.entries
-    ).withInitialValue(
-        menu.initialAcceptanceMode
-    ).create(
-        Component.translatable("menu.createmetalogistics.stock_manifest_compiler.acceptance_button")
-    ) { button, newValue ->
-        menu.editMode(newValue)
-        playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
-    }.also {
-        it.setSize(80, 20)
+        .withValues(SecurityPolicy.entries)
+        .withInitialValue(menu.initialMode)
+        .create(
+            Component.translatable("menu.createmetalogistics.stock_manifest_compiler.security_button"),
+            CycleButton.OnValueChange { button, newValue ->
+                menu.editMode(newValue)
+                playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
+            }
+        )
+        .also {it.setSize(80, 20)}
+    val acceptancePolicyCycleButton: CycleButton<AcceptancePolicy> = CycleButton.builder {
+        policy: AcceptancePolicy -> policy.getName()
     }
-
+        .withValues(AcceptancePolicy.entries)
+        .withInitialValue(menu.initialAcceptanceMode)
+        .create(
+            Component.translatable("menu.createmetalogistics.stock_manifest_compiler.acceptance_button"),
+            CycleButton.OnValueChange { button, newValue ->
+                menu.editMode(newValue)
+                playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
+            }
+        )
+        .also {it.setSize(80, 20)}
 
     val text: MutableComponent = Component.translatable(
         when {

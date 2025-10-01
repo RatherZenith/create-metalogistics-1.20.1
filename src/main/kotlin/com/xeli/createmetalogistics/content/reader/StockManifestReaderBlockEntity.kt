@@ -129,7 +129,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         return Component.translatable("container.createmetalogistics.stock_manifest_reader")
     }
 
-
+    // Block functionality
     fun getManifestSummary(): InventorySummary {
         return summary
     }

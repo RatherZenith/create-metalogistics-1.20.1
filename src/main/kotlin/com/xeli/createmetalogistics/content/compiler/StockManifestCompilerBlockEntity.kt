@@ -177,7 +177,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         }
     }
 
-
+    // Block functionality
     fun maxEntries() = MyConfig.manifestMaxBytes
     fun validExpansionModules() = connectedModules.mapNotNull { pos ->
         level?.getBlockEntity(pos) as? CompilerExpansionModuleBlockEntity

@@ -26,8 +26,10 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
         playerInventory, title
     ) {
     companion object {
-        val GUI_TEXTURE: ResourceLocation =
-            ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/ticket_crate/menu.png")
+        val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(
+            LogisticsMod.MODID,
+            "textures/gui/ticket_crate/menu.png"
+        )
     }
 
     init {
@@ -36,7 +38,7 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
 
     }
 
-    var addressBox: EditBox? = null
+    private lateinit var addressBox: EditBox
     override fun init() {
         super.init()
         val x = guiLeft
@@ -49,12 +51,12 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
             20,
             Component.translatable("menu.createmetalogistics.ticket_crate.address")
         )
-        addressBox!!.value = menu.blockEntity.defaultAddress
+        addressBox.value = menu.blockEntity.defaultAddress
         // addressBox!!.setTextColor(0x555555)
-        addressBox!!.setMaxLength(25)
-        addressBox!!.isFocused = false
-        addressBox!!.setResponder { menu.editAddress(it) }
-        addRenderableWidget(addressBox!!)
+        addressBox.setMaxLength(25)
+        addressBox.isFocused = false
+        addressBox.setResponder { menu.editAddress(it) }
+        addRenderableWidget(addressBox)
     }
 
     override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {
@@ -75,7 +77,7 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
                 return
             }
         }
-        addressBox?.let {
+        addressBox.let {
             if (it.isHovered) {
                 guiGraphics.renderTooltip(
                     this.font,
@@ -121,8 +123,8 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
         val hitEnter = focused is EditBox
                 && (pKeyCode == InputConstants.KEY_RETURN || pKeyCode == InputConstants.KEY_NUMPADENTER)
 
-        if (hitEnter && addressBox!!.isFocused) {
-            addressBox!!.isFocused = false
+        if (hitEnter && addressBox.isFocused) {
+            addressBox.isFocused = false
             return true
         }
 
@@ -130,9 +132,9 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
             this.minecraft?.player?.closeContainer()
             return true
         }
-        if (addressBox!!.isFocused) {
-            if (!addressBox!!.keyPressed(pKeyCode, pScanCode, pModifiers)) {
-                if (!addressBox!!.canConsumeInput()) {
+        if (addressBox.isFocused) {
+            if (!addressBox.keyPressed(pKeyCode, pScanCode, pModifiers)) {
+                if (!addressBox.canConsumeInput()) {
                     return super.keyPressed(pKeyCode, pScanCode, pModifiers)
                 }
             }

@@ -24,20 +24,6 @@ enum class AcceptancePolicy {
     open fun getName(): Component =
         Component.translatable("menu.${LogisticsMod.MODID}.stock_manifest_compiler.${this.name.lowercase()}")
 
-    companion object {
-        val default = ACCEPT_PARTIAL_CONSUME_ALL
-        val BY_ID: IntFunction<AcceptancePolicy> = ByIdMap.continuous(
-            AcceptancePolicy::ordinal,
-            entries.toTypedArray(),
-            ByIdMap.OutOfBoundsStrategy.ZERO
-        )
-
-        val ID_STREAM_CODEC: StreamCodec<ByteBuf, AcceptancePolicy> = ByteBufCodecs.idMapper(
-            BY_ID, AcceptancePolicy::ordinal
-        )
-        val ItemStack.ticketData: TicketData
-            get() = get(ModDataComponents.TICKET)!!
-    }
     inline fun processTicketWith(stack: ItemStack, behaviour: LogisticallyLinkedBehaviour, crossinline sendRequest: (TicketData) -> Unit, crossinline placeInOutput: (TicketData) -> Unit): ItemStack {
         // we want to avoid calling `filterHasInNetwork` unless it's required for the chosen mode
         val data = stack.ticketData
@@ -68,5 +54,20 @@ enum class AcceptancePolicy {
                 }
             }
         }
+    }
+
+    companion object {
+        val default = ACCEPT_PARTIAL_CONSUME_ALL
+        val BY_ID: IntFunction<AcceptancePolicy> = ByIdMap.continuous(
+            AcceptancePolicy::ordinal,
+            entries.toTypedArray(),
+            ByIdMap.OutOfBoundsStrategy.ZERO
+        )
+
+        val ID_STREAM_CODEC: StreamCodec<ByteBuf, AcceptancePolicy> = ByteBufCodecs.idMapper(
+            BY_ID, AcceptancePolicy::ordinal
+        )
+        val ItemStack.ticketData: TicketData
+            get() = get(ModDataComponents.TICKET)!!
     }
 }

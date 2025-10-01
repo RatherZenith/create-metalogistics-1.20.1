@@ -19,7 +19,10 @@ class ReaderScreen(menu: ReaderMenu, playerInventory: Inventory, title: Componen
         playerInventory, title
     ) {
     companion object {
-        val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "textures/gui/reader/menu.png")
+        val GUI_TEXTURE: ResourceLocation = ResourceLocation.fromNamespaceAndPath(
+            LogisticsMod.MODID,
+            "textures/gui/reader/menu.png"
+        )
     }
 
     override fun renderBg(guiGraphics: GuiGraphics, partialTick: Float, mouseX: Int, mouseY: Int) {

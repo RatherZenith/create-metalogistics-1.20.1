@@ -8,7 +8,7 @@ import com.xeli.createmetalogistics.MyConfig
 import java.lang.ref.WeakReference
 
 fun StationBlockEntity.attachChunkLoader(be: StationChunkLoaderBlockEntity) {
-    val station = station
+    val station = this@attachChunkLoader.station
     if (station == null || level!!.isClientSide) return
     val stationChunkloaders = station as GlobalStationHasChunkloaders
 
