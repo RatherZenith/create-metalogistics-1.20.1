@@ -5,6 +5,7 @@ import com.simibubi.create.content.trains.station.StationBlockEntity
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
@@ -37,14 +38,14 @@ class StationChunkLoaderBlockEntity(
     // Block entity methods
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
         }
     }
 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.store("TargetPos", Vec3i.CODEC, targetRelativePos)
         }
     }
@@ -85,7 +86,7 @@ class StationChunkLoaderBlockEntity(
 
         fun helpSetCustomData(offset: Vec3i, registries: HolderLookup.Provider): CustomData {
             val tag = CompoundTag()
-            with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+            registries.nbtCtx {
                 tag.store("TargetPos", Vec3i.CODEC, offset)
             }
             return CustomData.of(tag)

@@ -4,6 +4,7 @@ import com.xeli.createmetalogistics.component.ConnectedData
 import com.xeli.createmetalogistics.component.IConnectedData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup.Provider
 import net.minecraft.core.Vec3i
@@ -48,7 +49,7 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
 
     open fun createCustomData(itemStack: ItemStack, offset: Vec3i, registries: Provider): CustomData {
         val tag = CompoundTag()
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.store("TargetPos", Vec3i.CODEC, offset)
         }
         return CustomData.of(tag)

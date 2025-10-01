@@ -17,6 +17,7 @@ import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.ReaderMenu
 import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.ownerOptional
 import net.createmod.catnip.data.Pair
 import net.minecraft.Util
@@ -70,8 +71,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     // (Smart) Block entity methods
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
-
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.get("QueuedTickets").runIfPresent(TicketData.CODEC.listOf()) {
                 storedTickets = it.toMutableList()
             }
@@ -86,7 +86,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.write(tag, registries, clientPacket)
 
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.store("QueuedTickets", TicketData.CODEC.listOf(), storedTickets)
 
             // it seems like sending empty stacks to the player will cause a crash,

@@ -6,6 +6,7 @@ import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.TicketCrateMenu
 import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
@@ -51,9 +52,15 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
 
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.get("StoredTickets")
-                .runIfPresent(PartialTicketItemEntry.CODEC.optionalFieldOf("entry").codec().listOf()) {
+                .runIfPresent(
+                    PartialTicketItemEntry
+                        .CODEC
+                        .optionalFieldOf("entry")
+                        .codec()
+                        .listOf()
+                ) {
                     storedTickets = it.toMutableList()
                 }
             tag.get("DefaultAddress").runIfPresent(Codec.STRING) {
@@ -64,10 +71,13 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
 
     override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.write(tag, registries, clientPacket)
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.store(
                 "StoredTickets",
-                PartialTicketItemEntry.CODEC.optionalFieldOf("entry").codec().listOf(),
+                PartialTicketItemEntry.CODEC
+                    .optionalFieldOf("entry")
+                    .codec()
+                    .listOf(),
                 storedTickets
             )
             tag.store("DefaultAddress", Codec.STRING, defaultAddress)

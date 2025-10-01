@@ -17,6 +17,7 @@ import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.CompilerMenu
 import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.filterHasInNetwork
 import com.xeli.createmetalogistics.util.ownerOptional
 import net.minecraft.Util
@@ -69,8 +70,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     // (Smart) Block entity methods
     override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
         super.read(tag, registries, clientPacket)
-
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
             acceptancePolicy = AcceptancePolicy.entries[tag.getInt("AcceptancePolicy")]
             cooldown = tag.getInt("cooldown")
@@ -86,7 +86,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         super.write(tag, registries, clientPacket)
 
         // registries.createSerializationContext(NbtOps.INSTANCE)
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.putInt("SecurityPolicy", securityPolicy.ordinal)
             tag.putInt("AcceptancePolicy", acceptancePolicy.ordinal)
             tag.putInt("cooldown", cooldown)

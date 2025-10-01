@@ -6,12 +6,11 @@ import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.ExpansionModuleMenu
-import com.xeli.createmetalogistics.util.EncoderContext
+import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
@@ -46,7 +45,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
     // Block entity methods
     override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.loadAdditional(tag, registries)
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
 
             inventory.deserializeNBT(registries, tag.getCompound("inventory"))
@@ -55,7 +54,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
     override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
         super.saveAdditional(tag, registries)
-        with(EncoderContext(registries.createSerializationContext(NbtOps.INSTANCE))) {
+        registries.nbtCtx {
             tag.store("TargetPos", Vec3i.CODEC, targetRelativePos)
 
             tag.put("inventory", inventory.serializeNBT(registries))
