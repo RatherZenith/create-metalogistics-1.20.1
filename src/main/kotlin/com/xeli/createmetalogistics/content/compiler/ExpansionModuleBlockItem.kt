@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.content.compiler
 
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.SimpleConnectedBlockItem
 import com.xeli.createmetalogistics.util.locked
@@ -58,9 +57,7 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
                     if (context.player == null) {
                         return InteractionResult.sidedSuccess(level.isClientSide)
                     }
-                    if (!be.behaviour.mayInteractMessage(context.player)) {
-                        return InteractionResult.sidedSuccess(level.isClientSide)
-                    }
+                    be.behaviour.mayInteractMessage(context.player)
                 }
             }
         }
@@ -77,9 +74,7 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
                             if (context.player == null) {
                                 return InteractionResult.sidedSuccess(level.isClientSide)
                             }
-                            if (!be.behaviour.mayInteractMessage(context.player)) {
-                                return InteractionResult.sidedSuccess(level.isClientSide)
-                            }
+                            be.behaviour.mayInteractMessage(context.player)
                         }
                     }
                 }

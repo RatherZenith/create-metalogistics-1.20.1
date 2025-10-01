@@ -16,7 +16,6 @@ import com.xeli.createmetalogistics.content.compiler.distribution.SnapshotReceiv
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.CompilerMenu
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.filterHasInNetwork
 import com.xeli.createmetalogistics.util.ownerOptional
@@ -25,7 +24,6 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentType
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents

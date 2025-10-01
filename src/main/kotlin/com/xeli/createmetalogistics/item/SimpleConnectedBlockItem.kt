@@ -3,14 +3,12 @@ package com.xeli.createmetalogistics.item
 import com.xeli.createmetalogistics.component.ConnectedData
 import com.xeli.createmetalogistics.component.IConnectedData
 import com.xeli.createmetalogistics.component.ModDataComponents
-import com.xeli.createmetalogistics.util.EncoderContext
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup.Provider
 import net.minecraft.core.Vec3i
 import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
-import net.minecraft.nbt.NbtOps
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.InteractionHand

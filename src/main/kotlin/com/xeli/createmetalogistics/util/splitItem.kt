@@ -5,6 +5,10 @@ import com.simibubi.create.content.logistics.BigItemStack
 import com.xeli.createmetalogistics.component.ModDataComponents
 import net.minecraft.world.item.ItemStack
 
+// splitTicket: given a ticket,
+//  put the items on keep into one copy of the ticket (craftingResult)
+//  and the items on remove into another copy (removeResult)
+//  (if either are empty, put an empty item stack instead of a ticket)
 fun splitTicket(stack: ItemStack, keep: List<BigItemStack>, remove: List<BigItemStack>): Pair<ItemStack, ItemStack> {
     val ticketData = stack.get(ModDataComponents.TICKET)!!
     val craftingResult: ItemStack
