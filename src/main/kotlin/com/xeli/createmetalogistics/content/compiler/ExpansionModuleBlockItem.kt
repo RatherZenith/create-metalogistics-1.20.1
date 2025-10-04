@@ -54,13 +54,10 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
             val be = level.getBlockEntity(pos)
             if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
                 if (be.behaviour.locked == true) {
-                    return InteractionResult.sidedSuccess(level.isClientSide).also {
-                        if(context.player != null) {
-                            if (!be.behaviour.mayInteractMessage(context.player)) {
-                                return InteractionResult.sidedSuccess(level.isClientSide)
-                            }
-                        }
+                    if (context.player == null) {
+                        return InteractionResult.sidedSuccess(level.isClientSide)
                     }
+                    be.behaviour.mayInteractMessage(context.player)
                 }
             }
         }
@@ -74,13 +71,10 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
                     val be = level.getBlockEntity(pos)
                     if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
                         if (be.behaviour.locked == true) {
-                            return InteractionResult.sidedSuccess(level.isClientSide).also {
-                                if(context.player != null) {
-                                    if (!be.behaviour.mayInteractMessage(context.player)) {
-                                        return InteractionResult.sidedSuccess(level.isClientSide)
-                                    }
-                                }
+                            if (context.player == null) {
+                                return InteractionResult.sidedSuccess(level.isClientSide)
                             }
+                            be.behaviour.mayInteractMessage(context.player)
                         }
                     }
                 }
