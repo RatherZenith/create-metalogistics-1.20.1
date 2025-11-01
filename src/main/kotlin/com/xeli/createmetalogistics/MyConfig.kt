@@ -5,13 +5,13 @@ import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.fml.event.config.ModConfigEvent
 import net.neoforged.neoforge.common.ModConfigSpec
 
-@EventBusSubscriber(modid = LogisticsMod.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LogisticsMod.MODID)
 object MyConfig {
     private val BUILDER: ModConfigSpec.Builder = ModConfigSpec.Builder()
 
     private val TRAIN_STATION_MAX_DISTANCE: ModConfigSpec.IntValue =
         BUILDER.comment("How far away chunkloaders can be linked to their train stations")
-            .comment("(in manhattan distance, in blocks)")
+            .comment("(in chebyshev distance, in blocks)")
             .comment("note: Chunkloaders can have issues linking to stations that are outside of the view distance")
             .defineInRange("trainStationMaxDistance", 96, 0, 1000)
     private val TRAIN_STATION_MAX_LOADERS: ModConfigSpec.IntValue =
@@ -37,7 +37,7 @@ object MyConfig {
             .defineInRange("expansionModuleCooldownModifier", 0.0, 0.0, 1000.0)
     private val EXPANSION_MODULE_MAX_DISTANCE: ModConfigSpec.IntValue =
         BUILDER.comment("How far away expansion module blocks can be linked to their compilers")
-            .comment("(in manhattan distance, in blocks)")
+            .comment("(in chebyshev distance, in blocks)")
             .comment("note: can have issues linking outside of the view distance (see above)")
             .defineInRange("expansionModuleMaxDistance", 30, 0, 1000)
     private val EXPANSION_MODULE_MAX_COUNT: ModConfigSpec.IntValue =
@@ -45,6 +45,15 @@ object MyConfig {
             .comment("(does not give a warning when placing down module blocks above the count, you have to check after placing it)")
             .defineInRange("expansionModuleMaxCount", 500, 0, 100000)
 
+    // TODO
+    /*private val FILTER_REQUESTER_COOLDOWN: ModConfigSpec.IntValue =
+        BUILDER.comment("Cooldown (in ticks) that a filter requester needs in between requests")
+            .comment("Will ignore redstone inputs during cooldown")
+            .defineInRange("filterRequesterCooldown", 1, 1, 1000)
+    private val FILTER_REQUESTER_MAX_ENTRIES: ModConfigSpec.IntValue =
+        BUILDER.comment("Maximum number of entries (unique types of items, including item stacks with differing NBT data) that a filter requester can process with a filter before failing to make a request")
+            .comment("(-1 -> no limit, X >= 0 -> at most X entries may be searched)")
+            .defineInRange("filterRequesterMaxEntries", -1, -1, Int.MAX_VALUE)*/
 
     val SPEC: ModConfigSpec = BUILDER.build()
 

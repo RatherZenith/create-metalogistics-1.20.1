@@ -3,6 +3,7 @@ package com.xeli.createmetalogistics.datagen
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlocks
 import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlock
+import com.xeli.createmetalogistics.content.filterrequester.FilterRequesterBlock
 import com.xeli.createmetalogistics.item.ModItems
 import net.minecraft.core.Direction
 import net.minecraft.data.PackOutput
@@ -103,6 +104,28 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             .forProperties(::propertyHandler, DirectionalBlock.FACING, BlockStateProperties.POWERED)
     }
 
+    private fun createRequesterBlock(
+        block: Block,
+        modelOff: ResourceLocation,
+        modelOn: ResourceLocation
+    ): VariantBlockStateBuilder {
+        fun propertyHandler(blockState: BlockState): Array<out ConfiguredModel> {
+            val facing = blockState.getValue(FilterRequesterBlock.AXIS)
+            val modelFile = if (blockState.getValue(BlockStateProperties.POWERED)) {
+                models().getExistingFile(modelOn)
+            } else {
+                models().getExistingFile(modelOff)
+            }
+            val builder = ConfiguredModel.builder()
+                .modelFile(modelFile)
+                .rotationY(Direction.entries.first { it.axis == facing }.rotation())
+
+            return builder.build()
+        }
+        return getVariantBuilder(block)
+            .forProperties(::propertyHandler, FilterRequesterBlock.AXIS, BlockStateProperties.POWERED)
+    }
+
     private fun createExpansionModuleBlock(
         block: Block,
         modelOff: ResourceLocation,
@@ -188,5 +211,12 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
         // see: BuilderTransformers.crate
         //      and ModelGen.customItemModel
         itemModels().withExistingParent(ModItems.ticketCrateBlockItem.id.toString(), modLoc("block/ticket_crate"))
+
+        createRequesterBlock(ModBlocks.filterRequesterBlock.get(),
+            modelOff = blockResourceLocation("block/filter_requester"),
+            modelOn = blockResourceLocation("block/filter_requester_powered")
+        )
+
+        itemModels().simpleBlockItem(ModBlocks.filterRequesterBlock.get())
     }
 }

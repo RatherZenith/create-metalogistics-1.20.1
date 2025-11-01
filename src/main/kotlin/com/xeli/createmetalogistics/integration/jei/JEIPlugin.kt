@@ -5,6 +5,7 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
 import com.xeli.createmetalogistics.integration.jei.category.CustomDeployingCategory
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.screen.custom.FilterRequesterScreen
 import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
@@ -42,5 +43,6 @@ class JEIPlugin : IModPlugin {
 
     override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {
         registration.addGhostIngredientHandler(TicketCrateScreen::class.java, TicketCrateScreenGhostHandler)
+        registration.addGhostIngredientHandler(FilterRequesterScreen::class.java, FilterRequesterScreenGhostHandler)
     }
 }

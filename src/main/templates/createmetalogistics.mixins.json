@@ -4,7 +4,8 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"GlobalStationMixin",
-		"LogisticallyLinkedBehaviourMixin"
+		"LogisticallyLinkedBehaviourMixin",
+		"PackagerBlockEntityMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

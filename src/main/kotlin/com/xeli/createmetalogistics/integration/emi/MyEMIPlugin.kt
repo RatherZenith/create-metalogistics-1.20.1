@@ -3,6 +3,7 @@ package com.xeli.createmetalogistics.integration.emi
 import com.simibubi.create.AllBlocks
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.screen.custom.FilterRequesterScreen
 import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
 import dev.emi.emi.api.EmiDragDropHandler
 import dev.emi.emi.api.EmiEntrypoint
@@ -55,5 +56,12 @@ class MyEMIPlugin : EmiPlugin {
                 TicketCrateScreenDragDropHandler::handleDragDrop
             )
         )
+        registry.addDragDropHandler(FilterRequesterScreen::class.java, EmiDragDropHandler.SlotBased(
+            {
+                screen: FilterRequesterScreen ->
+                screen.menu.ghostSlots
+            },
+            FilterRequesterScreenDragDropHandler::handleDragDrop
+        ))
     }
 }

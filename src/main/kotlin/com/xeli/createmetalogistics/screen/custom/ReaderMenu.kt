@@ -89,7 +89,7 @@ class ReaderMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity) :
                 return ItemStack.EMPTY
             }
         } else {
-            LogisticsMod.LOGGER.info("Invalid slotIndex:$pIndex")
+            LogisticsMod.LOGGER.warn("Invalid slotIndex:$pIndex")
             return ItemStack.EMPTY
         }
         // If stack size == 0 (the entire stack was moved) set slot contents to null

@@ -12,10 +12,7 @@ import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
 import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
 import com.xeli.createmetalogistics.screen.ModMenuTypes
-import com.xeli.createmetalogistics.screen.custom.CompilerScreen
-import com.xeli.createmetalogistics.screen.custom.ExpansionModuleScreen
-import com.xeli.createmetalogistics.screen.custom.ReaderScreen
-import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
+import com.xeli.createmetalogistics.screen.custom.*
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
@@ -113,6 +110,7 @@ class LogisticsModClient {
         modContainer.registerExtensionPoint(
             IConfigScreenFactory::class.java,
             IConfigScreenFactory { mod: ModContainer, parent: Screen -> ConfigurationScreen(mod, parent) })
+        modEventBus.register(this)
     }
 
     @SubscribeEvent
@@ -121,5 +119,6 @@ class LogisticsModClient {
         event.register(ModMenuTypes.EXPANSION_MODULE_MENU.get(), ::ExpansionModuleScreen)
         event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
         event.register(ModMenuTypes.TICKET_CRATE_MENU.get(), ::TicketCrateScreen)
+        event.register(ModMenuTypes.FILTER_REQUESTER_MENU.get(), ::FilterRequesterScreen)
     }
 }

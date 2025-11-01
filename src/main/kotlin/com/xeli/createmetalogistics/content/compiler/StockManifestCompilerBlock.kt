@@ -3,7 +3,6 @@ package com.xeli.createmetalogistics.content.compiler
 import com.mojang.serialization.MapCodec
 import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.wrench.IWrenchable
-import com.simibubi.create.content.logistics.packager.PackagerBlock
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.simibubi.create.foundation.block.IBE
 import com.xeli.createmetalogistics.ModBlockEntities
@@ -30,6 +29,7 @@ import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.neoforged.neoforge.common.Tags
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<whatever>
 class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(properties),
@@ -122,7 +122,7 @@ class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(prop
 
         when {
             itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
         }
 
         val be = getBlockEntity(level, pos)
@@ -158,9 +158,9 @@ class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(prop
         state: BlockState, level: Level, pos: BlockPos, block: Block, fromPos: BlockPos,
         isMoving: Boolean
     ) {
-        val previouslyPowered = state.getValue(PackagerBlock.POWERED)
+        val previouslyPowered = state.getValue(POWERED)
         if (previouslyPowered == level.hasNeighborSignal(pos)) return
-        level.setBlock(pos, state.cycle(PackagerBlock.POWERED), 2)
+        level.setBlock(pos, state.cycle(POWERED), 2)
         if (!previouslyPowered) {
             triggerManifest(state, level, pos)
         }

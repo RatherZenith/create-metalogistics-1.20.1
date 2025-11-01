@@ -95,9 +95,25 @@
   "container.createmetalogistics.ticket_crate": "Ticket Crate",
   "block.createmetalogistics.ticket_crate.tooltip1": "Unlimited source of tickets for 9 (individual) item types, typically for use with request systems; place and open to configure",
   "block.createmetalogistics.ticket_crate.tooltip2": "May be connected to a network frequency for generated tickets to inherit that network's owner attribute (origin network will always be N/A)",
+  "block.createmetalogistics.ticket_crate.tooltip3": "Clipboards can be used on this block to transfer required materials into a ticket",
   "menu.createmetalogistics.ticket_crate.input_slot": "Place Item to set Ticket request",
   "menu.createmetalogistics.ticket_crate.address": "Forwarding address",
   "menu.createmetalogistics.ticket_crate.address_hint": "Forwarding address",
+
+  "message.createmetalogistics.ticket_crate.access_denied": "Ticket crate access denied",
+  "message.createmetalogistics.ticket_crate.transfer": "%d entries (%d items total) transferred from clipboard to ticket",
+
+  "block.createmetalogistics.filter_requester": "Filter Requester",
+  "container.createmetalogistics.filter_requester": "Filter Requester",
+  "block.createmetalogistics.filter_requester.tooltip1": "Filtering variant of the Redstone Requester that accepts a single filter for item types, instead of up to 9 item types",
+  "block.createmetalogistics.filter_requester.tooltip2": "Place and open to configure",
+  "menu.createmetalogistics.filter_requester.input_slot": "Place a filter (List, Attribute, Package) to set request",
+  "menu.createmetalogistics.filter_requester.allow_partial_checkbox": "Allow partial requests",
+  "menu.createmetalogistics.filter_requester.filter_button": "Filter mode",
+  "menu.createmetalogistics.filter_requester.one_type": "One type",
+  "menu.createmetalogistics.filter_requester.one_type.description": "Only orders one kind of item that matches the filter",
+  "menu.createmetalogistics.filter_requester.any_type": "Any types",
+  "menu.createmetalogistics.filter_requester.any_type.description": "Orders any (mixed) items that match the filter, up to the requested count",
 
   "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
   "createmetalogistics.configuration.chunkloaderMaxCount": "Max Chunkloaders Connected",
@@ -121,6 +137,7 @@
 
   "createmetalogistics.jei.custom_deploying.side_output": "Excess item stored in the deployer",
   "createmetalogistics.jei.deploying.ticket_with_filter_and_stock_link": "Stock link must be connected to the deployer. Subtracts out items that are not available in the stock network",
+  "createmetalogistics.jei.deploying.ticket_crate_on_clipboard": "Transfers required materials from a material checklist onto a ticket. Can use a sign adjacent to the deployer as a forwarding address",
   "createmetalogistics.jei.deploying.ticket_from_manifest": "Transfers contents into a ticket. Can use a sign adjacent to the deployer as a forwarding address",
   "createmetalogistics.jei.deploying.filters": "Checks contents against the filter",
   "createmetalogistics.jei.deploying.andesite_funnel": "Removes 1 item",

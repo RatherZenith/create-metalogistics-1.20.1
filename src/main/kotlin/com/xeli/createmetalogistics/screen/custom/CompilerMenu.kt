@@ -2,11 +2,7 @@ package com.xeli.createmetalogistics.screen.custom
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlocks
-import com.xeli.createmetalogistics.content.compiler.AcceptancePolicy
-import com.xeli.createmetalogistics.content.compiler.SecurityPolicy
-import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
-import com.xeli.createmetalogistics.network.AcceptancePolicyEditPacket
-import com.xeli.createmetalogistics.network.SecurityPolicyEditPacket
+import com.xeli.createmetalogistics.content.compiler.*
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
@@ -111,7 +107,7 @@ class CompilerMenu(
                 return ItemStack.EMPTY
             }
         } else {
-            LogisticsMod.LOGGER.info("Invalid slotIndex:$pIndex")
+            LogisticsMod.LOGGER.warn("Invalid slotIndex:$pIndex")
             return ItemStack.EMPTY
         }
         // If stack size == 0 (the entire stack was moved) set slot contents to null

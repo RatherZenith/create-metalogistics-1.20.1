@@ -21,6 +21,7 @@ object ModCreativeModeTabs {
             .title(Component.translatable("itemGroup.${LogisticsMod.MODID}"))
             .icon { ItemStack(ModItems.manifestItem.get()) }
             .displayItems { parameters: ItemDisplayParameters, output: CreativeModeTab.Output ->
+                output.accept(ModBlocks.filterRequesterBlock)
                 output.accept(ModBlocks.stockManifestCompilerBlock)
                 output.accept(ModBlocks.stockManifestReaderBlock)
                 output.accept(ModBlocks.stationChunkLoaderBlock)

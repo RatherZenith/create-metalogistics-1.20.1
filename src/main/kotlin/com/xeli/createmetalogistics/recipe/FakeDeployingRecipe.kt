@@ -115,6 +115,16 @@ class FakeDeployingRecipe(
             )
         })
 
+        val TICKET_CRATE_WITH_CLIPBOARD = RECIPES.register("ticket_crate_on_clipboard", Supplier {
+            FakeDeployingRecipe(
+                heldItem = Ingredient.of(ModItems.ticketCrateBlockItem),
+                targetItem = Ingredient.of(AllBlocks.CLIPBOARD.asItem()),
+                mainOutput = Ingredient.of(AllBlocks.CLIPBOARD.asItem()),
+                sideOutput = listOf(Ingredient.of(ModItems.ticketItem.asItem())),
+                description = listOf(translation("jei.deploying.ticket_crate_on_clipboard"))
+            )
+        })
+
         fun register(bus: IEventBus) {
             RECIPES.register(bus)
         }

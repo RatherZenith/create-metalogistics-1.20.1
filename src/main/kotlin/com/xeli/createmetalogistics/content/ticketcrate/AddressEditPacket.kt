@@ -1,7 +1,6 @@
-package com.xeli.createmetalogistics.network
+package com.xeli.createmetalogistics.content.ticketcrate
 
 import com.xeli.createmetalogistics.LogisticsMod
-import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import io.netty.buffer.ByteBuf
 import net.minecraft.core.BlockPos
 import net.minecraft.network.codec.ByteBufCodecs
