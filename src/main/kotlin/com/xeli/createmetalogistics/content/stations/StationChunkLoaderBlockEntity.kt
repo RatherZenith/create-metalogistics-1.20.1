@@ -1,14 +1,19 @@
 package com.xeli.createmetalogistics.content.stations
 
+import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation
 import com.simibubi.create.content.trains.station.GlobalStation
 import com.simibubi.create.content.trains.station.StationBlockEntity
+import com.xeli.createmetalogistics.GlobalStationHasChunkloaders
+import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
+import net.createmod.catnip.lang.LangBuilder
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.chat.Component
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -26,7 +31,7 @@ class StationChunkLoaderBlockEntity(
     ModBlockEntities.stationChunkLoaderBlockEntityType.get(),
     pos,
     blockState
-) {
+), IHaveGoggleInformation {
     var trackedGlobalStation: WeakReference<GlobalStation> = WeakReference(null)
     var timeSinceLastCheck: Int = 0
 
@@ -45,6 +50,40 @@ class StationChunkLoaderBlockEntity(
         super.saveAdditional(tag, registries)
         registries.nbtCtx {
             tag.store("TargetPos", Vec3i.CODEC, targetRelativePos)
+        }
+    }
+
+    // Goggle information
+    override fun addToGoggleTooltip(tooltip: MutableList<Component>, isPlayerSneaking: Boolean): Boolean {
+        val target = target
+        if (target != null && target.station != null) {
+            // Will not succeed because the target information (as well as the target relative pos) are not
+            // available on the client
+            val stationName = target.station!!.name
+            val stationLoaders = (target.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size ?: 0
+            LangBuilder(LogisticsMod.MODID)
+                .add(
+                    Component.translatable(
+                        "message.createmetalogistics.station_chunk_loader.connected_info",
+                        stationName,
+                        stationLoaders
+                    )
+                )
+                .add(Component.literal(
+                    "Target pos: $targetRelativePos"
+                ))
+                .forGoggles(tooltip)
+            return true
+        } else {
+            LangBuilder(LogisticsMod.MODID)
+                .add(
+                    Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed")
+                )
+                .add(Component.literal(
+                    "Target pos: $targetRelativePos"
+                ))
+                .forGoggles(tooltip)
+            return true
         }
     }
 

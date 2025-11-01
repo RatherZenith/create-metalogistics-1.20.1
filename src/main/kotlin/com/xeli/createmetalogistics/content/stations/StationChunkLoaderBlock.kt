@@ -61,7 +61,7 @@ class StationChunkLoaderBlock(properties: Properties) : Block(properties), IWren
         super.onRemove(state, level, pos, newState, movedByPiston)
     }
 
-    override fun useWithoutItem(
+    /*override fun useWithoutItem(
         state: BlockState,
         level: Level,
         pos: BlockPos,
@@ -98,5 +98,5 @@ class StationChunkLoaderBlock(properties: Properties) : Block(properties), IWren
             return InteractionResult.sidedSuccess(level.isClientSide)
         }
         return InteractionResult.PASS
-    }
+    }*/
 }
