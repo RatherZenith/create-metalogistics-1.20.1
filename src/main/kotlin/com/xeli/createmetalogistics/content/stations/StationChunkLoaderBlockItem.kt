@@ -25,19 +25,12 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
         level: Level,
         pos: BlockPos,
         blockState: BlockState
-    ): Pair<Boolean, (Level, BlockPos) -> Vec3i?> {
-        return Pair(
-            blockState.block is StationChunkLoaderBlock,
-            { thisLevel, blockPos ->
-                val be = thisLevel.getBlockEntity(blockPos, ModBlockEntities.stationChunkLoaderBlockEntityType.get())
-                if (be.isEmpty) {
-                    null
-                } else {
-                    be.get().targetRelativePos
-                }
-            }
-        )
-    }
+    ) = connectIndirect(
+        ModBlockEntities.stationChunkLoaderBlockEntityType.get(),
+        level,
+        pos,
+        blockState
+    ) {targetRelativePos}
 
     override fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<InteractionMessageContext>> {
         return StationChunkLoaderBlockEntity.isOffsetValid(level, blockPos, offset)

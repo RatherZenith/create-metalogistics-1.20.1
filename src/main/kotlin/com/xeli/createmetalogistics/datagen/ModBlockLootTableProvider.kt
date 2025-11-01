@@ -16,6 +16,7 @@ class ModBlockLootTableProvider(registries: HolderLookup.Provider) :
         dropSelf(ModBlocks.compilerExpansionModuleBlock.get())
         dropSelf(ModBlocks.ticketCrateBlock.get())
         // dropSelf(ModBlocks.compilerExpanderBlock.get())
+        dropSelf(ModBlocks.filterRequesterBlock.get())
     }
 
     override fun getKnownBlocks(): Iterable<Block> {

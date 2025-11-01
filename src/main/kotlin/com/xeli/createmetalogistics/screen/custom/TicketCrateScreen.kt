@@ -113,9 +113,6 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
                 )
             }
         }
-        // TODO: render buttons to edit individual forwarding addresses (probably going to be a pain)
-
-
         this.renderTooltip(guiGraphics, mouseX, mouseY)
     }
 

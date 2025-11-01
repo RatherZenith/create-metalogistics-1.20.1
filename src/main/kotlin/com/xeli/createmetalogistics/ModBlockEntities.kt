@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics
 
 import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlockEntity
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
+import com.xeli.createmetalogistics.content.filterrequester.FilterRequesterBlockEntity
 import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.content.stations.StationChunkLoaderBlockEntity
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
@@ -54,6 +55,13 @@ object ModBlockEntities {
             ::TicketCrateBlockEntity,
             ModBlocks.ticketCrateBlock
             // ModBlocks.ticketCrateBlock
+        )
+
+    val filterRequesterBlockEntity: Holder<FilterRequesterBlockEntity> =
+        registerSimpleBE(
+            "filter_requester",
+            ::FilterRequesterBlockEntity,
+            ModBlocks.filterRequesterBlock
         )
 
     private fun <E : BlockEntity, B : Block> registerSimpleBE(

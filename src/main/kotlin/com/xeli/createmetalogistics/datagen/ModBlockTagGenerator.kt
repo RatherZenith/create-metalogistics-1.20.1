@@ -20,6 +20,7 @@ class ModBlockTagGenerator(
             ModBlocks.stockManifestCompilerBlock.get(),
             ModBlocks.stationChunkLoaderBlock.get(),
             ModBlocks.ticketCrateBlock.get(),
+            ModBlocks.filterRequesterBlock.get()
         )
         tag(BlockTags.MINEABLE_WITH_AXE).add(
             ModBlocks.stockManifestReaderBlock.get(),

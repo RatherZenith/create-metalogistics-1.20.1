@@ -1,16 +1,27 @@
 package com.xeli.createmetalogistics.content.ticketcrate
 
 import com.mojang.serialization.Codec
+import com.simibubi.create.AllDataComponents
+import com.simibubi.create.content.logistics.BigItemStack
+import com.simibubi.create.content.logistics.packager.InventorySummary
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.ModBlockEntities
+import com.xeli.createmetalogistics.component.ModDataComponents.TICKET
+import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.TicketCrateMenu
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
+import com.xeli.createmetalogistics.util.clearRequestedItemsFromClipboard
+import com.xeli.createmetalogistics.util.ownerOptional
+import com.xeli.createmetalogistics.util.requestedItemsFromClipboard
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
 import net.minecraft.world.entity.player.Inventory
@@ -18,6 +29,7 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.phys.BlockHitResult
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
@@ -129,7 +141,46 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
         }
     }
 
-    private inner class BottomlessTicketItemHandler : ItemStackHandler(9) {
+    fun transferTicketToPlayer(itemInHand: ItemStack, player: Player, hand: InteractionHand, hitResult: BlockHitResult) {
+        if(itemInHand.has(AllDataComponents.CLIPBOARD_CONTENT)) {
+
+            val owner: Optional<UUID> = Optional.of(behaviour.ownerOptional)
+                .orElse(Optional.of(player.uuid))
+
+            val items = requestedItemsFromClipboard(itemInHand)
+            val modifiedClipboard = itemInHand.copy().also {
+                clearRequestedItemsFromClipboard(it)
+            }
+            if(items.isNotEmpty()) {
+                val ticket = ItemStack(ModItems.ticketItem.asItem(), 1).also {
+                    it.set(
+                        TICKET,
+                        TicketData(
+                            items,
+                            defaultAddress,
+                            Optional.empty(),
+                            owner
+                        )
+                    )
+                }
+                player.inventory.add(ticket)
+                player.level().playSound(
+                    player,
+                    player.x, player.y, player.z,
+                    SoundEvents.VILLAGER_WORK_LIBRARIAN,
+                    SoundSource.PLAYERS
+                )
+                player.setItemInHand(hand, modifiedClipboard)
+            }
+            player.displayClientMessage(Component.translatable(
+                "message.createmetalogistics.ticket_crate.transfer",
+                items.size,
+                items.sumOf { it.count }
+            ), true)
+        }
+    }
+
+    private inner class BottomlessTicketItemHandler : ItemStackHandler(size), InventoryHasCustomAvailableItems {
         // See also:
         //  com.simibubi.create.content.logistics.crate.CreativeCrateBlockEntity,
         //  com.simibubi.create.content.logistics.crate.BottomlessItemHandler
@@ -163,6 +214,14 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
 
+        }
+
+        override fun transferAvailableItems(mutable: InventorySummary) {
+            for(slot in 0 until size) {
+                if(storedTickets[slot].isPresent) {
+                    mutable.add(ticketOfSlot(slot), BigItemStack.INF)
+                }
+            }
         }
     }
 

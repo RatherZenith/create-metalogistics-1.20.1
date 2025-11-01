@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.integration.jei
 
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
 import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler
@@ -16,7 +15,6 @@ object TicketCrateScreenGhostHandler : IGhostIngredientHandler<TicketCrateScreen
     ): List<IGhostIngredientHandler.Target<I>> {
         val menu = gui.menu
         // todo: handle fluid (generic, etc) types if fluid tickets are added
-        LogisticsMod.LOGGER.info("Ingredient class: ${ingredient.type}")
         if (ingredient.type != VanillaTypes.ITEM_STACK) {
             return emptyList()
         }

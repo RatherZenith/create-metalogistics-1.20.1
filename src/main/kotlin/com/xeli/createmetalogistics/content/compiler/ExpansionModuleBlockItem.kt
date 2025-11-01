@@ -27,19 +27,12 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
         level: Level,
         pos: BlockPos,
         blockState: BlockState
-    ): Pair<Boolean, (Level, BlockPos) -> Vec3i?> {
-        return Pair(
-            blockState.block is CompilerExpansionModuleBlock
-        ) { thisLevel, blockPos ->
-            //
-            val be = thisLevel.getBlockEntity(blockPos, ModBlockEntities.compilerExpansionModuleBlockEntityType.get())
-            if (be.isEmpty) {
-                null
-            } else {
-                be.get().targetRelativePos
-            }
-        }
-    }
+    ) = connectIndirect(
+        ModBlockEntities.compilerExpansionModuleBlockEntityType.get(),
+        level,
+        pos,
+        blockState
+    ) {targetRelativePos}
 
     override fun useOn(context: UseOnContext): InteractionResult {
         val pos = context.clickedPos
@@ -62,24 +55,27 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
             }
         }
 
-        val (matchesSecond, offsetGetter) = matchesSecondaryConnectionCriterion(level, pos, blockState)
-        if (matchesSecond) {
-            offsetGetter(level, pos)?.let { targetRelativePos ->
-                val inferredOffset = pos.offset(targetRelativePos)
-                val nextBlockState = level.getBlockState(inferredOffset)
-                if (matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
-                    val be = level.getBlockEntity(pos)
-                    if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
-                        if (be.behaviour.locked == true) {
-                            if (context.player == null) {
-                                return InteractionResult.sidedSuccess(level.isClientSide)
+        with(matchesSecondaryConnectionCriterion(level, pos, blockState)) {
+            if(canConnect) {
+                val targetRelativePos = getRelativePos(level, pos)
+                if(targetRelativePos != null) {
+                    val inferredOffset = pos.offset(targetRelativePos)
+                    val nextBlockState = level.getBlockState(inferredOffset)
+                    if (matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
+                        val be = level.getBlockEntity(pos)
+                        if (be is StockManifestCompilerBlockEntity && !level.isClientSide) {
+                            if (be.behaviour.locked == true) {
+                                if (context.player == null) {
+                                    return InteractionResult.sidedSuccess(level.isClientSide)
+                                }
+                                be.behaviour.mayInteractMessage(context.player)
                             }
-                            be.behaviour.mayInteractMessage(context.player)
                         }
                     }
                 }
             }
         }
+
         return super.useOn(context)
     }
 

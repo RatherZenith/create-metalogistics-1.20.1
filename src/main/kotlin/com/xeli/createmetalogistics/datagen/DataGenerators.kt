@@ -10,7 +10,7 @@ import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.data.event.GatherDataEvent
 import java.util.*
 
-@EventBusSubscriber(modid = LogisticsMod.MODID, bus = EventBusSubscriber.Bus.MOD)
+@EventBusSubscriber(modid = LogisticsMod.MODID)
 object DataGenerators {
     @SubscribeEvent
     fun gatherData(event: GatherDataEvent) {

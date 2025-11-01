@@ -22,6 +22,8 @@ import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import java.util.*
 
@@ -31,7 +33,28 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
         level: Level,
         pos: BlockPos,
         blockState: BlockState
-    ): Pair<Boolean, (Level, BlockPos) -> Vec3i?>
+    ): ConnectionValidCriterion
+
+    abstract class ConnectionValidCriterion(val canConnect: Boolean) {
+        abstract fun getRelativePos(level: Level, pos: BlockPos): Vec3i?
+    }
+
+    protected inline fun<BE : BlockEntity> connectIndirect(
+        blockEntityType: BlockEntityType<BE>,
+        level: Level,
+        pos: BlockPos,
+        blockState: BlockState,
+        crossinline relativePos: BE.() -> Vec3i
+    ) = object: ConnectionValidCriterion(blockState.block in blockEntityType.validBlocks) {
+        override fun getRelativePos(level: Level, pos: BlockPos): Vec3i? {
+            val be = level.getBlockEntity(pos, blockEntityType)
+            if(be.isEmpty) {
+                return null
+            } else {
+                return be.get().relativePos()
+            }
+        }
+    }
 
     // isOffsetValid
     /*
@@ -123,27 +146,30 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
             }
         }
 
-        val (matchesSecond, offsetGetter) = matchesSecondaryConnectionCriterion(level, pos, blockState)
-        if (matchesSecond) {
-            var linkedSuccess = false
-            offsetGetter(level, pos)?.let { targetRelativePos ->
-                val inferredOffset = pos.offset(targetRelativePos)
-                val nextBlockState = level.getBlockState(inferredOffset)
-                if (matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
-                    linkItem(context.itemInHand, level, inferredOffset, level.dimension())
-                    linkedSuccess = true
+        with(matchesSecondaryConnectionCriterion(level, pos, blockState)) {
+            if(canConnect) {
+                val targetRelativePos = getRelativePos(level, pos)
+                var linkedSuccess = false
+                if(targetRelativePos != null) {
+                    val inferredOffset = pos.offset(targetRelativePos)
+                    val nextBlockState = level.getBlockState(inferredOffset)
+                    if (matchesPrimaryConnectionCriterion(level, inferredOffset, nextBlockState)) {
+                        linkItem(context.itemInHand, level, inferredOffset, level.dimension())
+                        linkedSuccess = true
+                    }
                 }
-            }
-            if (linkedSuccess) {
-                context.player send InteractionMessage.LINKED_SECONDARY
-                // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader2"), true)
-            } else {
-                if (!level.isClientSide) {
-                    context.player send InteractionMessage.NOT_LINKED
-                    // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.not_linked"), true)
+                if (linkedSuccess) {
+                    context.player send InteractionMessage.LINKED_SECONDARY
+                    // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader2"), true)
+                } else {
+                    if (!level.isClientSide) {
+                        context.player send InteractionMessage.NOT_LINKED
+                        // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.not_linked"), true)
+                    }
                 }
+                return InteractionResult.sidedSuccess(level.isClientSide)
             }
-            return InteractionResult.sidedSuccess(level.isClientSide)
+
         }
         return super.useOn(context)
     }

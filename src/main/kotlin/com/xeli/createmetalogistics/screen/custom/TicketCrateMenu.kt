@@ -3,10 +3,10 @@ package com.xeli.createmetalogistics.screen.custom
 import com.simibubi.create.content.logistics.BigItemStack
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlocks
+import com.xeli.createmetalogistics.content.ticketcrate.AddressEditPacket
 import com.xeli.createmetalogistics.content.ticketcrate.PartialTicketItemEntry
+import com.xeli.createmetalogistics.content.ticketcrate.PartialTicketItemEntryEditPacket
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
-import com.xeli.createmetalogistics.network.AddressEditPacket
-import com.xeli.createmetalogistics.network.PartialTicketItemEntryEditPacket
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.util.playUiSound
 import net.minecraft.client.gui.screens.Screen

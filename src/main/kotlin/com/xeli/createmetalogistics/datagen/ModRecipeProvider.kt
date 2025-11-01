@@ -35,6 +35,8 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .unlockedBy(getHasName(AllBlocks.STOCK_LINK), has(AllBlocks.STOCK_LINK))
             .save(output)
 
+        // additional recipes are to reset the logistically linked block items
+        // (same as in base create)
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.stockManifestReaderBlock)
             .requires(ModBlocks.stockManifestReaderBlock)
             .unlockedBy(getHasName(ModBlocks.stockManifestReaderBlock), has(ModBlocks.stockManifestReaderBlock))
@@ -47,6 +49,10 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .requires(ModBlocks.ticketCrateBlock)
             .unlockedBy(getHasName(ModBlocks.ticketCrateBlock), has(ModBlocks.ticketCrateBlock))
             .save(output, "ticket_crate_clear")
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModBlocks.filterRequesterBlock)
+            .requires(ModBlocks.filterRequesterBlock)
+            .unlockedBy(getHasName(ModBlocks.filterRequesterBlock), has(ModBlocks.filterRequesterBlock))
+            .save(output, "filter_requester_clear")
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.compilerExpansionModuleBlock.asItem())
             .pattern("L")
@@ -65,6 +71,16 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .define('B', Blocks.BARREL.asItem())
             .define('C', AllBlocks.BOUND_CARDBOARD_BLOCK.asItem())
             .unlockedBy(getHasName(ModBlocks.stockManifestCompilerBlock), has(ModBlocks.stockManifestCompilerBlock))
+            .save(output)
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.filterRequesterBlock.asItem())
+            .pattern("E")
+            .pattern("R")
+            .pattern("S")
+            .define('E', AllItems.ELECTRON_TUBE)
+            .define('S', AllItems.BRASS_SHEET)
+            .define('R', AllBlocks.REDSTONE_REQUESTER.asItem())
+            .unlockedBy(getHasName(AllBlocks.REDSTONE_REQUESTER), has(AllBlocks.REDSTONE_REQUESTER))
             .save(output)
 
         MechanicalCraftingRecipeBuilder.shapedRecipe(ModBlocks.stationChunkLoaderBlock)

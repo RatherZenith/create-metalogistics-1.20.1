@@ -5,6 +5,7 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlocks
 import com.xeli.createmetalogistics.content.compiler.ExpansionModuleBlockItem
 import com.xeli.createmetalogistics.content.stations.StationChunkLoaderBlockItem
+import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockItem
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
@@ -41,7 +42,10 @@ object ModItems {
             StationChunkLoaderBlockItem(ModBlocks.stationChunkLoaderBlock.get(), Item.Properties())
         }
     val ticketCrateBlockItem: DeferredItem<LogisticallyLinkedBlockItem> = ITEMS.registerItem("ticket_crate") {
-        object : LogisticallyLinkedBlockItem(ModBlocks.ticketCrateBlock.get(), Properties()) {
+        TicketCrateBlockItem(ModBlocks.ticketCrateBlock.get(), Item.Properties())
+    }
+    val filterRequesterBlockItem: DeferredItem<LogisticallyLinkedBlockItem> = ITEMS.registerItem("filter_requester") {
+        object: LogisticallyLinkedBlockItem(ModBlocks.filterRequesterBlock.get(), Item.Properties()) {
             override fun appendHoverText(
                 stack: ItemStack,
                 tooltipContext: TooltipContext,
@@ -49,8 +53,8 @@ object ModItems {
                 tooltipFlag: TooltipFlag
             ) {
                 if (tooltipFlag.hasShiftDown()) {
-                    tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip1"))
-                    tooltipComponents.add(Component.translatable("block.createmetalogistics.ticket_crate.tooltip2"))
+                    tooltipComponents.add(Component.translatable("block.createmetalogistics.filter_requester.tooltip1"))
+                    tooltipComponents.add(Component.translatable("block.createmetalogistics.filter_requester.tooltip2"))
                 }
                 super.appendHoverText(stack, tooltipContext, tooltipComponents, tooltipFlag)
             }

@@ -12,7 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent
 import net.neoforged.fml.common.EventBusSubscriber
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 
-@EventBusSubscriber(modid = LogisticsMod.MODID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = LogisticsMod.MODID)
 object ChunkLoader {
     private fun MinecraftServer.task(durationInTicks: Int, callback: () -> Unit) =
         doRunTask(TickTask(durationInTicks, callback))

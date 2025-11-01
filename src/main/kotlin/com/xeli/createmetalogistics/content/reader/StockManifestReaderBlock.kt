@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.neoforged.neoforge.common.Tags
 
 class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(properties),
     IBE<StockManifestReaderBlockEntity>, IWrenchable {
@@ -94,7 +95,7 @@ class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(proper
 
         when {
             itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
         }
 
         val be = getBlockEntity(level, pos)

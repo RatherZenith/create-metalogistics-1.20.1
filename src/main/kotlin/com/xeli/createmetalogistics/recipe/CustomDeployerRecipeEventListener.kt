@@ -10,9 +10,7 @@ import com.simibubi.create.content.logistics.packagerLink.*
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.item.ModItems
-import com.xeli.createmetalogistics.util.bySplitting
-import com.xeli.createmetalogistics.util.splitManifest
-import com.xeli.createmetalogistics.util.splitTicket
+import com.xeli.createmetalogistics.util.*
 import net.createmod.catnip.data.Iterate
 import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
@@ -256,6 +254,39 @@ object CustomDeployerRecipeEventListener {
                             )
                         }
                     }
+                }
+            }
+        }
+
+        if (itemTarget.has(AllDataComponents.CLIPBOARD_CONTENT)) {
+            if(heldItem.`is`(ModItems.ticketCrateBlockItem)) {
+                val network = LogisticallyLinkedBlockItem.networkFromStack(heldItem)
+                val ownerId = if (network != null) {
+                    Create.LOGISTICS.logisticsNetworks[network]?.owner
+                } else {
+                    null
+                }
+                val signContents = event.blockEntity.connectedSign() ?: ""
+                event.addOutput {
+                    val items = requestedItemsFromClipboard(itemTarget)
+                    val modifiedClipboard = itemTarget.copy()
+                    clearRequestedItemsFromClipboard(modifiedClipboard)
+                    if(items.isNotEmpty()) {
+                        val ticket = ItemStack(ModItems.ticketItem.asItem(), 1).also {
+                            it.set(
+                                TICKET_DATA,
+                                TicketData(
+                                    items,
+                                    signContents,
+                                    Optional.empty(),
+                                    Optional.ofNullable(ownerId)
+                                )
+                            )
+                        }
+
+                        event.blockEntity.player.inventory.add(ticket)
+                    }
+                    return@addOutput modifiedClipboard
                 }
             }
         }

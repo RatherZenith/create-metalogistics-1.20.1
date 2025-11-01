@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "createmetalogistics:filter_requester"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "createmetalogistics:filter_requester"
+  }
+}

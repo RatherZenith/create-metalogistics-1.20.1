@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics.content.ticketcrate
 
 import com.mojang.serialization.MapCodec
 import com.simibubi.create.AllTags
+import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem
 import com.simibubi.create.content.logistics.crate.CrateBlock
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.simibubi.create.foundation.block.IBE
@@ -23,6 +24,8 @@ import net.minecraft.world.phys.shapes.BooleanOp
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.neoforged.neoforge.common.Tags
+import java.util.*
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<_>
 // See also:
@@ -111,15 +114,20 @@ class TicketCrateBlock(properties: Properties) : CrateBlock(properties),
     ): ItemInteractionResult {
         val itemInHand = player.getItemInHand(hand)
 
+        val be = getBlockEntity(level, pos)
         when {
             itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
         }
 
-        val be = getBlockEntity(level, pos)
         if (be != null) {
             if (!level.isClientSide && player is ServerPlayer) {
                 if (be.behaviour.mayInteractMessage(player)) {
+                    if(itemInHand.item is ClipboardBlockItem) {
+                        be.transferTicketToPlayer(itemInHand, player, hand, hitResult)
+                        player.swing(hand)
+                        return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                    }
                     // Open Ticket Crate menu
                     player.openMenu(SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)

@@ -1,7 +1,6 @@
 package com.xeli.createmetalogistics.content.compiler
 
 import com.mojang.serialization.MapCodec
-import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.xeli.createmetalogistics.ModBlockEntities
@@ -27,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.neoforged.neoforge.common.Tags
 import kotlin.jvm.optionals.getOrNull
 
 class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(properties), EntityBlock, IWrenchable {
@@ -114,7 +114,7 @@ class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(pr
 
         when {
             itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
         }
 
         val be = level.getBlockEntity(pos, ModBlockEntities.compilerExpansionModuleBlockEntityType.get()).getOrNull()

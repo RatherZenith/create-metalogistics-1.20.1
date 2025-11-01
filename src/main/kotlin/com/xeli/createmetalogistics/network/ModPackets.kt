@@ -1,5 +1,11 @@
 package com.xeli.createmetalogistics.network
 
+import com.xeli.createmetalogistics.content.compiler.AcceptancePolicyEditPacket
+import com.xeli.createmetalogistics.content.compiler.SecurityPolicyEditPacket
+import com.xeli.createmetalogistics.content.filterrequester.ConfigureFilterRequesterPacket
+import com.xeli.createmetalogistics.content.filterrequester.FilterRequesterEffectPacket
+import com.xeli.createmetalogistics.content.ticketcrate.AddressEditPacket
+import com.xeli.createmetalogistics.content.ticketcrate.PartialTicketItemEntryEditPacket
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
 
 object ModPackets {
@@ -24,6 +30,16 @@ object ModPackets {
             AddressEditPacket.TYPE,
             AddressEditPacket.STREAM_CODEC,
             AddressEditPacket.Companion.ServerPayloadHandler::handlePacket
+        )
+        registrar.playToServer(
+            ConfigureFilterRequesterPacket.TYPE,
+            ConfigureFilterRequesterPacket.STREAM_CODEC,
+            ConfigureFilterRequesterPacket.Companion.ServerPayloadHandler::handlePacket
+        )
+        registrar.playToClient(
+            FilterRequesterEffectPacket.TYPE,
+            FilterRequesterEffectPacket.STREAM_CODEC,
+            FilterRequesterEffectPacket.Companion.ClientPayloadHandler::handlePacket
         )
     }
 

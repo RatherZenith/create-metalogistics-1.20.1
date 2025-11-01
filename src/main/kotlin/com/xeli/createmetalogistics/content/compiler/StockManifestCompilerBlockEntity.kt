@@ -241,13 +241,16 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             // com.simibubi.create.AllSoundEvents.DENY.playAt(level, worldPosition, 0.5f, 1.0f, false)
             return
         }
-        val order = PackageOrderWithCrafts.simple(ticketData.list)
-        this.broadcastPackageRequest(
-            LogisticallyLinkedBehaviour.RequestType.REDSTONE,
-            order,
-            null,
-            ticketData.packageAddress
-        )
+        if(level?.isClientSide == false) {
+            val order = PackageOrderWithCrafts.simple(ticketData.list)
+            this.broadcastPackageRequest(
+                LogisticallyLinkedBehaviour.RequestType.REDSTONE,
+                order,
+                null,
+                ticketData.packageAddress
+            )
+        }
+
         // Make success sound
         level?.playSound(null, blockPos, AllSoundEvents.STOCK_LINK.mainEvent, SoundSource.BLOCKS, 1.0f, 1.0f)
         // com.simibubi.create.AllSoundEvents.STOCK_LINK.playAt(level, worldPosition, 1.0f, 1.0f, false);

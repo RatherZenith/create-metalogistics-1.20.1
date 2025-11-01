@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics
 
 import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlock
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlock
+import com.xeli.createmetalogistics.content.filterrequester.FilterRequesterBlock
 import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlock
 import com.xeli.createmetalogistics.content.stations.StationChunkLoaderBlock
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlock
@@ -71,6 +72,18 @@ object ModBlocks {
                 .instrument(NoteBlockInstrument.BASS)
                 .requiresCorrectToolForDrops()
                 .strength(3.5f)
+        )
+    }
+
+    val filterRequesterBlock: DeferredBlock<FilterRequesterBlock> = BLOCKS.registerBlock("filter_requester") {
+        FilterRequesterBlock(
+            BlockBehaviour.Properties.of().sound(
+                SoundType.METAL
+            )
+                .noOcclusion()
+                .requiresCorrectToolForDrops()
+                .strength(3.5f)
+                .destroyTime(1.2f)
         )
     }
 
