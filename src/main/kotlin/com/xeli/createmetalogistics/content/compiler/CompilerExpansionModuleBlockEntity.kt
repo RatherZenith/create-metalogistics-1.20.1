@@ -12,6 +12,8 @@ import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
+import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
@@ -102,7 +104,11 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
     fun acceptManifestTrigger(itemStack: ItemStack) {
         inventory.setStackInSlot(0, itemStack)
+        playGenerateManifestSound()
         setChanged()
+    }
+    fun playGenerateManifestSound() {
+        level?.playSound(null, blockPos, SoundEvents.VILLAGER_WORK_LIBRARIAN, SoundSource.BLOCKS, 1.0f, 1.5f + level!!.random.nextFloat() * 0.5f)
     }
 
     fun findCompilerBlockEntity(): StockManifestCompilerBlockEntity? {

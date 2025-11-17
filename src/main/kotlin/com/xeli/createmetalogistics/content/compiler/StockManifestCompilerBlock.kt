@@ -3,8 +3,11 @@ package com.xeli.createmetalogistics.content.compiler
 import com.mojang.serialization.MapCodec
 import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.wrench.IWrenchable
+import com.simibubi.create.content.logistics.BigItemStack
+import com.simibubi.create.content.logistics.packager.InventorySummary
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.simibubi.create.foundation.block.IBE
+import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlock
 import net.minecraft.core.BlockPos
@@ -30,6 +33,9 @@ import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 import net.neoforged.neoforge.common.Tags
+import ru.zznty.create_factory_abstractions.generic.key.item.ItemKey
+import ru.zznty.create_factory_abstractions.generic.support.GenericInventorySummary
+import java.lang.IllegalStateException
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<whatever>
 class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(properties),
@@ -150,7 +156,29 @@ class StockManifestCompilerBlock(properties: Properties) : DirectionalBlock(prop
         val blockEntityOptional = level.getBlockEntity(pos, ModBlockEntities.stockManifestCompilerBlockEntityType.get())
         if (blockEntityOptional.isPresent) {
             val be = blockEntityOptional.get()
-            be.generateManifest(be.accurateSummary.stacksByCount)
+            val summary = be.accurateSummary
+            // ("Block $be treating summary as (generic = ${summary is GenericInventorySummary}, InventorySummary = ${summary is InventorySummary})")
+            when(summary) {
+                is GenericInventorySummary -> {
+                    val stacksByCount = buildSet<BigItemStack> {
+                        for((key, genericStacks) in summary.map) {
+                            if(key is ItemKey) {
+                                for(stack in genericStacks) {
+                                    val itemStack = stack.get().key as ItemKey
+                                    val amount = stack.get().amount
+                                    add(BigItemStack(itemStack.stack, amount))
+                                }
+                            }
+                        }
+                    }.sortedByDescending { it.count }
+                    be.generateManifest(stacksByCount)
+                }
+                is InventorySummary -> {
+                    // Fallback method
+                    be.generateManifest(be.accurateSummary.stacksByCount)
+                }
+                else -> throw IllegalStateException()
+            }
         }
     }
 

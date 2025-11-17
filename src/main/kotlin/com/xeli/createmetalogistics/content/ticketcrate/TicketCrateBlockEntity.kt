@@ -33,6 +33,7 @@ import net.minecraft.world.phys.BlockHitResult
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
+import ru.zznty.create_factory_abstractions.api.generic.AbstractionsCapabilities
 import java.util.*
 
 // Ticket crate BE:
@@ -234,6 +235,13 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
                 ModBlockEntities.ticketCrateBlockEntityType.get(),
                 { be, d ->
                     be.inventory
+                }
+            )
+            event.registerBlockEntity(
+                AbstractionsCapabilities.GENERIC_INVENTORY,
+                ModBlockEntities.ticketCrateBlockEntityType.get(),
+                {be, d ->
+                    be.inventory as BottomlessTicketItemHandler
                 }
             )
         }

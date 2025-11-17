@@ -8,6 +8,7 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.packagerLink.WiFiParticle
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
+import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.screen.custom.FilterRequesterMenu
 import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
@@ -25,6 +26,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import ru.zznty.create_factory_abstractions.generic.support.GenericOrder
+import ru.zznty.create_factory_abstractions.generic.support.GenericLogisticsManager
 
 // writing a new class that behaves similarly to redstone requester block entity
 // (see: com.simibubi.create.content.logistics.redstoneRequester.RedstoneRequesterBlockEntity)
@@ -155,11 +158,14 @@ class FilterRequesterBlockEntity(pos: BlockPos, state: BlockState) : StockChecki
     }
 
     private fun tryRequest(stacks: List<BigItemStack>) {
-        broadcastPackageRequest(
+        // filter requesters can't perform recipes anyways, so there's no reason
+        // to bother with recipes
+        LogisticsMod.LOGGER.info("Filter Requester ordering $stacks")
+        val order = GenericOrder.of(PackageOrderWithCrafts.simple(stacks))
+        GenericLogisticsManager.broadcastPackageRequest(
+            this.behaviour.freqId,
             LogisticallyLinkedBehaviour.RequestType.REDSTONE,
-            // filter requesters can't perform recipes anyways, so there's no reason
-            // to bother with recipes
-            PackageOrderWithCrafts.simple(stacks),
+            order,
             null,
             encodedTargetAddress
         )
