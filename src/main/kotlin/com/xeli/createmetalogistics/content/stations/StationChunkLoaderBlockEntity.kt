@@ -13,9 +13,14 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.Connection
 import net.minecraft.network.chat.Component
+import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ClientGamePacketListener
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
 import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.state.BlockState
@@ -53,14 +58,86 @@ class StationChunkLoaderBlockEntity(
         }
     }
 
+    private fun checkStationAttachedState() {
+        val station = findTrainStationBlockEntity()
+        if (station != null) {
+            if(target != station) {
+                target = station
+                station.attachChunkLoader(this)
+            }
+        } else {
+            // Not needed: getting a block entity (as in findTrainStationBlockEntity) will
+            //  typically behave as desired, regardless of the state of the chunk an entity is in
+            /* val targetPos = blockPos.offset(targetRelativePos)
+            val canTargetPositionBeLoaded = level?.isLoaded(targetPos) ?: false */
+
+
+            if (target != null) {
+                target!!.removeChunkLoader(this)
+                target = null
+            }
+        }
+    }
+
+    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+        val tag = CompoundTag()
+        registries.nbtCtx {
+            tag.store("TargetPos", BlockPos.CODEC, blockPos.offset(targetRelativePos))
+            tag.putBoolean("Connected", target != null)
+            target?.station?.name?.let {
+                tag.putString("TargetName", it)
+            }
+            (target?.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size?.let {
+                tag.putInt("TargetConnectedLoaderCount", it)
+            }
+        }
+        return tag
+    }
+    override fun getUpdatePacket(): Packet<ClientGamePacketListener> {
+        return ClientboundBlockEntityDataPacket.create(this)
+    }
+
+    fun updateHoverInformationForClients() {
+        val serverLevel = level ?: return
+        val state = serverLevel.getBlockState(blockPos)
+        serverLevel.sendBlockUpdated(blockPos, state, state, 3)
+    }
+
+    override fun handleUpdateTag(tag: CompoundTag, registries: HolderLookup.Provider) {
+        registries.nbtCtx {
+            tag.get("TargetPos").runIfPresent(BlockPos.CODEC, ::clientTargetPos::set)
+            clientIsConnected = tag.getBoolean("Connected")
+            clientStationName = tag.getString("TargetName")
+            clientConnectedLoaderCount = tag.getInt("TargetConnectedLoaderCount")
+        }
+    }
+
+    override fun onDataPacket(
+        net: Connection,
+        pkt: ClientboundBlockEntityDataPacket,
+        registries: HolderLookup.Provider
+    ) {
+        val tag = pkt.tag
+        registries.nbtCtx {
+            tag.get("TargetPos").runIfPresent(BlockPos.CODEC, ::clientTargetPos::set)
+            clientIsConnected = tag.getBoolean("Connected")
+            clientStationName = tag.getString("TargetName")
+            clientConnectedLoaderCount = tag.getInt("TargetConnectedLoaderCount")
+        }
+    }
+
     // Goggle information
+    private var clientTargetPos: BlockPos? = null
+    private var clientIsConnected: Boolean = false
+    private var clientStationName: String? = null
+    private var clientConnectedLoaderCount: Int? = null
+
     override fun addToGoggleTooltip(tooltip: MutableList<Component>, isPlayerSneaking: Boolean): Boolean {
-        val target = target
-        if (target != null && target.station != null) {
+        if (clientIsConnected) {
             // Will not succeed because the target information (as well as the target relative pos) are not
             // available on the client
-            val stationName = target.station!!.name
-            val stationLoaders = (target.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size ?: 0
+            val stationName = clientStationName ?: ""
+            val stationLoaders = clientConnectedLoaderCount ?: 0
             LangBuilder(LogisticsMod.MODID)
                 .add(
                     Component.translatable(
@@ -69,8 +146,11 @@ class StationChunkLoaderBlockEntity(
                         stationLoaders
                     )
                 )
-                .add(Component.literal(
-                    "Target pos: $targetRelativePos"
+                .forGoggles(tooltip)
+            LangBuilder(LogisticsMod.MODID)
+                .add(Component.translatable(
+                    "message.createmetalogistics.station_chunk_loader.connected_info2",
+                    clientTargetPos?.toShortString() ?: ""
                 ))
                 .forGoggles(tooltip)
             return true
@@ -79,9 +159,6 @@ class StationChunkLoaderBlockEntity(
                 .add(
                     Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed")
                 )
-                .add(Component.literal(
-                    "Target pos: $targetRelativePos"
-                ))
                 .forGoggles(tooltip)
             return true
         }
@@ -104,15 +181,9 @@ class StationChunkLoaderBlockEntity(
             BlockEntityTicker { level: Level, blockPos: BlockPos, blockState: BlockState, be: StationChunkLoaderBlockEntity ->
                 with(be) {
                     if (timeSinceLastCheck == 0) {
-                        val station = findTrainStationBlockEntity()
-                        if (station != null) {
-                            target = station
-                            station.attachChunkLoader(this)
-                        } else {
-                            if (target != null) {
-                                target!!.removeChunkLoader(this)
-                                target = null
-                            }
+                        checkStationAttachedState()
+                        if(!level.isClientSide && level.hasNearbyAlivePlayer(blockPos.x.toDouble(), blockPos.y.toDouble(), blockPos.z.toDouble(), 6.0)) {
+                            updateHoverInformationForClients()
                         }
                         timeSinceLastCheck = 200
                     } else {
@@ -120,14 +191,6 @@ class StationChunkLoaderBlockEntity(
                     }
                 }
             }
-
-        fun helpSetCustomData(offset: Vec3i, registries: HolderLookup.Provider): CustomData {
-            val tag = CompoundTag()
-            registries.nbtCtx {
-                tag.store("TargetPos", Vec3i.CODEC, offset)
-            }
-            return CustomData.of(tag)
-        }
 
         val maxDistance: Int
             get() = MyConfig.trainStationMaxDistance
