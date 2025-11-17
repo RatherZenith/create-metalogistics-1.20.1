@@ -160,7 +160,6 @@ class FilterRequesterBlockEntity(pos: BlockPos, state: BlockState) : StockChecki
     private fun tryRequest(stacks: List<BigItemStack>) {
         // filter requesters can't perform recipes anyways, so there's no reason
         // to bother with recipes
-        LogisticsMod.LOGGER.info("Filter Requester ordering $stacks")
         val order = GenericOrder.of(PackageOrderWithCrafts.simple(stacks))
         GenericLogisticsManager.broadcastPackageRequest(
             this.behaviour.freqId,

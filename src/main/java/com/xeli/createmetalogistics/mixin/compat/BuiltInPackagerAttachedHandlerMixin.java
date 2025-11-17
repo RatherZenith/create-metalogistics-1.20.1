@@ -13,17 +13,12 @@ import ru.zznty.create_factory_abstractions.generic.impl.BuiltInPackagerAttached
 import ru.zznty.create_factory_abstractions.generic.support.GenericInventorySummary;
 
 // formerly PackagerBlockEntityMixin
-// GenericPackagerBlockEntityMixin from CFL will be mixin with PackagerBlockEntity at priority 1000,
-// we don't want to continue mixin into that, so we can use BuiltInPackagerAttachedHandler instead
+// currently unused (see InventoryHasCustomAvailableItems and GenericInventorySummaryProvider)
 
-// (also note that this is a mixin into an unstable api, which can cause severe issues later on, or if there
-//  are any other mixins into the same method ...)
 @Mixin(value = BuiltInPackagerAttachedHandler.class)
 public class BuiltInPackagerAttachedHandlerMixin {
     @Shadow @Final private PackagerBlockEntity packagerBE;
 
-    // WIP:
-    // Let Packager link treat all entries of a ticket crate like a bottomless item handler (see creative crate)
     @Inject(
             method = "collectAvailable",
             at = @At(

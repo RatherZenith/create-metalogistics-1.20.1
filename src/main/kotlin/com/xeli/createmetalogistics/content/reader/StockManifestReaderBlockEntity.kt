@@ -98,7 +98,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks.also {
                 for ((index, stack) in it.iterator().withIndex()) {
                     if (stack.stack.isEmpty) {
-                        LogisticsMod.LOGGER.info("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
+                        LogisticsMod.LOGGER.warn("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
                     }
                 }
             }.filter { !it.stack.isEmpty && it.count > 0 })
@@ -140,7 +140,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
     private fun takeItemsFromSummary(mergedRequests: PartialMergedRequests) {
         for (bigItemStack in mergedRequests.items) {
-            LogisticsMod.LOGGER.info("Count of ${bigItemStack.stack} in $this at $blockPos is (${summary.getCountOf(bigItemStack.stack)})")
 
             summary.add(bigItemStack.stack, -bigItemStack.count)
             if(summary.getCountOf(bigItemStack.stack) < 0) {
@@ -303,7 +302,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         context: PackageOrderWithCrafts?,
         ignoredHandler: IdentifiedInventory?
     ): Pair<PackagerBlockEntity, PackagingRequest>? {
-        LogisticsMod.LOGGER.info("Manifest reader processed request")
         val packager: PackagerBlockEntity = fakePackagerBlockEntity()
 
         val availableCount = summary.getCountOf(stack)
@@ -328,7 +326,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         orderContext: GenericOrder?,
         ignoredHandler: IdentifiedInventory?
     ): Pair<PackagerBlockEntity, GenericRequest>? {
-        LogisticsMod.LOGGER.info("Manifest reader processed generic request")
         val packager: PackagerBlockEntity = fakePackagerBlockEntity()
 
         val key = genericStack.key as? ItemKey ?: return null
