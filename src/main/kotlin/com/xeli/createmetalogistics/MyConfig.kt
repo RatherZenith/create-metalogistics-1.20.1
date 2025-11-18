@@ -13,11 +13,11 @@ object MyConfig {
         BUILDER.comment("How far away chunkloaders can be linked to their train stations")
             .comment("(in chebyshev distance, in blocks)")
             .comment("note: Chunkloaders can have issues linking to stations that are outside of the view distance")
-            .defineInRange("trainStationMaxDistance", 96, 0, 1000)
+            .defineInRange("trainStationMaxDistance", 96, 0, Int.MAX_VALUE)
     private val TRAIN_STATION_MAX_LOADERS: ModConfigSpec.IntValue =
         BUILDER.comment("How many train station chunkloader blocks can be connected to a single train station")
             .comment("(does not give a warning when placing down chunkloaders above the count, you have to check after placing it)")
-            .defineInRange("chunkloaderMaxCount", 500, 0, 100000)
+            .defineInRange("chunkloaderMaxCount", 500, 0, Int.MAX_VALUE)
 
 
     private val COMPILER_COOLDOWN: ModConfigSpec.IntValue =

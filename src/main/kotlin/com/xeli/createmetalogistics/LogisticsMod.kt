@@ -8,6 +8,7 @@ import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntit
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.item.TicketItemDecorator
 import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
 import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
@@ -26,6 +27,7 @@ import net.neoforged.fml.ModContainer
 import net.neoforged.fml.common.Mod
 import net.neoforged.fml.config.ModConfig
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
+import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
 import net.neoforged.neoforge.client.gui.ConfigurationScreen
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory
@@ -120,5 +122,10 @@ class LogisticsModClient {
         event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
         event.register(ModMenuTypes.TICKET_CRATE_MENU.get(), ::TicketCrateScreen)
         event.register(ModMenuTypes.FILTER_REQUESTER_MENU.get(), ::FilterRequesterScreen)
+    }
+
+    @SubscribeEvent
+    fun registerItemDecorations(event: RegisterItemDecorationsEvent) {
+        event.register(ModItems.ticketItem, TicketItemDecorator())
     }
 }

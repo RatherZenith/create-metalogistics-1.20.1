@@ -67,6 +67,7 @@
   "message.createmetalogistics.block.clear": "Block link reset",
 
   "message.createmetalogistics.station_chunk_loader.connected_info": "Linked to train station \"%s\" with %d total chunkloaders",
+  "message.createmetalogistics.station_chunk_loader.connected_info2": "Station block world coordinates: %s",
 
   "block.createmetalogistics.expansion_module": "Compiler Expansion Module",
 
