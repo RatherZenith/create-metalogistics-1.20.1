@@ -39,6 +39,12 @@ import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
 import org.apache.commons.lang3.mutable.MutableBoolean
+import ru.zznty.create_factory_abstractions.api.generic.stack.GenericStack
+import ru.zznty.create_factory_abstractions.generic.key.item.ItemKey
+import ru.zznty.create_factory_abstractions.generic.support.GenericOrder
+import ru.zznty.create_factory_abstractions.generic.support.GenericPackagerBlockEntity
+import ru.zznty.create_factory_abstractions.generic.support.GenericPackagerLinkBlockEntity
+import ru.zznty.create_factory_abstractions.generic.support.GenericRequest
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 import kotlin.math.min
@@ -60,7 +66,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     ModBlockEntities.stockManifestReaderBlockEntityType.get(),
     pos,
     state
-), MenuProvider {
+), MenuProvider, GenericPackagerLinkBlockEntity {
     private var summary: InventorySummary = InventorySummary()
     private var originFreqId: UUID? = null
     private var storedTickets: MutableList<TicketData> = mutableListOf()
@@ -92,10 +98,10 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks.also {
                 for ((index, stack) in it.iterator().withIndex()) {
                     if (stack.stack.isEmpty) {
-                        LogisticsMod.LOGGER.info("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
+                        LogisticsMod.LOGGER.warn("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
                     }
                 }
-            }.filter { !it.stack.isEmpty })
+            }.filter { !it.stack.isEmpty && it.count > 0 })
         }
 
         originFreqId?.let {
@@ -134,7 +140,13 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
     private fun takeItemsFromSummary(mergedRequests: PartialMergedRequests) {
         for (bigItemStack in mergedRequests.items) {
+
             summary.add(bigItemStack.stack, -bigItemStack.count)
+            if(summary.getCountOf(bigItemStack.stack) < 0) {
+                LogisticsMod.LOGGER.warn("Count of ${bigItemStack.stack} in $this at $blockPos is below 0 (${summary.getCountOf(bigItemStack.stack)})")
+                summary.add(bigItemStack.stack, -summary.getCountOf(bigItemStack.stack))
+                throw IllegalStateException("Invalid summary count in $this at $blockPos")
+            }
         }
     }
 
@@ -198,7 +210,13 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     }
 
     private val fakePackager = object :
-        PackagerBlockEntity(AllBlockEntityTypes.PACKAGER.get(), this.blockPos, AllBlocks.PACKAGER.defaultState) {
+        PackagerBlockEntity(
+            AllBlockEntityTypes.PACKAGER.get(),
+            this.blockPos,
+            AllBlocks.PACKAGER.defaultState
+        ),
+        GenericPackagerBlockEntity
+    {
         // override fun
         override fun isTooBusyFor(type: RequestType): Boolean {
             return this@StockManifestReaderBlockEntity.isBusy(type)
@@ -207,11 +225,20 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         override fun attemptToSend(queuedRequests: MutableList<PackagingRequest>) {
             // THIS is where we send a ticket. Package metadata will be lost but address can be retained
             // Collect orders
-            val address = queuedRequests.first().address
-            val orderId = queuedRequests.first().orderId
-            val orders = queuedRequests.filter { it.address == address && it.orderId == orderId }
+            val acceptedRequests = queuedRequests.filter{it !in ignoreOrders}
+            if(acceptedRequests.isEmpty()) return
 
+            val address = acceptedRequests.first().address
+            val orderId = acceptedRequests.first().orderId
+
+            // Bug in how orders are sent by GenericLogisticsManager (CFA) causes repeated orders,
+            // but correct behavior needs the repeat orders to be ignored
+            // (also see behavior prior to cfl compat)
+            val orders = acceptedRequests.filter { it.address == address && it.orderId == orderId }
+
+            ignoreOrders.addAll(orders)
             queuedRequests.removeAll(orders)
+
             generateTicket(orders)
         }
 
@@ -227,10 +254,43 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             // maybe a visual effect?
             // super.flashLink()
         }
+
+        var ignoreOrders = mutableSetOf<Any>()
+        override fun attemptToSendGeneric(queuedRequests: MutableCollection<GenericRequest>) {
+            val requests = ArrayList<PackagingRequest>(queuedRequests.size)
+            val requestMapper: MutableMap<GenericRequest, PackagingRequest> = mutableMapOf()
+            for (request in queuedRequests) {
+                if(request in ignoreOrders) continue
+                val key = request.stack.key
+                if (key is ItemKey) {
+                    val proxyRequest = PackagingRequest(
+                        key.stack,
+                        request.count(),
+                        request.address(),
+                        request.linkIndex(),
+                        request.finalLink(),
+                        request.packageCounter(),
+                        request.orderId(),
+                        if (request.context() == null) null else request.context()!!.asCrafting()
+                    )
+                    requests.add(
+                        proxyRequest
+                    )
+                    requestMapper[request] = proxyRequest
+                }
+            }
+            if(requests.isNotEmpty()) {
+                attemptToSend(requests)
+                val keysToRemove = requestMapper.filter { it.value !in requests }.keys
+                queuedRequests.removeAll(keysToRemove)
+                ignoreOrders.addAll(keysToRemove)
+            }
+        }
+        private val genericPackager = GenericPackagerBlockEntity.from(this)
+
     }
 
     fun fakePackagerBlockEntity(): PackagerBlockEntity = fakePackager
-
 
     fun processRequest(
         stack: ItemStack,
@@ -250,6 +310,34 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         return Pair.of(
             packager,
             PackagingRequest.create(stack, toWithdraw, address, linkIndex, finalLink, 0, orderId, context)
+        )
+    }
+
+    override fun lazyTick() {
+        fakePackager.ignoreOrders.clear()
+    }
+
+    override fun processRequest(
+        genericStack: GenericStack,
+        address: String,
+        linkIndex: Int,
+        finalLink: MutableBoolean,
+        orderId: Int,
+        orderContext: GenericOrder?,
+        ignoredHandler: IdentifiedInventory?
+    ): Pair<PackagerBlockEntity, GenericRequest>? {
+        val packager: PackagerBlockEntity = fakePackagerBlockEntity()
+
+        val key = genericStack.key as? ItemKey ?: return null
+        val amount = genericStack.amount
+        val stack = key.stack
+
+        val availableCount = summary.getCountOf(stack)
+        if (availableCount == 0) return null
+        val toWithdraw = min(amount.toDouble(), availableCount.toDouble()).toInt()
+        return Pair.of(
+            packager,
+            GenericRequest.create(genericStack, toWithdraw, address, linkIndex, finalLink, orderId, 0, orderContext)
         )
     }
 

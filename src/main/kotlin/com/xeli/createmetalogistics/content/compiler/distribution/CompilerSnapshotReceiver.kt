@@ -38,6 +38,7 @@ class CompilerSnapshotReceiver(
             )
         )
         be.inventory.setStackInSlot(0, itemStack)
+        be.playGenerateManifestSound()
         be.setChanged()
 
         return result

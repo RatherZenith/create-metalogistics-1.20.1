@@ -16,7 +16,6 @@ object FilterRequesterScreenGhostHandler : IGhostIngredientHandler<FilterRequest
     ): List<IGhostIngredientHandler.Target<I>> {
         val menu = gui.menu
         // todo: handle fluid (generic, etc) types if a fluid packager is added
-        LogisticsMod.LOGGER.info("Ingredient class: ${ingredient.type}")
         if (ingredient.type != VanillaTypes.ITEM_STACK) {
             return emptyList()
         }

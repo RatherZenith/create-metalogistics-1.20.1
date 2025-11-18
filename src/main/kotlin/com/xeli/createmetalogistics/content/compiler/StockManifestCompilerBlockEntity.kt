@@ -39,6 +39,8 @@ import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
 import net.neoforged.neoforge.items.ItemStackHandler
 import net.neoforged.neoforge.registries.DeferredHolder
+import ru.zznty.create_factory_abstractions.generic.support.GenericLogisticsManager
+import ru.zznty.create_factory_abstractions.generic.support.GenericOrder
 import net.minecraft.world.entity.player.Inventory as PlayerInventory
 
 // Stock manifest reader BE:
@@ -243,9 +245,10 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         }
         if(level?.isClientSide == false) {
             val order = PackageOrderWithCrafts.simple(ticketData.list)
-            this.broadcastPackageRequest(
+            GenericLogisticsManager.broadcastPackageRequest(
+                this.behaviour.freqId,
                 LogisticallyLinkedBehaviour.RequestType.REDSTONE,
-                order,
+                GenericOrder.of(order),
                 null,
                 ticketData.packageAddress
             )
@@ -256,6 +259,10 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         // com.simibubi.create.AllSoundEvents.STOCK_LINK.playAt(level, worldPosition, 1.0f, 1.0f, false);
         // Make success particles
         // ...
+    }
+
+    fun playGenerateManifestSound() {
+        level?.playSound(null, blockPos, SoundEvents.VILLAGER_WORK_LIBRARIAN, SoundSource.BLOCKS, 1.0f, 1.5f + level!!.random.nextFloat() * 0.5f)
     }
 
     companion object {

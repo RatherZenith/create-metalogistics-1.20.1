@@ -1,6 +1,7 @@
 {
 	"required": true,
 	"package": "com.xeli.createmetalogistics.mixin",
+	"plugin": "com.xeli.createmetalogistics.LogisticsModMixinPlugin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"GlobalStationMixin",

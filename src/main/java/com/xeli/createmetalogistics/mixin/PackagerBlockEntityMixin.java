@@ -18,7 +18,6 @@ public class PackagerBlockEntityMixin {
 
     @Shadow public InvManipulationBehaviour targetInventory;
 
-    // WIP:
     // Let Packager link treat all entries of a ticket crate like a bottomless item handler (see creative crate)
     @Inject(
         method = "getAvailableItems",
