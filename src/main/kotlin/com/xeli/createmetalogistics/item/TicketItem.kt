@@ -70,4 +70,8 @@ class TicketItem(settings: Properties) : Item(settings) {
         }
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
     }
+
+    override fun isBarVisible(stack: ItemStack): Boolean {
+        return super.isBarVisible(stack)
+    }
 }
