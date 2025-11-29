@@ -35,18 +35,21 @@ class MyEMIPlugin : EmiPlugin {
 
         registry.addEmiStack(EmiStack.of(ModItems.ticketItem))
         registry.addEmiStack(EmiStack.of(ModItems.manifestItem))
+        var jeiPresent: Boolean = false
         try {
             Class.forName("mezz.jei.api.gui.drawable.IDrawable")
             // see if IDrawable is present (for AnimatedKinetics), then we can create deployer visuals
-
+            jeiPresent = Class.forName("mezz.jei.api.gui.drawable.IDrawable") != null
+        } catch (e: ClassNotFoundException) {
+            LogisticsMod.LOGGER.info("JEI not present; not attempting to add EMI integration")
+        }
+        if(jeiPresent) {
             val fakeDeployingRecipes = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY
             for (recipe in fakeDeployingRecipes) {
                 registry.addRecipe(EmiFakeDeployingRecipe(recipe))
             }
             registry.addCategory(CUSTOM_DEPLOYING_CATEGORY)
             registry.addWorkstation(CUSTOM_DEPLOYING_CATEGORY, DEPLOYER_WORKSTATION)
-        } catch (e: ClassNotFoundException) {
-            LogisticsMod.LOGGER.info("JEI not present; not attempting to add EMI integration")
         }
 
         registry.addDragDropHandler(
