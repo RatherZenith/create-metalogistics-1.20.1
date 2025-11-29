@@ -43,6 +43,7 @@ class MyEMIPlugin : EmiPlugin {
             for (recipe in fakeDeployingRecipes) {
                 registry.addRecipe(EmiFakeDeployingRecipe(recipe))
             }
+            registry.addCategory(CUSTOM_DEPLOYING_CATEGORY)
             registry.addWorkstation(CUSTOM_DEPLOYING_CATEGORY, DEPLOYER_WORKSTATION)
         } catch (e: ClassNotFoundException) {
             LogisticsMod.LOGGER.info("JEI not present; not attempting to add EMI integration")
