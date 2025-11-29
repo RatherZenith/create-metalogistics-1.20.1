@@ -13,8 +13,9 @@ object ModItemAttributeTypes {
     val ITEM_ATTRIBUTE_TYPES: DeferredRegister<ItemAttributeType> =
         DeferredRegister.create(CreateBuiltInRegistries.ITEM_ATTRIBUTE_TYPE, LogisticsMod.MODID)
 
-    val ORIGIN_NETWORK = register("meta_origin_network", OriginNetworkAttribute.Type)
-    val OWNER_ID = register("meta_network_owner_id", NetworkOwnerAttribute.Type)
+    val ORIGIN_NETWORK = register("origin_network", OriginNetworkAttribute.Type)
+    val OWNER_ID = register("network_owner_id", NetworkOwnerAttribute.Type)
+    val FORWARDING_ADDRESS = register("forwarding_address", ForwardingAddressAttribute.Type)
 
     private fun register(id: String, type: ItemAttributeType):
             DeferredHolder<ItemAttributeType, ItemAttributeType> {

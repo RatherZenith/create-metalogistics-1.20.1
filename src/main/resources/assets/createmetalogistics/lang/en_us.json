@@ -130,6 +130,12 @@
   "create.item_attributes.origin_network.inverted": "manifest/ticket's origin network is not: %s",
   "create.item_attributes.network_owner": "manifest/ticket's network owner: %s",
   "create.item_attributes.network_owner.inverted": "manifest/ticket's network owner is not: %s",
+  "create.item_attributes.forwarding_address": "Forwarding address matches: \"%s\"",
+  "create.item_attributes.forwarding_address.inverted": "Forwrading address does not match: \"%s\"",
+
+  "createmetalogistics.display_source.read_ticket_address": "Read Ticket Address",
+  "createmetalogistics.display_source.list_items_in_tickets": "List Items in Tickets",
+  "createmetalogistics.display_source.count_items_in_tickets": "Amount of Items in Tickets",
 
   "createmetalogistics.jei.manifest_description": "Contains information about stock networks; Created when a Stock Manifest Compiler or Compiler Expansion Module is activated with redstone",
   "createmetalogistics.jei.ticket_description": "Contains information about item requests; Created when a request is received by a Stock Manifest Reader or by manipulating a Stock Manifest",

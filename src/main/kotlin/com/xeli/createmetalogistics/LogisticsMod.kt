@@ -6,6 +6,7 @@ import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBloc
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
+import com.xeli.createmetalogistics.integration.displaysource.ModDisplaySources
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.item.TicketItemDecorator
@@ -79,6 +80,7 @@ class LogisticsMod {
         FakeDeployingRecipe.register(modEventBus)
 
         ModItemAttributeTypes.register(modEventBus)
+        ModDisplaySources.register(modEventBus)
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
