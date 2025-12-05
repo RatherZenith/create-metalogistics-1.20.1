@@ -1,12 +1,10 @@
 package com.xeli.createmetalogistics.integration.displaysource
 
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext
-import com.simibubi.create.content.redstone.displayLink.source.NumericSingleLineDisplaySource.ZERO
 import com.simibubi.create.content.redstone.displayLink.source.ValueListDisplaySource
 import com.simibubi.create.content.redstone.smartObserver.SmartObserverBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
 import net.createmod.catnip.data.IntAttached
-import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import java.util.stream.Stream
 

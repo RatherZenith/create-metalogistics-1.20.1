@@ -7,7 +7,7 @@ import com.simibubi.create.foundation.gui.AllGuiTextures
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
 import com.xeli.createmetalogistics.integration.jei.ModRecipeTypes
-import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
+import com.xeli.createmetalogistics.recipe.DeployingRecipeWithData
 import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.drawable.IDrawable
@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 
 
-class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<FakeDeployingRecipe> {
+class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<DeployingRecipeWithData> {
     private val icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ItemStack(AllBlocks.DEPLOYER))
     private val title = Component.translatable("${LogisticsMod.MODID}.jei.custom_deploying")
 
@@ -32,11 +32,11 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<FakeDeployin
     override fun getWidth(): Int = 177
     override fun getHeight(): Int = 70 + 20 * 3
 
-    override fun getRecipeType(): RecipeType<FakeDeployingRecipe> = ModRecipeTypes.CUSTOM_DEPLOYING
+    override fun getRecipeType(): RecipeType<DeployingRecipeWithData> = ModRecipeTypes.CUSTOM_DEPLOYING
     override fun getTitle(): Component = title
     override fun getIcon(): IDrawable = icon
 
-    override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: FakeDeployingRecipe, focuses: IFocusGroup) {
+    override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: DeployingRecipeWithData, focuses: IFocusGroup) {
         builder.addInputSlot(27, 51)
             .setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
             .addIngredients(recipe.targetItem)
@@ -45,7 +45,7 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<FakeDeployin
             .addIngredients(recipe.heldItem)
         builder.addOutputSlot(132, 51)
             .setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
-            .addIngredients(recipe.mainOutput)
+            .addItemStacks(recipe.getPossibleResultItems())
         if (recipe.sideOutput.isNotEmpty()) {
             for ((i, output) in recipe.sideOutput.withIndex()) {
                 builder.addOutputSlot(132, 51 + 19 + (i * -19))
@@ -59,7 +59,7 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<FakeDeployin
     }
 
     override fun draw(
-        recipe: FakeDeployingRecipe,
+        recipe: DeployingRecipeWithData,
         recipeSlotsView: IRecipeSlotsView,
         guiGraphics: GuiGraphics,
         mouseX: Double,
@@ -74,7 +74,7 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<FakeDeployin
         deployer.draw(guiGraphics, width / 2 - 13, 22)
     }
 
-    override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: FakeDeployingRecipe, focuses: IFocusGroup) {
+    override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: DeployingRecipeWithData, focuses: IFocusGroup) {
         if (recipe.description.isNotEmpty()) {
             builder.addText(recipe.description, width, height).setTextAlignment(VerticalAlignment.BOTTOM)
         }

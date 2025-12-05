@@ -4,7 +4,7 @@ import com.simibubi.create.compat.jei.category.animations.AnimatedDeployer
 import com.simibubi.create.foundation.gui.AllGuiTextures
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
-import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
+import com.xeli.createmetalogistics.recipe.DeployingRecipeWithData
 import dev.emi.emi.api.recipe.EmiRecipe
 import dev.emi.emi.api.recipe.EmiRecipeCategory
 import dev.emi.emi.api.stack.EmiIngredient
@@ -14,7 +14,7 @@ import dev.emi.emi.api.widget.WidgetHolder
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
 
-class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe) : EmiRecipe {
+class EmiFakeDeployingRecipe(val recipe: DeployingRecipeWithData) : EmiRecipe {
     private val deployer = AnimatedDeployer()
     override fun getCategory(): EmiRecipeCategory = MyEMIPlugin.CUSTOM_DEPLOYING_CATEGORY
 
