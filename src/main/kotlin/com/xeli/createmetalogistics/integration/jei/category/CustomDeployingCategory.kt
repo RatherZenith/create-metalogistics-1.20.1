@@ -6,8 +6,8 @@ import com.simibubi.create.compat.jei.category.animations.AnimatedDeployer
 import com.simibubi.create.foundation.gui.AllGuiTextures
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
+import com.xeli.createmetalogistics.integration.CustomDeployerRecipeCanBeDisplayed
 import com.xeli.createmetalogistics.integration.jei.ModRecipeTypes
-import com.xeli.createmetalogistics.recipe.DeployingRecipeWithData
 import mezz.jei.api.constants.VanillaTypes
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder
 import mezz.jei.api.gui.drawable.IDrawable
@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 
 
-class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<DeployingRecipeWithData> {
+class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<CustomDeployerRecipeCanBeDisplayed> {
     private val icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK, ItemStack(AllBlocks.DEPLOYER))
     private val title = Component.translatable("${LogisticsMod.MODID}.jei.custom_deploying")
 
@@ -32,11 +32,11 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<DeployingRec
     override fun getWidth(): Int = 177
     override fun getHeight(): Int = 70 + 20 * 3
 
-    override fun getRecipeType(): RecipeType<DeployingRecipeWithData> = ModRecipeTypes.CUSTOM_DEPLOYING
+    override fun getRecipeType(): RecipeType<CustomDeployerRecipeCanBeDisplayed> = ModRecipeTypes.CUSTOM_DEPLOYING
     override fun getTitle(): Component = title
     override fun getIcon(): IDrawable = icon
 
-    override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: DeployingRecipeWithData, focuses: IFocusGroup) {
+    override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: CustomDeployerRecipeCanBeDisplayed, focuses: IFocusGroup) {
         builder.addInputSlot(27, 51)
             .setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
             .addIngredients(recipe.targetItem)
@@ -46,20 +46,21 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<DeployingRec
         builder.addOutputSlot(132, 51)
             .setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
             .addItemStacks(recipe.getPossibleResultItems())
-        if (recipe.sideOutput.isNotEmpty()) {
-            for ((i, output) in recipe.sideOutput.withIndex()) {
+        val sideOutput = recipe.getPossibleSideOutputs()
+        if (sideOutput.isNotEmpty()) {
+            for ((i, output) in sideOutput.withIndex()) {
                 builder.addOutputSlot(132, 51 + 19 + (i * -19))
                     .setBackground(CreateRecipeCategory.getRenderedSlot(), -1, -1)
                     .addRichTooltipCallback { recipeSlotView, tooltip ->
                         tooltip.add(translation("jei.custom_deploying.side_output"))
                     }
-                    .addIngredients(output)
+                    .addItemStacks(output)
             }
         }
     }
 
     override fun draw(
-        recipe: DeployingRecipeWithData,
+        recipe: CustomDeployerRecipeCanBeDisplayed,
         recipeSlotsView: IRecipeSlotsView,
         guiGraphics: GuiGraphics,
         mouseX: Double,
@@ -69,12 +70,12 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<DeployingRec
         AllGuiTextures.JEI_DOWN_ARROW.render(
             guiGraphics,
             126,
-            29 + (if ((listOf(recipe.mainOutput) + recipe.sideOutput).size > 2) -19 else 0)
+            29 + (if ((listOf(recipe.getPossibleResultItems()) + recipe.getPossibleResultItems()).size > 2) -19 else 0)
         )
         deployer.draw(guiGraphics, width / 2 - 13, 22)
     }
 
-    override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: DeployingRecipeWithData, focuses: IFocusGroup) {
+    override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: CustomDeployerRecipeCanBeDisplayed, focuses: IFocusGroup) {
         if (recipe.description.isNotEmpty()) {
             builder.addText(recipe.description, width, height).setTextAlignment(VerticalAlignment.BOTTOM)
         }

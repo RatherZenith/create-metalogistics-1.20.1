@@ -1,0 +1,83 @@
+{
+  "type": "createmetalogistics:preset_custom_deployer",
+  "canUseConnectedSign": true,
+  "descriptionAsKeys": [
+    "createmetalogistics.jei.deploying.ticket_from_manifest"
+  ],
+  "heldItem": [
+    {
+      "item": "create:stock_link"
+    },
+    {
+      "item": "create:stock_ticker"
+    },
+    {
+      "item": "create:redstone_requester"
+    },
+    {
+      "item": "create:factory_gauge"
+    },
+    {
+      "item": "createmetalogistics:stock_manifest_compiler"
+    },
+    {
+      "item": "createmetalogistics:stock_manifest_reader"
+    },
+    {
+      "item": "create:white_table_cloth"
+    },
+    {
+      "item": "create:orange_table_cloth"
+    },
+    {
+      "item": "create:magenta_table_cloth"
+    },
+    {
+      "item": "create:light_blue_table_cloth"
+    },
+    {
+      "item": "create:yellow_table_cloth"
+    },
+    {
+      "item": "create:lime_table_cloth"
+    },
+    {
+      "item": "create:pink_table_cloth"
+    },
+    {
+      "item": "create:gray_table_cloth"
+    },
+    {
+      "item": "create:light_gray_table_cloth"
+    },
+    {
+      "item": "create:cyan_table_cloth"
+    },
+    {
+      "item": "create:purple_table_cloth"
+    },
+    {
+      "item": "create:blue_table_cloth"
+    },
+    {
+      "item": "create:brown_table_cloth"
+    },
+    {
+      "item": "create:green_table_cloth"
+    },
+    {
+      "item": "create:red_table_cloth"
+    },
+    {
+      "item": "create:black_table_cloth"
+    }
+  ],
+  "mainOutput": [
+    "createmetalogistics:ticket"
+  ],
+  "sideOutputs": [],
+  "targetItem": {
+    "item": "createmetalogistics:manifest"
+  },
+  "transformation": "convert_to_ticket"
+}

@@ -1,0 +1,22 @@
+{
+  "type": "createmetalogistics:preset_custom_deployer",
+  "canUseConnectedSign": true,
+  "descriptionAsKeys": [
+    "createmetalogistics.jei.deploying.name_tag"
+  ],
+  "heldItem": {
+    "item": "createmetalogistics:ticket_crate"
+  },
+  "mainOutput": [
+    "create:clipboard"
+  ],
+  "sideOutputs": [
+    [
+      "createmetalogistics:ticket"
+    ]
+  ],
+  "targetItem": {
+    "item": "create:clipboard"
+  },
+  "transformation": "transfer_clipboard_contents"
+}

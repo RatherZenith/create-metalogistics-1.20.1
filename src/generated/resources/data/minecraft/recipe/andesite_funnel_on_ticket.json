@@ -1,0 +1,28 @@
+{
+  "type": "createmetalogistics:preset_custom_deployer",
+  "descriptionAsKeys": [
+    "createmetalogistics.jei.deploying.andesite_funnel"
+  ],
+  "heldItem": {
+    "item": "create:andesite_funnel"
+  },
+  "mainOutput": [
+    "createmetalogistics:ticket",
+    "createmetalogistics:manifest"
+  ],
+  "sideOutputs": [
+    [
+      "createmetalogistics:ticket",
+      "createmetalogistics:manifest"
+    ]
+  ],
+  "targetItem": [
+    {
+      "item": "createmetalogistics:ticket"
+    },
+    {
+      "item": "createmetalogistics:manifest"
+    }
+  ],
+  "transformation": "take_one_item"
+}
