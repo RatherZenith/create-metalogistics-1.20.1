@@ -3,6 +3,7 @@ package com.xeli.createmetalogistics.integration.emi
 import com.simibubi.create.AllBlocks
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
+import com.xeli.createmetalogistics.recipe.ModRecipeTypes
 import com.xeli.createmetalogistics.screen.custom.FilterRequesterScreen
 import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
 import dev.emi.emi.api.EmiDragDropHandler
@@ -11,6 +12,7 @@ import dev.emi.emi.api.EmiPlugin
 import dev.emi.emi.api.EmiRegistry
 import dev.emi.emi.api.recipe.EmiRecipeCategory
 import dev.emi.emi.api.stack.EmiStack
+import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
 import net.neoforged.fml.loading.LoadingModList
 
@@ -44,9 +46,15 @@ class MyEMIPlugin : EmiPlugin {
             LogisticsMod.LOGGER.info("JEI not present; not attempting to add EMI integration")
         }
         if(jeiPresent) {
-            val fakeDeployingRecipes = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY
-            for (recipe in fakeDeployingRecipes) {
-                registry.addRecipe(EmiFakeDeployingRecipe(recipe))
+            val recipesHolder = Minecraft.getInstance()
+                .connection
+                ?.recipeManager
+                ?.getAllRecipesFor(ModRecipeTypes.DEPLOYING_WITH_DATA.get())
+                ?: return
+            for (entry in recipesHolder) {
+                val key = entry.id
+                val value = entry.value
+                registry.addRecipe(EmiFakeDeployingRecipe(key, value))
             }
             registry.addCategory(CUSTOM_DEPLOYING_CATEGORY)
             registry.addWorkstation(CUSTOM_DEPLOYING_CATEGORY, DEPLOYER_WORKSTATION)

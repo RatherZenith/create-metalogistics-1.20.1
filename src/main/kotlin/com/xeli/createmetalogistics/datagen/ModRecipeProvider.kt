@@ -101,5 +101,7 @@ class ModRecipeProvider(packOutput: PackOutput, lookupProvider: CompletableFutur
             .key('e', Items.ENDER_PEARL)
             .key('c', AllBlocks.RAILWAY_CASING)
             .build(output, "station_chunk_loader_2")
+
+        ModCustomDeployingRecipes.buildRecipes(output)
     }
 }

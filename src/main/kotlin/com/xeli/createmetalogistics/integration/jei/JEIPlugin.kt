@@ -10,6 +10,7 @@ import com.xeli.createmetalogistics.screen.custom.TicketCrateScreen
 import mezz.jei.api.IModPlugin
 import mezz.jei.api.JeiPlugin
 import mezz.jei.api.registration.*
+import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
 
 @JeiPlugin
@@ -38,7 +39,13 @@ class JEIPlugin : IModPlugin {
 
         val fakeDeployingRecipes = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList()
 
-        registration.addRecipes(ModRecipeTypes.CUSTOM_DEPLOYING, LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList())
+        // see CreateJEI
+        val recipesHolder = Minecraft.getInstance()
+            .connection
+            ?.recipeManager
+            ?.getAllRecipesFor(com.xeli.createmetalogistics.recipe.ModRecipeTypes.DEPLOYING_WITH_DATA.get())
+            ?: return
+        registration.addRecipes(ModRecipeTypes.CUSTOM_DEPLOYING, recipesHolder.map {it.value})
     }
 
     override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {

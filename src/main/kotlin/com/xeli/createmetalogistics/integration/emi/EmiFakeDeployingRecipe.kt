@@ -4,7 +4,8 @@ import com.simibubi.create.compat.jei.category.animations.AnimatedDeployer
 import com.simibubi.create.foundation.gui.AllGuiTextures
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
-import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
+import com.xeli.createmetalogistics.integration.CustomDeployerRecipeCanBeDisplayed
+import com.xeli.createmetalogistics.recipe.PresetCustomDeployerRecipe
 import dev.emi.emi.api.recipe.EmiRecipe
 import dev.emi.emi.api.recipe.EmiRecipeCategory
 import dev.emi.emi.api.stack.EmiIngredient
@@ -13,17 +14,14 @@ import dev.emi.emi.api.widget.SlotWidget
 import dev.emi.emi.api.widget.WidgetHolder
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.Recipe
+import java.util.stream.Stream
 
-class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe) : EmiRecipe {
+class EmiFakeDeployingRecipe(private val id: ResourceLocation, val recipe: CustomDeployerRecipeCanBeDisplayed) : EmiRecipe {
     private val deployer = AnimatedDeployer()
     override fun getCategory(): EmiRecipeCategory = MyEMIPlugin.CUSTOM_DEPLOYING_CATEGORY
-
-    private val id: ResourceLocation
-
-    init {
-        val from = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.getKey(recipe)!!.path
-        id = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "/$from")
-    }
 
     override fun getId(): ResourceLocation = id
 
@@ -62,7 +60,7 @@ class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe) : EmiRecipe {
             AllGuiTextures.JEI_DOWN_ARROW.render(
                 guiGraphics,
                 126,
-                29 + (if ((listOf(recipe.mainOutput) + recipe.sideOutput).size > 2) -19 else 0)
+                29 + (if ((listOf(recipe.getPossibleResultItems()) + recipe.getPossibleSideOutputs()).size > 2) -19 else 0)
             )
             deployer.draw(guiGraphics, displayWidth / 2 - 13, 22)
         }
@@ -79,15 +77,15 @@ class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe) : EmiRecipe {
         )
             .styleAsCreate()
         widgets.addSlot(
-            EmiIngredient.of(recipe.mainOutput),
+            ofList(recipe.getPossibleResultItems()),
             132,
             51
         )
             .styleAsCreate()
             .recipeContext(this)
-        if (recipe.sideOutput.isNotEmpty()) {
-            for ((i, output) in recipe.sideOutput.withIndex()) {
-                widgets.addSlot(EmiIngredient.of(output), 132, 51 + 19 + (i * -19))
+        if (recipe.getPossibleSideOutputs().isNotEmpty()) {
+            for ((i, output) in recipe.getPossibleSideOutputs().withIndex()) {
+                widgets.addSlot(ofList(output), 132, 51 + 19 + (i * -19))
                     .appendTooltip(translation("jei.custom_deploying.side_output"))
                     .styleAsCreate()
             }
@@ -99,4 +97,10 @@ class EmiFakeDeployingRecipe(val recipe: FakeDeployingRecipe) : EmiRecipe {
             EmiTextDrawable(recipe.description, displayWidth, displayHeight)
         )
     }
+    companion object {
+        fun ofList(stacks: List<ItemStack>): EmiIngredient = EmiIngredient.of(
+            Ingredient.of(stacks.stream())
+        )
+    }
+
 }

@@ -12,7 +12,9 @@ import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.item.TicketItemDecorator
 import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
 import com.xeli.createmetalogistics.network.ModPackets
-import com.xeli.createmetalogistics.recipe.FakeDeployingRecipe
+import com.xeli.createmetalogistics.recipe.PresetCustomDeployerRecipe
+import com.xeli.createmetalogistics.datagen.ModCustomDeployingRecipes
+import com.xeli.createmetalogistics.recipe.ModRecipeTypes
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.screen.custom.*
 import net.minecraft.client.gui.screens.Screen
@@ -47,11 +49,11 @@ class LogisticsMod {
         // Directly reference a slf4j logger
         val LOGGER: Logger = LogUtils.getLogger()
 
-        public val FAKE_DEPLOYING_RECIPE_REGISTRY_KEY: ResourceKey<Registry<FakeDeployingRecipe>> =
+        public val FAKE_DEPLOYING_RECIPE_REGISTRY_KEY: ResourceKey<Registry<PresetCustomDeployerRecipe>> =
             ResourceKey.createRegistryKey(
                 ResourceLocation.fromNamespaceAndPath(MODID, "fake_deploying")
             )
-        public val FAKE_DEPLOYING_RECIPE_REGISTRY: Registry<FakeDeployingRecipe> =
+        public val FAKE_DEPLOYING_RECIPE_REGISTRY: Registry<PresetCustomDeployerRecipe> =
             net.neoforged.neoforge.registries.RegistryBuilder(FAKE_DEPLOYING_RECIPE_REGISTRY_KEY)
                 .sync(false)
                 .create()
@@ -77,7 +79,7 @@ class LogisticsMod {
         ModDataComponents.register(modEventBus)
         ModBlockEntities.register(modEventBus)
         ModMenuTypes.register(modEventBus)
-        FakeDeployingRecipe.register(modEventBus)
+        ModRecipeTypes.register(modEventBus)
 
         ModItemAttributeTypes.register(modEventBus)
         ModDisplaySources.register(modEventBus)
