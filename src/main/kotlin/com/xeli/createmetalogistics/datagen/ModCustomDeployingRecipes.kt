@@ -119,7 +119,7 @@ object ModCustomDeployingRecipes {
             canUseSign()
             addSideOutput(Ingredient.of(ModItems.ticketItem))
             addDescription(listOf(
-                description("name_tag")
+                description("ticket_crate_on_clipboard")
             ))
             setPreset(DeployingWithDataPresetTransformation.TRANSFER_CLIPBOARD_CONTENTS)
         }

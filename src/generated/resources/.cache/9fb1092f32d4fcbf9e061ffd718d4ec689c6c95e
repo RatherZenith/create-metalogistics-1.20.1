@@ -1,4 +1,4 @@
-// 1.21.1	2025-12-05T19:58:40.3973308	Recipes
+// 1.21.1	2025-12-05T20:07:27.0498453	Recipes
 3e226fae8a6b9e779f5a513f2077d054c732815e data/createmetalogistics/advancement/recipes/redstone/expansion_module.json
 6bedc05c030b1a0b74f9e5b2ed6e3375c73480be data/createmetalogistics/advancement/recipes/redstone/filter_requester.json
 cd05f78a3920914926418a654f035b36d212ea31 data/createmetalogistics/advancement/recipes/redstone/stock_manifest_compiler.json
@@ -25,5 +25,5 @@ a9f7f91ee39d28fde5d19a20d4e911ad684ff17e data/minecraft/recipe/station_chunk_loa
 20feff0f62e904cb85a2a6754bdf193d833b2a64 data/minecraft/recipe/stock_manifest_compiler_clear.json
 d27d6ab79dea5959b1acc027b0ea20731f99436f data/minecraft/recipe/stock_manifest_reader_clear.json
 6a578bafb6a3abba4a5c25b791754e5eeb3e7a04 data/minecraft/recipe/ticket_crate_clear.json
-4f19887d3a3d8d0c1fe11ea800642b3a2be24c48 data/minecraft/recipe/ticket_crate_on_clipboard.json
+421d6518cb5f05fec194a77c49198f4836824215 data/minecraft/recipe/ticket_crate_on_clipboard.json
 bcff83d33fc9e00d4ea674abec89e0cf39e51ea7 data/minecraft/recipe/ticket_from_manifest.json

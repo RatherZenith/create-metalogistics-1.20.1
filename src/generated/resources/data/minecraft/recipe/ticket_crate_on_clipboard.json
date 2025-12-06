@@ -2,7 +2,7 @@
   "type": "createmetalogistics:preset_custom_deployer",
   "canUseConnectedSign": true,
   "descriptionAsKeys": [
-    "createmetalogistics.jei.deploying.name_tag"
+    "createmetalogistics.jei.deploying.ticket_crate_on_clipboard"
   ],
   "heldItem": {
     "item": "createmetalogistics:ticket_crate"
