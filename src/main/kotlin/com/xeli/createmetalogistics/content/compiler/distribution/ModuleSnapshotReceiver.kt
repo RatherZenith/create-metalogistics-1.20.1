@@ -38,8 +38,10 @@ class ModuleSnapshotReceiver(
                 originNetworkOwnerId = originOwnerId
             )
         )
-        be.acceptManifestTrigger(itemStack)
-        be.level?.server?.doRunTask( TickTask(0, be::playGenerateManifestSound) )
+        be.level?.server?.execute {
+            be.acceptManifestTrigger(itemStack)
+            be.playGenerateManifestSound()
+        }
 
         return result
     }
