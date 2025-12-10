@@ -64,6 +64,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     @get:Synchronized
     @set:Synchronized
     private var cooldown: Int = 0
+    // private var generateManifestNextTick = false
     var securityPolicy: SecurityPolicy = SecurityPolicy.default
     var acceptancePolicy: AcceptancePolicy = AcceptancePolicy.default
 
@@ -74,6 +75,11 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
             securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
             acceptancePolicy = AcceptancePolicy.entries[tag.getInt("AcceptancePolicy")]
             cooldown = tag.getInt("cooldown")
+            if(cooldown == -1) {
+                cooldown = 0
+                // Probably not useful or necessary,
+                // generateManifestNextTick = true
+            }
             tag.get("connectedModules").runIfPresent(BlockPos.CODEC.listOf()) {
                 connectedModules = it.toMutableList()
             }

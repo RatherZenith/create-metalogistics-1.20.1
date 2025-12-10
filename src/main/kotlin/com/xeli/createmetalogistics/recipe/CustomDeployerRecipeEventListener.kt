@@ -28,8 +28,8 @@ object CustomDeployerRecipeEventListener {
     fun onSearchEvent(event: DeployerRecipeSearchEvent) {
         val itemTarget = event.inventory.getItem(0)
         val heldItem = event.inventory.getItem(1)
-        fun DeployerRecipeSearchEvent.addOutput(inWorldAction: () -> ItemStack) =
-            addOutput(itemTarget, heldItem, itemTarget, inWorldAction)
+        fun DeployerRecipeSearchEvent.addOutput(priority: Int = 55, inWorldAction: () -> ItemStack) =
+            addOutput(itemTarget, heldItem, priority, inWorldAction)
 
         // build context for the custom deployer recipes
         val deployer = event.blockEntity
@@ -47,11 +47,13 @@ object CustomDeployerRecipeEventListener {
             }
         )
 
-        // add recipe transformations as deployer recipes
-        // by using item application recipe as a wrapper
+        // add recipe transformations as deployer recipes by using item application recipe as a wrapper
         val possibleRecipes = recipeManager.getRecipesFor(ModRecipeTypes.DEPLOYING_WITH_DATA.get(), input, level)
         for(recipe in possibleRecipes) {
-            event.addOutput {
+            val priority = 55 +
+                (if(recipe.value.requiresStockLink) 5 else 0) +
+                (if(recipe.value.canUseConnectedSign) 5 else 0)
+            event.addOutput(priority = priority) {
                 try {
                     val (craft, sideOutputs) = recipe.value.transformation.bothOutputs(input, recipe.value, level.registryAccess())
 
@@ -70,7 +72,7 @@ object CustomDeployerRecipeEventListener {
     fun DeployerRecipeSearchEvent.addOutput(
         itemTarget: ItemStack,
         heldItem: ItemStack,
-        outputItemPlaceholder: ItemStack,
+        priority: Int,
         craftAndPerformInWorldAction: () -> ItemStack
     ) {
         val id = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "custom_data")
@@ -91,7 +93,7 @@ object CustomDeployerRecipeEventListener {
             {
                 Optional.of(holder) // (recipe)
             },
-            55 // (priority)
+            priority // (priority)
             // Sequenced assembly: 100
             // Create's recipes: 50
         )

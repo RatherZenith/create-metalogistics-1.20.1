@@ -27,7 +27,7 @@ open class PresetCustomDeployerRecipe(
 
     // Currently unused (recipe will not show up in recipe book, can only be crafted through the recipe's transformer function)
     override fun canCraftInDimensions(p0: Int, p1: Int): Boolean = true
-    override fun getResultItem(provider: Provider): ItemStack = TODO()
+    override fun getResultItem(provider: Provider): ItemStack = mainOutput.firstOrNull() ?: ItemStack.EMPTY
     override fun assemble(inputs: MyRecipeInput, provider: Provider): ItemStack = TODO()
     override fun isSpecial() = true
 

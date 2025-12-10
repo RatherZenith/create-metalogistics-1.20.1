@@ -104,7 +104,6 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
     fun acceptManifestTrigger(itemStack: ItemStack) {
         inventory.setStackInSlot(0, itemStack)
-        playGenerateManifestSound()
         setChanged()
     }
     fun playGenerateManifestSound() {

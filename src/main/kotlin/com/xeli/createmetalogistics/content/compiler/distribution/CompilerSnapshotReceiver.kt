@@ -5,6 +5,7 @@ import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.item.ModItems
+import net.minecraft.server.TickTask
 import net.minecraft.world.item.ItemStack
 import java.util.*
 
@@ -38,7 +39,7 @@ class CompilerSnapshotReceiver(
             )
         )
         be.inventory.setStackInSlot(0, itemStack)
-        be.playGenerateManifestSound()
+        be.level?.server?.doRunTask( TickTask(0, be::playGenerateManifestSound) )
         be.setChanged()
 
         return result
