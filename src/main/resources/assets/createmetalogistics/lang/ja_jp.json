@@ -1,0 +1,156 @@
+{
+  "itemGroup.createmetalogistics": "Create: Meta Logistics",
+
+  "item.createmetalogistics.ticket": "アイテムリクエストチケット",
+  "item.createmetalogistics.ticket.tooltip1": "エンコードされた項目: %d",
+  "item.createmetalogistics.ticket.tooltip2": "転送先アドレス: \"%s\"",
+  "item.createmetalogistics.ticket.tooltip3": "ネットワーク所有者ID (ロックされている場合): %s",
+  "item.createmetalogistics.ticket.tooltip4": "マニフェスト発行元ID: %s",
+
+  "item.createmetalogistics.manifest": "ストックマニフェスト",
+  "item.createmetalogistics.manifest.tooltip1": "エンコードされた %d/%d 種類のアイテム",
+  "item.createmetalogistics.manifest.tooltip1_slice": "エンコードされた %d/%d 種類のアイテム (スライス %d-%d)",
+  "item.createmetalogistics.manifest.tooltip.author": "エンコードされた %d/%d 種類のアイテム",
+  "item.createmetalogistics.manifest.tooltip2": "マニフェスト発行元ID: %s",
+  "item.createmetalogistics.manifest.tooltip3": "マニフェスト発行元ID ID (ロックされている場合): %s",
+
+  "block.createmetalogistics.stock_manifest_compiler": "ストックマニフェストコンパイラ",
+
+  "container.createmetalogistics.stock_manifest_compiler": "ストックマニフェストコンパイラ",
+  "menu.createmetalogistics.stock_manifest_compiler.any": "すべて",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner": "同じ所有者",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin": "同じ発行元",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin": "同じ所有者＆同じ発行元",
+
+  "menu.createmetalogistics.stock_manifest_compiler.any.description": "全てのチケットを受け入れます",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner.description": "このネットワークがロックされている場合、同じ所有者のネットワークからのチケットのみ受け入れます",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin.description": "このネットワークのマニフェストから作成されたチケットのみ受け入れます",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin.description": "このネットワークがロックされている場合、同じ所有者のネットワークからのチケットのみ＆このネットワークのマニフェストから作成されたチケットのみ受け入れます",
+
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_all": "部分的な受け入れを許可 & チケットをすべて消費",
+  "menu.createmetalogistics.stock_manifest_compiler.require_all": "チケット上の全アイテムを要求",
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_part": "部分的な受け入れを許可 & チケットを部分的に消費",
+
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_all.description": "すべてのチケットを消費し、現在在庫にあるアイテムのみが送られます",
+  "menu.createmetalogistics.stock_manifest_compiler.require_all.description": "アイテムが在庫にない場合、チケットは消費されません",
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_part.description": "在庫にあるアイテムを送り、チケットに残った項目を入力スロットに戻します",
+
+  "menu.createmetalogistics.stock_manifest_compiler.input_slot": "チケットを受け入れます",
+  "menu.createmetalogistics.stock_manifest_compiler.output_slot": "マニフェストを出力します",
+  "menu.createmetalogistics.stock_manifest_compiler.security_button": "セキュリティポリシー",
+  "menu.createmetalogistics.stock_manifest_compiler.acceptance_button": "チケット受け入れポリシー",
+  "message.createmetalogistics.stock_manifest_compiler.access_denied": "コンパイラブロックへのアクセスが拒否されました",
+  "menu.createmetalogistics.stock_manifest_compiler.module_configuration": "%dモジュールが接続されています",
+  "menu.createmetalogistics.stock_manifest_compiler.module_configuration_1": "%dモジュールが接続されています",
+
+  "block.createmetalogistics.stock_manifest_reader": "ストックマニフェスト読み取り機",
+
+  "container.createmetalogistics.stock_manifest_reader": "ストックマニフェスト読み取り機",
+  "menu.createmetalogistics.stock_manifest_reader.input_slot": "マニフェストを受け入れます",
+  "menu.createmetalogistics.stock_manifest_reader.output_slot": "チケットを出力します",
+
+  "block.createmetalogistics.station_chunk_loader": "鉄道駅チャンクローダー",
+
+  "block.createmetalogistics.station_chunk_loader.tooltip1": "駅に接続されている場合、その駅に列車が到着すると、周囲3x3のチャンクを5分間読み込みます (最大%dブロック離れていても可能)",
+  "block.createmetalogistics.station_chunk_loader.tooltip2": "チャンクはロードされますが、装置やエンティティは動作しません",
+  "block.createmetalogistics.station_chunk_loader.tooltip.linked": "駅に接続済み: シフト+右クリックで解除",
+  "block.createmetalogistics.station_chunk_loader.tooltip.linked_dimension": "他のディメンションの駅に接続済み: シフト+右クリックで解除",
+
+  "message.createmetalogistics.station_chunk_loader.use_link": "この駅に接続しました",
+  "message.createmetalogistics.station_chunk_loader.use_link_indirect": "このブロックの駅に接続しました",
+  "message.createmetalogistics.station_chunk_loader.not_linked": "このブロックは駅に接続されていません",
+  "message.createmetalogistics.station_chunk_loader.place_link_failed": "ブロックが駅に接続されていません",
+  "message.createmetalogistics.station_chunk_loader.place_link_failed_wrong_dimension": "ブロックが駅に接続されていません (ディメンションが違います)",
+  "message.createmetalogistics.station_chunk_loader.place_link_success": "駅にブロックが接続されました",
+  "message.createmetalogistics.station_chunk_loader.not_placed": "ブロックが接続されていません: 最大距離は%dブロックです (現在の距離: %dブロック)",
+
+  "message.createmetalogistics.block.clear": "ブロックの接続を解除しました",
+
+  "message.createmetalogistics.station_chunk_loader.connected_info": "駅 \"%s\" に接続済み: 合計 %d個のチャンクローダーが接続",
+  "message.createmetalogistics.station_chunk_loader.connected_info2": "鉄道駅ブロックのワールド座標: %s",
+
+  "block.createmetalogistics.expansion_module": "コンパイラ拡張モジュール",
+
+  "container.createmetalogistics.expansion_module": "コンパイラ拡張モジュール",
+  "menu.createmetalogistics.expansion_module.input_slot": "チケットを受け入れ、リンクされたコンパイラがあれば転送します",
+  "menu.createmetalogistics.expansion_module.output_slot_hint1": "リンクされたコンパイラの代理として追加のマニフェストを1つ出力します",
+  "menu.createmetalogistics.expansion_module.output_slot_hint2": "(在庫のアイテム数が多すぎて1つのマニフェストに収まらない場合、コンパイラはマニフェストを分割し、リンクされた拡張モジュールに分散します)",
+  "menu.createmetalogistics.expansion_module.valid_configuration": "コンパイラに接続済み (モジュール番号 %d)",
+  "menu.createmetalogistics.expansion_module.invalid_configuration": "コンパイラに接続されていません",
+
+  "block.createmetalogistics.expansion_module.tooltip1": "コンパイラブロックに接続(Shift+右クリック、最大%dブロック離れていても可)し、大量の在庫のエンコードを可能にします",
+  "block.createmetalogistics.expansion_module.tooltip2": "追加のアイテムは各拡張モジュールで生成されたマニフェストにリストされ、通常通りマニフェスト読み取り機で読み取ることができます",
+
+  "block.createmetalogistics.expansion_module.tooltip.linked": "コンパイラに接続済み: シフト+右クリックで解除",
+  "block.createmetalogistics.expansion_module.tooltip.linked_dimension": "他のディメンションのコンパイラに接続済み: シフト+右クリックで解除",
+
+  "message.createmetalogistics.expansion_module.use_link": "このコンパイラに接続しました",
+  "message.createmetalogistics.expansion_module.use_link_indirect": "このブロックのコンパイラに接続しました",
+  "message.createmetalogistics.expansion_module.not_linked": "このブロックはコンパイラに接続されていません",
+  "message.createmetalogistics.expansion_module.place_link_failed": "ブロックがコンパイラに接続されていません",
+  "message.createmetalogistics.expansion_module.place_link_failed_wrong_dimension": "ブロックがコンパイラに接続されていません (ディメンションが違います)",
+  "message.createmetalogistics.expansion_module.place_link_success": "コンパイラにブロックが接続されました",
+  "message.createmetalogistics.expansion_module.place_link_failed_distance": "ブロックが接続されていません: 最大距離は%dブロックです (現在の距離: %dブロック)",
+
+  "block.createmetalogistics.ticket_crate": "チケットクレート",
+  "container.createmetalogistics.ticket_crate": "チケットクレート",
+  "block.createmetalogistics.ticket_crate.tooltip1": "9種類のアイテムに対応した無制限のチケット供給源。主にリクエストシステムでの使用を想定。配置および設定可能。",
+  "block.createmetalogistics.ticket_crate.tooltip2": "ネットワークに接続することで、生成されたチケットにそのネットワークの所有者属性を継承させることができます (発信元ネットワークは常にN/Aになります)",
+  "block.createmetalogistics.ticket_crate.tooltip3": "クリップボードをこのブロックに使用して、必要な材料をチケットに移すことができます",
+  "menu.createmetalogistics.ticket_crate.input_slot": "アイテムを置いてチケットのリクエストを設定",
+  "menu.createmetalogistics.ticket_crate.address": "転送先アドレス",
+  "menu.createmetalogistics.ticket_crate.address_hint": "転送先アドレス",
+
+  "message.createmetalogistics.ticket_crate.access_denied": "チケットクレートブロックへのアクセスが拒否されました",
+  "message.createmetalogistics.ticket_crate.transfer": "クリップボードからチケットへ %d項目 (合計 %dアイテム) を転送しました",
+
+  "block.createmetalogistics.filter_requester": "フィルターリクエスター",
+  "container.createmetalogistics.filter_requester": "フィルターリクエスター",
+  "block.createmetalogistics.filter_requester.tooltip1": "レッドストーンリクエスターのフィルターバージョンで、最大9種類のアイテムではなく、一つのフィルターでリクエストするアイテムを設定できます",
+  "block.createmetalogistics.filter_requester.tooltip2": "設置し開いて設定",
+  "menu.createmetalogistics.filter_requester.input_slot": "フィルター (リスト、属性、パッケージ) を置いてリクエストを設定",
+  "menu.createmetalogistics.filter_requester.allow_partial_checkbox": "部分的なリクエストを許可",
+  "menu.createmetalogistics.filter_requester.filter_button": "フィルターモード",
+  "menu.createmetalogistics.filter_requester.one_type": "1種類",
+  "menu.createmetalogistics.filter_requester.one_type.description": "フィルターに一致する一種類のアイテムのみを要求します",
+  "menu.createmetalogistics.filter_requester.any_type": "いずれかの種類",
+  "menu.createmetalogistics.filter_requester.any_type.description": "フィルターに一致する任意の(混ざった)種類のアイテムを指定の数まで要求します",
+
+  "createmetalogistics.configuration.trainStationMaxDistance": "接続可能な鉄道駅とチャンクローダーの最大距離",
+  "createmetalogistics.configuration.chunkloaderMaxCount": "チャンクローダーの最大接続数",
+
+  "createmetalogistics.configuration.compilerCooldown": "コンパイラのクールダウン",
+  "createmetalogistics.configuration.manifestMaxBytes": "マニフェストアイテム最大バイト数",
+
+  "createmetalogistics.configuration.expansionModuleCooldownModifier": "拡張モジュールのクールダウン修正係数",
+  "createmetalogistics.configuration.expansionModuleMaxDistance": "拡張モジュールの最大距離",
+  "createmetalogistics.configuration.expansionModuleMaxCount": "拡張モジュールの最大接続数",
+
+  "create.item_attributes.origin_network": "マニフェスト/チケットの発行元ネットワークが %s であるか",
+  "create.item_attributes.origin_network.inverted": "マニフェスト/チケットの発行元ネットワークが %s ではないか",
+  "create.item_attributes.network_owner": "マニフェスト/チケットの発行元ネットワークの所有者が %s であるか",
+  "create.item_attributes.network_owner.inverted": "マニフェスト/チケットの発行元ネットワークの所有者が %s でないか",
+  "create.item_attributes.forwarding_address": "転送先アドレス \"%s\" に一致するか",
+  "create.item_attributes.forwarding_address.inverted": "転送先アドレスが \"%s\" に一致しないか",
+
+  "createmetalogistics.display_source.read_ticket_address": "チケットの宛先を読み取る",
+  "createmetalogistics.display_source.list_items_in_tickets": "チケット内のアイテムの一覧",
+  "createmetalogistics.display_source.count_items_in_tickets": "チケット内のアイテムの量",
+
+  "createmetalogistics.jei.manifest_description": "在庫ネットワークに関する情報を含みます: ストックマニフェストコンパイラまたはコンパイラ拡張モジュールがレッドストーン信号を受け取ったときに作成されます",
+  "createmetalogistics.jei.ticket_description": "アイテムリクエストに関する情報を含みます: ストックマニフェスト読み取り機がリクエストを受け取ったとき、またはストックマニフェストを操作することで作成されます",
+
+  "createmetalogistics.jei.custom_deploying": "データの編集",
+
+  "createmetalogistics.jei.custom_deploying.side_output": "取り除いたアイテムデータは新たなマニフェスト/チケットとしてデプロイヤーに格納されます",
+  "createmetalogistics.jei.deploying.ticket_with_filter_and_stock_link": "ストックリンクをデプロイヤーに接続する必要があります。在庫にないアイテムは差し引かれます",
+  "createmetalogistics.jei.deploying.ticket_crate_on_clipboard": "材料チェックリストから必要な材料をチケットに移します。デプロイヤーに隣接する看板を送信先アドレスとして使用できます",
+  "createmetalogistics.jei.deploying.ticket_from_manifest": "マニフェストの内容をチケットにコピーします。デプロイヤーに隣接する看板を送信先アドレスとして使用できます",
+  "createmetalogistics.jei.deploying.filters": "フィルターに一致するアイテムと一致しないアイテムを分割します",
+  "createmetalogistics.jei.deploying.andesite_funnel": "チケットから1つのアイテムを取り除く",
+  "createmetalogistics.jei.deploying.brass_funnel": "チケットから1スタックのアイテムを取り除く",
+  "createmetalogistics.jei.deploying.brass_tunnel": "チケットから1種類のアイテムを取り除く",
+  "createmetalogistics.jei.deploying.name_tag": "パッケージアドレスを設定",
+
+  "emi.category.createmetalogistics.custom_deploying": "データの編集"
+}
