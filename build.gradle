@@ -23,9 +23,9 @@ repositories {
         name = "Kotlin for Forge"
         setUrl("https://thedarkcolour.github.io/KotlinForForge/")
     }
-    /*maven {
+    maven {
         url = "https://api.modrinth.com/maven"
-    }*/
+    }
 
     // Create mod
     maven { url = "https://maven.createmod.net" } // Create, Ponder, Flywheel
@@ -178,7 +178,6 @@ dependencies {
 
 
 
-
     // Create mod
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") { transitive = false }
     implementation("net.createmod.ponder:Ponder-NeoForge-${minecraft_version}:${ponder_version}")
@@ -192,6 +191,14 @@ dependencies {
 
     // if you want to test your mod with FL
     // localRuntime "ru.zznty:create_factory_logistics-${minecraft_version}:${create_factory_abstractions_version}"
+
+    // Create: Additional Logistics
+    // (see: https://modrinth.com/mod/create-additional-logistics)
+    compileOnly "maven.modrinth:create-additional-logistics:${create_additional_logistics_version}"
+    runtimeOnly "maven.modrinth:create-additional-logistics:${create_additional_logistics_version}"
+
+    // Test/datagen with Create: Additional Logistics
+    localRuntime "maven.modrinth:create-additional-logistics:${create_additional_logistics_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
