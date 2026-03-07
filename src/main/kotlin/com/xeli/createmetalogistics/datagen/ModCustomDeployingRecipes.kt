@@ -9,11 +9,14 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.recipe.DeployingWithDataPresetTransformation
 import com.xeli.createmetalogistics.recipe.PresetCustomDeployerRecipeBuilder
+import dev.khloeleclair.create.additionallogistics.common.registries.CALBlocks
+import dev.khloeleclair.create.additionallogistics.common.registries.CALItems
 import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.ItemLike
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition
 
 object ModCustomDeployingRecipes {
     fun buildRecipes(output: RecipeOutput) {
@@ -122,6 +125,20 @@ object ModCustomDeployingRecipes {
                 description("ticket_crate_on_clipboard")
             ))
             setPreset(DeployingWithDataPresetTransformation.TRANSFER_CLIPBOARD_CONTENTS)
+        }
+
+        withBuilder(output) {
+            heldInput(Ingredient.of(CALBlocks.PACKAGE_EDITOR))
+            target(Ingredient.of(ModItems.ticketItem))
+            mainOutputs(Ingredient.of(ModItems.ticketItem))
+            canUseSign()
+            withCondition(
+                ModLoadedCondition("createadditionallogistics")
+            )
+            addDescription(listOf(
+                description("package_editor_on_ticket")
+            ))
+            setPreset(DeployingWithDataPresetTransformation.EDIT_TICKET_ADDRESS)
         }
     }
     fun description(string: String) = modId("jei.deploying.$string")

@@ -151,6 +151,7 @@
   "createmetalogistics.jei.deploying.brass_funnel": "Removes 1 item stack",
   "createmetalogistics.jei.deploying.brass_tunnel": "Removes 1 item type",
   "createmetalogistics.jei.deploying.name_tag": "Sets package address",
+  "createmetalogistics.jei.deploying.package_editor_on_ticket": "Applies package editor rules to the ticket address, using sign or clipboard adjacent to the deployer as rules list. Stock link may be connected to authenticate the new ticket metadata.",
 
   "emi.category.createmetalogistics.custom_deploying": "Deploying+Data"
 }

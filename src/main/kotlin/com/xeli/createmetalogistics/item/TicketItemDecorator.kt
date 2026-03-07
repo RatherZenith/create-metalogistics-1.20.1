@@ -17,6 +17,8 @@ import net.neoforged.neoforge.client.IItemDecorator
 class TicketItemDecorator: IItemDecorator {
     private val minecraft = Minecraft.getInstance()
     private val DEFAULT_ITEM_RENDER_OFFSET = 150
+
+    // Based on the implementation of renderItem in GuiGraphics
     private fun renderSmallItem(graphics: GuiGraphics, font: Font, stack: ItemStack, x: Int, y: Int, area: RenderArea = RenderArea.TOP_RIGHT) {
         val bakedmodel: BakedModel = minecraft.itemRenderer.getModel(stack, minecraft.level, minecraft.player, 0)
         graphics.pose().pushPose()

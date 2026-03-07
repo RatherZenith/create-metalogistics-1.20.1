@@ -31,7 +31,7 @@ object ModBlocks {
             )
         }
 
-    val compilerExpansionModuleBlock: DeferredBlock<Block> = BLOCKS.registerBlock("expansion_module") {
+    val compilerExpansionModuleBlock: DeferredBlock<CompilerExpansionModuleBlock> = BLOCKS.registerBlock("expansion_module") {
         CompilerExpansionModuleBlock(
             BlockBehaviour.Properties.of().sound(
                 SoundType.CHERRY_WOOD

@@ -1,4 +1,4 @@
-// 1.21.1	2025-12-05T20:07:27.0498453	Recipes
+// 1.21.1	2026-03-07T12:33:16.7622671	Recipes
 3e226fae8a6b9e779f5a513f2077d054c732815e data/createmetalogistics/advancement/recipes/redstone/expansion_module.json
 6bedc05c030b1a0b74f9e5b2ed6e3375c73480be data/createmetalogistics/advancement/recipes/redstone/filter_requester.json
 cd05f78a3920914926418a654f035b36d212ea31 data/createmetalogistics/advancement/recipes/redstone/stock_manifest_compiler.json
@@ -20,6 +20,7 @@ cfed2a91a9583af40a621cdf69b0b44aae09ef09 data/minecraft/recipe/filters_on_ingred
 481e4fcbf428c8a0b2a0d844df375295e3db7d7b data/minecraft/recipe/filter_and_stock_link_on_ingredient.json
 ad30b137f5ac439bcb4b40e08f2867f06e330d17 data/minecraft/recipe/filter_requester_clear.json
 beb321d04ed6fbdaf9a1f2d1d58c38862b8d1988 data/minecraft/recipe/name_tag_on_barrier.json
+4b731f0fd9734302c223237f38247cc3199b6832 data/minecraft/recipe/package_editor_on_ticket.json
 469f6bd9470e57edc59b773ed5c5e62db7f6f018 data/minecraft/recipe/station_chunk_loader_1.json
 a9f7f91ee39d28fde5d19a20d4e911ad684ff17e data/minecraft/recipe/station_chunk_loader_2.json
 20feff0f62e904cb85a2a6754bdf193d833b2a64 data/minecraft/recipe/stock_manifest_compiler_clear.json

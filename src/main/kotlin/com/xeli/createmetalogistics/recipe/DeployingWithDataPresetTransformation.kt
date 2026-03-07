@@ -6,10 +6,12 @@ import com.simibubi.create.content.logistics.box.PackageItem
 import com.simibubi.create.content.logistics.filter.FilterItemStack
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.simibubi.create.content.logistics.packagerLink.LogisticsManager
+import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.ModDataComponents.MANIFEST as MANIFEST_DATA
 import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET_DATA
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.content.filterrequester.FilterPolicy
+import com.xeli.createmetalogistics.integration.CreateAdditionalLogisticsRegex
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.util.clearRequestedItemsFromClipboard
 import com.xeli.createmetalogistics.util.requestedItemsFromClipboard
@@ -144,6 +146,54 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
                         signContents,
                         manifestData.originNetworkId,
                         Optional.ofNullable(ownerId)
+                    )
+                )
+            } to listOf()
+        }
+    },
+    EDIT_TICKET_ADDRESS {
+        override fun bothOutputs(
+            inputs: PresetCustomDeployerRecipe.MyRecipeInput,
+            recipe: PresetCustomDeployerRecipe,
+            provider: Provider
+        ): Pair<ItemStack, List<ItemStack>> {
+            val network = inputs.stockNetwork
+            val ownerId = if (network != null) {
+                Create.LOGISTICS.logisticsNetworks[network]?.owner
+            } else {
+                null
+            }
+            val originalTicketData = inputs.realInputStack.get(TICKET_DATA) ?: return inputs.realInputStack to listOf()
+            val newOwnerId: Optional<UUID>
+            val newOriginId: Optional<UUID>
+            if(originalTicketData.requestNetworkOwnerId == Optional.ofNullable(ownerId)) {
+                newOwnerId = originalTicketData.requestNetworkOwnerId
+                newOriginId = originalTicketData.originNetworkId
+            } else {
+                newOwnerId = Optional.empty()
+                newOriginId = Optional.empty()
+            }
+            val newAddress = try {
+                CreateAdditionalLogisticsRegex().run {
+                    inputs.targetDeployer.replaceString(originalTicketData.packageAddress)
+                }
+            } catch (e: ClassNotFoundException) {
+                val exception = IllegalStateException("Create: Additional Logistics Mod could not be loaded", e)
+                LogisticsMod.LOGGER.warn("$exception")
+                "[ERROR EDITING ADDRESS]"
+            } catch (e: Exception) {
+                val exception = RuntimeException("Error replacing string", e)
+                LogisticsMod.LOGGER.warn("$exception")
+                "[ERROR EDITING ADDRESS]"
+            }
+
+            return inputs.realInputStack.copy().also {
+                it.set(
+                    TICKET_DATA,
+                    originalTicketData.copy(
+                        packageAddress = newAddress,
+                        requestNetworkOwnerId = newOwnerId,
+                        originNetworkId = newOriginId
                     )
                 )
             } to listOf()

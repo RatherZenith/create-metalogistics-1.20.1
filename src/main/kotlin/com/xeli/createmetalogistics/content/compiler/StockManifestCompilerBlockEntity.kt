@@ -31,9 +31,11 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
+import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
@@ -370,8 +372,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
                 },
                 placeInOutput = {
                     ticketData ->
-                    // To store a ticket in the ticket slot
-                    // (using super)
                     if(!simulate) {
                         super.setStackInSlot(1, stack.copy().also {
                             it.set(ModDataComponents.TICKET, ticketData)
@@ -385,7 +385,24 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
             if (slot == 1) {
                 if (stack.`is`(ModItems.ticketItem)) {
-                    makeRequest(stack.get(ModDataComponents.TICKET)!!)
+                    if(!level!!.isClientSide) {
+                        val resultStack = acceptancePolicy.processTicketWith(
+                            stack = stack,
+                            behaviour = behaviour,
+                            sendRequest = this@StockManifestCompilerBlockEntity::makeRequest,
+                            placeInOutput = {
+                                    ticketData ->
+                                super.setStackInSlot(1, stack.copy().also {
+                                    it.set(ModDataComponents.TICKET, ticketData)
+                                })
+                                onContentsChanged(slot)
+                            }
+                        )
+                        if(resultStack == stack) {
+                            Block.popResource(level!!, blockPos, resultStack)
+                        }
+                    }
+
                 }
             } else if (slot == 0) {
                 super.setStackInSlot(slot, stack)

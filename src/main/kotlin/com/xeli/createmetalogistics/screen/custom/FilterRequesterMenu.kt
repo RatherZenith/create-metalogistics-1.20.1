@@ -197,7 +197,9 @@ class FilterRequesterMenu(containerId: Int, inv: Inventory, blockEntity: BlockEn
     }
 
     override fun quickMoveStack(playerIn: Player, pIndex: Int): ItemStack {
-        val sourceSlot = slots[pIndex]
+        // Filter requester has no "real" slots
+        return ItemStack.EMPTY
+        /*val sourceSlot = slots[pIndex]
         if (!sourceSlot.hasItem()) return ItemStack.EMPTY //EMPTY_ITEM
 
         val sourceStack = sourceSlot.item
@@ -233,7 +235,7 @@ class FilterRequesterMenu(containerId: Int, inv: Inventory, blockEntity: BlockEn
             sourceSlot.setChanged()
         }
         sourceSlot.onTake(playerIn, sourceStack)
-        return copyOfSourceStack
+        return copyOfSourceStack*/
     }
 
     override fun stillValid(player: Player): Boolean {

@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createadditionallogistics"
+    }
+  ],
+  "type": "createmetalogistics:preset_custom_deployer",
+  "canUseConnectedSign": true,
+  "descriptionAsKeys": [
+    "createmetalogistics.jei.deploying.package_editor_on_ticket"
+  ],
+  "heldItem": {
+    "item": "createadditionallogistics:package_editor"
+  },
+  "mainOutput": [
+    "createmetalogistics:ticket"
+  ],
+  "sideOutputs": [],
+  "targetItem": {
+    "item": "createmetalogistics:ticket"
+  },
+  "transformation": "edit_ticket_address"
+}

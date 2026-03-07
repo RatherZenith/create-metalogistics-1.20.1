@@ -52,6 +52,7 @@ data class ManifestData(
         if (!areEqualBigItemStack(list, other.list)) return false
 
         if (originNetworkId != other.originNetworkId) return false
+        if (originNetworkOwnerId != other.originNetworkOwnerId) return false
         if (sourceRangeStart != other.sourceRangeStart) return false
         if (sourceRangeEnd != other.sourceRangeEnd) return false
 
@@ -62,6 +63,7 @@ data class ManifestData(
         var result = sourceSize
         result = 31 * result + list.hashCode()
         result = 31 * result + originNetworkId.hashCode()
+        result = 31 * result + originNetworkOwnerId.hashCode()
         result = 31 * result + sourceRangeStart.hashCode()
         result = 31 * result + sourceRangeEnd.hashCode()
         return result

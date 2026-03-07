@@ -9,6 +9,7 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.ItemLike
+import net.neoforged.neoforge.common.conditions.ICondition
 import java.util.*
 import kotlin.collections.LinkedHashMap
 
@@ -22,6 +23,7 @@ class PresetCustomDeployerRecipeBuilder: RecipeBuilder {
     private var preset: DeployingWithDataPresetTransformation? = null
     private var requiresStockLink: Boolean? = null
     private var canUseConnectedSign: Boolean? = null
+    private var conditions: MutableList<ICondition> = mutableListOf()
 
     fun target(ingredient: Ingredient): PresetCustomDeployerRecipeBuilder {
         targetItem = ingredient
@@ -53,6 +55,10 @@ class PresetCustomDeployerRecipeBuilder: RecipeBuilder {
     }
     fun canUseSign(): PresetCustomDeployerRecipeBuilder {
         canUseConnectedSign = true
+        return this
+    }
+    fun withCondition(condition: ICondition): PresetCustomDeployerRecipeBuilder {
+        conditions.add(condition)
         return this
     }
 
@@ -121,7 +127,7 @@ class PresetCustomDeployerRecipeBuilder: RecipeBuilder {
                 Optional.empty()
             }
         )
-        output.accept(id, recipe, null)
+        output.accept(id, recipe, null, *conditions.toTypedArray())
     }
     companion object {
         private fun itemName(itemLike: ItemLike) = BuiltInRegistries.ITEM.getKey(itemLike.asItem()).getPath()
