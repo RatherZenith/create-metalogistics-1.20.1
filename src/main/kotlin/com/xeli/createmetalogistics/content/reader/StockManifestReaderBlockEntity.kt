@@ -7,6 +7,7 @@ import com.simibubi.create.content.logistics.packager.IdentifiedInventory
 import com.simibubi.create.content.logistics.packager.InventorySummary
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity
 import com.simibubi.create.content.logistics.packager.PackagingRequest
+import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour.RequestType
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
@@ -352,6 +353,19 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
                     be.inventory
                 }
             )
+        }
+
+        fun patternIsInManifestReader(pattern: BigItemStack, network: UUID): Boolean {
+            for(link in LogisticallyLinkedBehaviour.getAllPresent(network, false)) {
+                val be = link.blockEntity
+                if(be is StockManifestReaderBlockEntity) {
+                    val list = be.getManifestSummary()
+                    if(list.getCountOf(pattern.stack) > 0) {
+                        return true
+                    }
+                }
+            }
+            return false
         }
     }
 

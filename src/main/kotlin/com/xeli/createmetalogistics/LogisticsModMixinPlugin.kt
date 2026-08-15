@@ -22,7 +22,8 @@ class LogisticsModMixinPlugin: IMixinConfigPlugin {
         // Disable PackagerBlockEntityMixin when CFL is loaded, otherwise
         // pretend BuiltInPackagerAttachedHandler will not be used when CFL is not loaded
         // (although we can still try to use the mixin for BuiltInPackagerAttachedHandler)
-        "com.xeli.createmetalogistics.mixin.PackagerBlockEntityMixin", isModUnloaded("create_factory_logistics")
+        "com.xeli.createmetalogistics.mixin.PackagerBlockEntityMixin", isModUnloaded("create_factory_logistics"),
+        "com.xeli.createmetalogistics.mixin.compat.ProductionOrderManagerMixin", isModLoaded("createfactorycontroller")
     )
 
     override fun onLoad(mixinPackage: String?) {

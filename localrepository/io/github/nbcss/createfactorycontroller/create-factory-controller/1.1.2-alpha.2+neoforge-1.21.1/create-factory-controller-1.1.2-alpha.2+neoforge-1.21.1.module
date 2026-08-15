@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.nbcss.createfactorycontroller",
+    "module": "create-factory-controller",
+    "version": "1.1.2-alpha.2+neoforge-1.21.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "create-factory-controller-1.1.2-alpha.2+neoforge-1.21.1.jar",
+          "url": "create-factory-controller-1.1.2-alpha.2+neoforge-1.21.1.jar",
+          "size": 1886106,
+          "sha512": "6a3a6681e66fc45ca6ba9666ed78b47a08b56ed44f83b89ca20c53dc063fb345a97ffbca208fc3502aa6a7f822fa1044e40d1ad669c33b658e17ef57f07d46fb",
+          "sha256": "9b3e4364563b544da938926b7b0b436de4a4cae39ac177ff5329a4e49226bd97",
+          "sha1": "de16eed685fd3c065e656d1b4230e9cbd2030c15",
+          "md5": "0cd2e47ca3194f166baf7948730ba97f"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "create-factory-controller-1.1.2-alpha.2+neoforge-1.21.1.jar",
+          "url": "create-factory-controller-1.1.2-alpha.2+neoforge-1.21.1.jar",
+          "size": 1886106,
+          "sha512": "6a3a6681e66fc45ca6ba9666ed78b47a08b56ed44f83b89ca20c53dc063fb345a97ffbca208fc3502aa6a7f822fa1044e40d1ad669c33b658e17ef57f07d46fb",
+          "sha256": "9b3e4364563b544da938926b7b0b436de4a4cae39ac177ff5329a4e49226bd97",
+          "sha1": "de16eed685fd3c065e656d1b4230e9cbd2030c15",
+          "md5": "0cd2e47ca3194f166baf7948730ba97f"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "io.github.nbcss.logisticscontrol",
+    "module": "logisticscontrol",
+    "version": "1.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "logisticscontrol-1.0.0.jar",
+          "url": "logisticscontrol-1.0.0.jar",
+          "size": 69920,
+          "sha512": "ab84aaecf4b0036278b01b31df73b651b5bccad62d5ddf54eb970ed8a707a4235f05d2508123252c4f3ae4313aa6c9078aabafb98d6cd8b4db73babbc23efc81",
+          "sha256": "00bc10fe53dde9e695cbb0ed155ef2324c35ebf9fc395a677451cacf4de7d584",
+          "sha1": "cc7e2c1b3f8617d4abdd3ec21e1f52c6414bc98d",
+          "md5": "db02f2d64908613485e4b8e2a92cb6a6"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "logisticscontrol-1.0.0.jar",
+          "url": "logisticscontrol-1.0.0.jar",
+          "size": 69920,
+          "sha512": "ab84aaecf4b0036278b01b31df73b651b5bccad62d5ddf54eb970ed8a707a4235f05d2508123252c4f3ae4313aa6c9078aabafb98d6cd8b4db73babbc23efc81",
+          "sha256": "00bc10fe53dde9e695cbb0ed155ef2324c35ebf9fc395a677451cacf4de7d584",
+          "sha1": "cc7e2c1b3f8617d4abdd3ec21e1f52c6414bc98d",
+          "md5": "db02f2d64908613485e4b8e2a92cb6a6"
+        }
+      ]
+    }
+  ]
+}
