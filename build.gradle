@@ -50,6 +50,11 @@ repositories {
 
     // Create Factory Abstractions, Create Factory Logistics
     maven { url = "https://dl.zznty.ru/maven" }
+
+    // Local maven artifacts for Create: Factory Controller
+    maven {
+        url = uri "${projectDir}/localrepository"
+    }
 }
 
 base {
@@ -199,6 +204,12 @@ dependencies {
 
     // Test/datagen with Create: Additional Logistics
     localRuntime "maven.modrinth:create-additional-logistics:${create_additional_logistics_version}"
+
+    // Create: Factory Controller
+    // (see: https://modrinth.com/mod/create-factory-controller)
+    compileOnly "io.github.nbcss.createfactorycontroller:create-factory-controller:${create_factory_controller_version}"
+    // Test/datagen with Create: Factory Controller
+    localRuntime "io.github.nbcss.createfactorycontroller:create-factory-controller:${create_factory_controller_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

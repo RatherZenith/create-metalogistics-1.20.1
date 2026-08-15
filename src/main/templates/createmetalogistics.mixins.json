@@ -6,8 +6,10 @@
 	"mixins": [
 		"GlobalStationMixin",
 		"LogisticallyLinkedBehaviourMixin",
-		"PackagerBlockEntityMixin"
+		"PackagerBlockEntityMixin",
+		"compat.ProductionOrderManagerMixin"
 	],
+	"mixinextras": {"minVersion": "0.5.3"},
 	"injectors": {
 		"defaultRequire": 1
 	}
