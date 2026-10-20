@@ -35,6 +35,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.neoforged.neoforge.capabilities.Capabilities
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
@@ -226,6 +227,8 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         override fun attemptToSend(queuedRequests: MutableList<PackagingRequest>) {
             // THIS is where we send a ticket. Package metadata will be lost but address can be retained
             // Collect orders
+            LogisticsMod.LOGGER.info("[Fake packager] Attempting to send requested orders $queuedRequests")
+
             val acceptedRequests = queuedRequests.filter{it !in ignoreOrders}
             if(acceptedRequests.isEmpty()) return
 
@@ -241,6 +244,18 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             queuedRequests.removeAll(orders)
 
             generateTicket(orders)
+        }
+
+        //
+        // see:
+        //   io.github.nbcss.createfactorycontroller.mixin.PackagerBlockEntityMixin
+        //   io.github.nbcss.higherlogisticspatch.mixin.PackagerSharedInventoryMixin
+        //    (https://github.com/nbcss/create-higher-logistics-patch/blob/main/src/main/java/io/github/nbcss/higherlogisticspatch/mixin/PackagerSharedInventoryMixin.java)
+        // or any other installed mod that adds a packager block entity mixin;
+        //  may stop packages from being "requested" or listed by a logistics manager if the PackagerBlockEntity
+        //  does not fulfill certain preconditions expected by said functions.
+        override fun getAvailableItems(): InventorySummary {
+            return summary
         }
 
         override fun triggerStockCheck() {

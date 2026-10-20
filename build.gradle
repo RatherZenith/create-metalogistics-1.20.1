@@ -51,9 +51,10 @@ repositories {
     // Create Factory Abstractions, Create Factory Logistics
     maven { url = "https://dl.zznty.ru/maven" }
 
-    // Local maven artifacts for Create: Factory Controller
+    // Create: Factory Controller and Create: Higher Logistics Patch
     maven {
-        url = uri "${projectDir}/localrepository"
+        name = "nbcss GitHub"
+        url = "https://nbcss.github.io/maven"
     }
 }
 
@@ -207,9 +208,12 @@ dependencies {
 
     // Create: Factory Controller
     // (see: https://modrinth.com/mod/create-factory-controller)
-    compileOnly "io.github.nbcss.createfactorycontroller:create-factory-controller:${create_factory_controller_version}"
+    compileOnly "io.github.nbcss.createfactorycontroller:createfactorycontroller:${create_factory_controller_version}"
+
+    compileOnly "io.github.nbcss.higherlogisticspatch:createhigherlogisticspatch:0.1.1-neoforge-1.21.1"
+    compileOnly "io.github.nbcss.logisticscontrol:createlogisticscontrol:0.1.2-neoforge-1.21.1"
     // Test/datagen with Create: Factory Controller
-    localRuntime "io.github.nbcss.createfactorycontroller:create-factory-controller:${create_factory_controller_version}"
+    localRuntime "io.github.nbcss.createfactorycontroller:createfactorycontroller:${create_factory_controller_version}"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

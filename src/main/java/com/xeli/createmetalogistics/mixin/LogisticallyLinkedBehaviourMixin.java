@@ -6,6 +6,7 @@ import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.packager.PackagingRequest;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour;
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts;
+import com.xeli.createmetalogistics.LogisticsMod;
 import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity;
 import net.createmod.catnip.data.Pair;
 import net.minecraft.world.item.ItemStack;
@@ -35,9 +36,11 @@ public abstract class LogisticallyLinkedBehaviourMixin {
                                int linkIndex, MutableBoolean finalLink, int orderId, @javax.annotation.Nullable PackageOrderWithCrafts context,
                                @javax.annotation.Nullable IdentifiedInventory ignoredHandler,
                                CallbackInfoReturnable<Pair<PackagerBlockEntity, PackagingRequest>> CIR) {
-        @SuppressWarnings("DataFlowIssue")
+        // @SuppressWarnings("DataFlowIssue")
         LogisticallyLinkedBehaviour behaviour = (LogisticallyLinkedBehaviour) (Object) this;
+        // LogisticsMod.Companion.getLOGGER().info("Processing a request on network for {}", stack.toString());
         if(behaviour.blockEntity instanceof StockManifestReaderBlockEntity be) {
+            // LogisticsMod.Companion.getLOGGER().info("Sending request to block entity {}", be.toString());
             CIR.setReturnValue(be.processRequest(stack, amount, address, linkIndex, finalLink, orderId, context, ignoredHandler));
         }
     }
