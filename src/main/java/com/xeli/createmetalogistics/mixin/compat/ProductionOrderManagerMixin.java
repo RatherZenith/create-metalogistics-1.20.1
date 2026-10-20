@@ -34,10 +34,12 @@ public class ProductionOrderManagerMixin {
         // When CreateFactoryController is installed and an order is handled through ProductionOrderManager,
 
         // Treat patterns (Production Orders) as normal items rather than patterns to be used in a production order
-        // if they exist in a manifest. This will send them into a ticket (which will be processed
+        // if they exist in a manifest. The intent of this "compat behaviour" is to send any Pattern that is not Actually available
+        // in the current network (provided by a Factory Controller) but is available in a remote network (provided by meta
+        //  logistics reader block) into a ticket (which will later be processed
         //  as a production order, provided that there's a working Create Factory Controller downstream in the
         //  compiler's network)
-        // (If they exist in a manifest, they will typically be infinite because the source
+        // (If they exist in a manifest, they will also typically be infinite because the source
         //  (a production order in a stock network downstream) tends to be infinite already;
         //  and if they are infinite then you can send the entirety of the order to a single stock manifest
         //  safely (?).)
