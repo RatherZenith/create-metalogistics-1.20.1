@@ -24,7 +24,7 @@ public class ProductionOrderManagerMixin {
     )
     private static boolean myHandler(
             boolean original,
-            @Local BigItemStack b,
+            @Local(name = "b") BigItemStack b,
             @Local(argsOnly = true) UUID network
     ) {
         return original && !StockManifestReaderBlockEntity.Companion.patternIsInManifestReader(b, network);
