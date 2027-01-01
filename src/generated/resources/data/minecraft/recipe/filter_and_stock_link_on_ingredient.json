@@ -1,0 +1,24 @@
+{
+  "type": "createmetalogistics:preset_custom_deployer",
+  "descriptionAsKeys": [
+    "createmetalogistics.jei.deploying.ticket_with_filter_and_stock_link"
+  ],
+  "heldItem": {
+    "item": "create:filter"
+  },
+  "mainOutput": [
+    "createmetalogistics:ticket",
+    "createmetalogistics:manifest"
+  ],
+  "requiresStockLink": true,
+  "sideOutputs": [],
+  "targetItem": [
+    {
+      "item": "createmetalogistics:ticket"
+    },
+    {
+      "item": "createmetalogistics:manifest"
+    }
+  ],
+  "transformation": "filter_has_in_network"
+}

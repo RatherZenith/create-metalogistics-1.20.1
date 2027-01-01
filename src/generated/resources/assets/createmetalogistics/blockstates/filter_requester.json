@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "axis=x,powered=false": {
+      "model": "createmetalogistics:block/filter_requester",
+      "y": 270
+    },
+    "axis=x,powered=true": {
+      "model": "createmetalogistics:block/filter_requester_powered",
+      "y": 270
+    },
+    "axis=z,powered=false": {
+      "model": "createmetalogistics:block/filter_requester"
+    },
+    "axis=z,powered=true": {
+      "model": "createmetalogistics:block/filter_requester_powered"
+    }
+  }
+}

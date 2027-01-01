@@ -1,0 +1,157 @@
+{
+  "itemGroup.createmetalogistics": "Create: Meta Logistics",
+
+  "item.createmetalogistics.ticket": "Item Request Ticket",
+  "item.createmetalogistics.ticket.tooltip1": "Encoded stacks: %d",
+  "item.createmetalogistics.ticket.tooltip2": "Forwarding address: \"%s\"",
+  "item.createmetalogistics.ticket.tooltip3": "Network owner ID (if locked): %s",
+  "item.createmetalogistics.ticket.tooltip4": "Manifest origin ID: %s",
+
+  "item.createmetalogistics.manifest": "Stock Manifest",
+  "item.createmetalogistics.manifest.tooltip1": "Encoded %d/%d item types",
+  "item.createmetalogistics.manifest.tooltip1_slice": "Encoded %d/%d item types (slice %d-%d)",
+  "item.createmetalogistics.manifest.tooltip.author": "Encoded %d/%d item types",
+  "item.createmetalogistics.manifest.tooltip2": "Manifest origin ID: %s",
+  "item.createmetalogistics.manifest.tooltip3": "Manifest origin author ID (if locked): %s",
+
+  "block.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
+
+  "container.createmetalogistics.stock_manifest_compiler": "Stock Manifest Compiler",
+  "menu.createmetalogistics.stock_manifest_compiler.any": "Any",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner": "Same owner",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin": "Same origin",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin": "Same owner & same origin",
+
+  "menu.createmetalogistics.stock_manifest_compiler.any.description": "Accepts all tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner.description": "If this network is locked, only accepts tickets from networks with the same owner",
+  "menu.createmetalogistics.stock_manifest_compiler.same_origin.description": "Only accepts tickets created from this network's manifests",
+  "menu.createmetalogistics.stock_manifest_compiler.same_owner_same_origin.description": "If this network is locked, only accepts tickets from networks with the same owner & only accepts tickets created from this network's manifests",
+
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_all": "Accept partial & consume all on tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.require_all": "Require all items on tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_part": "Accept partial & consume part on tickets",
+
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_all.description": "All tickets are consumed, and only items currently in stock will be sent",
+  "menu.createmetalogistics.stock_manifest_compiler.require_all.description": "Tickets are not consumed if items are not currently in stock",
+  "menu.createmetalogistics.stock_manifest_compiler.accept_partial_consume_part.description": "Sends items that are in stock and puts the remainder of the ticket entries in the input",
+
+  "menu.createmetalogistics.stock_manifest_compiler.input_slot": "Accepts tickets",
+  "menu.createmetalogistics.stock_manifest_compiler.output_slot": "Outputs manifests",
+  "menu.createmetalogistics.stock_manifest_compiler.security_button": "Security policy",
+  "menu.createmetalogistics.stock_manifest_compiler.acceptance_button": "Acceptance policy",
+  "message.createmetalogistics.stock_manifest_compiler.access_denied": "Compiler block access denied",
+  "menu.createmetalogistics.stock_manifest_compiler.module_configuration": "%d module connected",
+  "menu.createmetalogistics.stock_manifest_compiler.module_configuration_1": "%d modules connected",
+
+  "block.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
+
+  "container.createmetalogistics.stock_manifest_reader": "Stock Manifest Reader",
+  "menu.createmetalogistics.stock_manifest_reader.input_slot": "Accepts manifests",
+  "menu.createmetalogistics.stock_manifest_reader.output_slot": "Outputs tickets",
+
+  "block.createmetalogistics.station_chunk_loader": "Train Station Chunk Loader",
+
+  "block.createmetalogistics.station_chunk_loader.tooltip1": "Can temporarily load chunks in a 3x3 area when connected to a train station (up to %d blocks away)",
+  "block.createmetalogistics.station_chunk_loader.tooltip2": "Cannot force tick",
+  "block.createmetalogistics.station_chunk_loader.tooltip.linked": "Linked to a train station; shift+use to clear",
+  "block.createmetalogistics.station_chunk_loader.tooltip.linked_dimension": "Linked to a train station in another dimension; shift+use to clear",
+
+  "message.createmetalogistics.station_chunk_loader.use_link": "Linked block to this train station",
+  "message.createmetalogistics.station_chunk_loader.use_link_indirect": "Linked block to this block's train station",
+  "message.createmetalogistics.station_chunk_loader.not_linked": "Block not linked",
+  "message.createmetalogistics.station_chunk_loader.place_link_failed": "Block not linked to a train station",
+  "message.createmetalogistics.station_chunk_loader.place_link_failed_wrong_dimension": "Block not linked to a train station; wrong dimension",
+  "message.createmetalogistics.station_chunk_loader.place_link_success": "Block linked to a train station",
+  "message.createmetalogistics.station_chunk_loader.not_placed": "Block not linked; maximum distance is %d, current distance is %d",
+
+  "message.createmetalogistics.block.clear": "Block link reset",
+
+  "message.createmetalogistics.station_chunk_loader.connected_info": "Linked to train station \"%s\" with %d total chunkloaders",
+  "message.createmetalogistics.station_chunk_loader.connected_info2": "Station block world coordinates: %s",
+
+  "block.createmetalogistics.expansion_module": "Compiler Expansion Module",
+
+  "container.createmetalogistics.expansion_module": "Compiler Expansion Module",
+  "menu.createmetalogistics.expansion_module.input_slot": "Accepts tickets and forwards them to a linked compiler, if present",
+  "menu.createmetalogistics.expansion_module.output_slot_hint1": "Outputs a single additional manifest on the behalf of a linked compiler, if present",
+  "menu.createmetalogistics.expansion_module.output_slot_hint2": "(Compilers will split manifests and then distribute them across linked expansion modules if the contents will not fit in a single manifest)",
+  "menu.createmetalogistics.expansion_module.valid_configuration": "Connected to a compiler (module index %d)",
+  "menu.createmetalogistics.expansion_module.invalid_configuration": "Not connected to a compiler",
+
+  "block.createmetalogistics.expansion_module.tooltip1": "Connects to compiler blocks (shift+use, up to %d blocks away) to allow larger inventories to be encoded",
+  "block.createmetalogistics.expansion_module.tooltip2": "Additional items are listed in manifests generated in each expansion module, and can be distributed to readers as normal",
+
+  "block.createmetalogistics.expansion_module.tooltip.linked": "Linked to a compiler; shift+use to clear",
+  "block.createmetalogistics.expansion_module.tooltip.linked_dimension": "Linked to a compiler in another dimension; shift+use to clear",
+
+  "message.createmetalogistics.expansion_module.use_link": "Linked block to this compiler",
+  "message.createmetalogistics.expansion_module.use_link_indirect": "Linked block to this block's compiler",
+  "message.createmetalogistics.expansion_module.not_linked": "Block not linked",
+  "message.createmetalogistics.expansion_module.place_link_failed": "Block not linked to a compiler",
+  "message.createmetalogistics.expansion_module.place_link_failed_wrong_dimension": "Block not linked to a compiler; wrong dimension",
+  "message.createmetalogistics.expansion_module.place_link_success": "Block linked to a compiler",
+  "message.createmetalogistics.expansion_module.place_link_failed_distance": "Block not linked; maximum distance is %d, current distance is %d",
+
+  "block.createmetalogistics.ticket_crate": "Ticket Crate",
+  "container.createmetalogistics.ticket_crate": "Ticket Crate",
+  "block.createmetalogistics.ticket_crate.tooltip1": "Unlimited source of tickets for 9 (individual) item types, typically for use with request systems; place and open to configure",
+  "block.createmetalogistics.ticket_crate.tooltip2": "May be connected to a network frequency for generated tickets to inherit that network's owner attribute (origin network will always be N/A)",
+  "block.createmetalogistics.ticket_crate.tooltip3": "Clipboards can be used on this block to transfer required materials into a ticket",
+  "menu.createmetalogistics.ticket_crate.input_slot": "Place Item to set Ticket request",
+  "menu.createmetalogistics.ticket_crate.address": "Forwarding address",
+  "menu.createmetalogistics.ticket_crate.address_hint": "Forwarding address",
+
+  "message.createmetalogistics.ticket_crate.access_denied": "Ticket crate access denied",
+  "message.createmetalogistics.ticket_crate.transfer": "%d entries (%d items total) transferred from clipboard to ticket",
+
+  "block.createmetalogistics.filter_requester": "Filter Requester",
+  "container.createmetalogistics.filter_requester": "Filter Requester",
+  "block.createmetalogistics.filter_requester.tooltip1": "Filtering variant of the Redstone Requester that accepts a single filter for item types, instead of up to 9 item types",
+  "block.createmetalogistics.filter_requester.tooltip2": "Place and open to configure",
+  "menu.createmetalogistics.filter_requester.input_slot": "Place a filter (List, Attribute, Package) to set request",
+  "menu.createmetalogistics.filter_requester.allow_partial_checkbox": "Allow partial requests",
+  "menu.createmetalogistics.filter_requester.filter_button": "Filter mode",
+  "menu.createmetalogistics.filter_requester.one_type": "One type",
+  "menu.createmetalogistics.filter_requester.one_type.description": "Only orders one kind of item that matches the filter",
+  "menu.createmetalogistics.filter_requester.any_type": "Any types",
+  "menu.createmetalogistics.filter_requester.any_type.description": "Orders any (mixed) items that match the filter, up to the requested count",
+
+  "createmetalogistics.configuration.trainStationMaxDistance": "Train Station Max Distance",
+  "createmetalogistics.configuration.chunkloaderMaxCount": "Max Chunkloaders Connected",
+
+  "createmetalogistics.configuration.compilerCooldown": "Compiler Cooldown",
+  "createmetalogistics.configuration.manifestMaxBytes": "Manifest Item Max Bytes",
+
+  "createmetalogistics.configuration.expansionModuleCooldownModifier": "Expansion Module Cooldown Modifier",
+  "createmetalogistics.configuration.expansionModuleMaxDistance": "Expansion Module Max Distance",
+  "createmetalogistics.configuration.expansionModuleMaxCount": "Max Expansion Modules Connected",
+
+  "create.item_attributes.origin_network": "manifest/ticket's origin network: %s",
+  "create.item_attributes.origin_network.inverted": "manifest/ticket's origin network is not: %s",
+  "create.item_attributes.network_owner": "manifest/ticket's network owner: %s",
+  "create.item_attributes.network_owner.inverted": "manifest/ticket's network owner is not: %s",
+  "create.item_attributes.forwarding_address": "Forwarding address matches: \"%s\"",
+  "create.item_attributes.forwarding_address.inverted": "Forwarding address does not match: \"%s\"",
+
+  "createmetalogistics.display_source.read_ticket_address": "Read Ticket Address",
+  "createmetalogistics.display_source.list_items_in_tickets": "List Items in Tickets",
+  "createmetalogistics.display_source.count_items_in_tickets": "Amount of Items in Tickets",
+
+  "createmetalogistics.jei.manifest_description": "Contains information about stock networks; Created when a Stock Manifest Compiler or Compiler Expansion Module is activated with redstone",
+  "createmetalogistics.jei.ticket_description": "Contains information about item requests; Created when a request is received by a Stock Manifest Reader or by manipulating a Stock Manifest",
+
+  "createmetalogistics.jei.custom_deploying": "Deploying+Data",
+
+  "createmetalogistics.jei.custom_deploying.side_output": "Excess item stored in the deployer",
+  "createmetalogistics.jei.deploying.ticket_with_filter_and_stock_link": "Stock link must be connected to the deployer. Subtracts out items that are not available in the stock network",
+  "createmetalogistics.jei.deploying.ticket_crate_on_clipboard": "Transfers required materials from a material checklist onto a ticket. Can use a sign adjacent to the deployer as a forwarding address",
+  "createmetalogistics.jei.deploying.ticket_from_manifest": "Transfers contents into a ticket. Can use a sign adjacent to the deployer as a forwarding address",
+  "createmetalogistics.jei.deploying.filters": "Checks contents against the filter",
+  "createmetalogistics.jei.deploying.andesite_funnel": "Removes 1 item",
+  "createmetalogistics.jei.deploying.brass_funnel": "Removes 1 item stack",
+  "createmetalogistics.jei.deploying.brass_tunnel": "Removes 1 item type",
+  "createmetalogistics.jei.deploying.name_tag": "Sets package address",
+  "createmetalogistics.jei.deploying.package_editor_on_ticket": "Applies package editor rules to the ticket address, using sign or clipboard adjacent to the deployer as rules list. Stock link may be connected to authenticate the new ticket metadata.",
+
+  "emi.category.createmetalogistics.custom_deploying": "Deploying+Data"
+}

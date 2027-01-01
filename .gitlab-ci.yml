@@ -1,0 +1,54 @@
+image: gradle:jdk21
+# jdk21 for minecraft 1.21.1, jdk17 for minecraft 1.20.1
+
+stages:
+  - compile
+  - test
+  - build
+
+cache:
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+    - ./build
+
+compile:
+  stage: compile
+  script:
+    - gradle clean assemble
+  only:
+    refs:
+      - master
+      - main
+
+# for testing, running "gradle test" is sufficient to invoke :test (of ./src)
+test:
+  stage: test
+  needs: ["compile"]
+  #  before_script:
+  #    - set
+  script:
+    - gradle test
+  only:
+    refs:
+      - master
+      - main
+
+deploy:
+  stage: build
+  needs: ["compile", "test"]
+  script:
+    - gradle build
+    - mkdir public
+    - cp build/libs/*.* public/.
+    # just publish the jar - not sources
+    - ls public/.
+  artifacts:
+    paths:
+      - public
+  only:
+    refs:
+      - master
+      - main
+
+
