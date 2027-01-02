@@ -8,9 +8,9 @@ license="GPL-3.0-or-later"
 modId="createmetalogistics"
 version="0.4.7a-1.20.1"
 displayName="Create: Meta Logistics"
-displayURL="https://gitlab.com/xeli-cloud/create-meta-logistics"
+displayURL="https://github.com/RatherZenith/create-metalogistics-1.20.1"
 logoFile="icon.png"
-credits="moonst0ne - Artist; 1.20.1 Forge port by ZR4U"
+credits="moonst0ne - Artist"
 authors="xenonli (xeli)"
 description='''Manage remote & offline (not loaded) storage networks in Create,  access them locally, and design central logistics hubs.'''
 
