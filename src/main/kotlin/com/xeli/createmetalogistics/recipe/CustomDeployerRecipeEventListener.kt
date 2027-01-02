@@ -6,23 +6,22 @@ import com.simibubi.create.content.kinetics.deployer.DeployerRecipeSearchEvent
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlock
 import com.simibubi.create.content.logistics.packagerLink.PackagerLinkBlockEntity
+import com.simibubi.create.content.processing.recipe.ProcessingRecipeBuilder
 import com.xeli.createmetalogistics.LogisticsMod
 import net.createmod.catnip.data.Iterate
 import net.minecraft.core.Direction
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.Container
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.item.crafting.Recipe
-import net.minecraft.world.item.crafting.RecipeHolder
-import net.minecraft.world.item.crafting.RecipeInput
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.SignBlockEntity
-import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.fml.common.EventBusSubscriber
+import net.minecraftforge.eventbus.api.SubscribeEvent
 import java.util.*
+import java.util.function.Supplier
 
-@EventBusSubscriber
 object CustomDeployerRecipeEventListener {
     @SubscribeEvent
     fun onSearchEvent(event: DeployerRecipeSearchEvent) {
@@ -51,11 +50,11 @@ object CustomDeployerRecipeEventListener {
         val possibleRecipes = recipeManager.getRecipesFor(ModRecipeTypes.DEPLOYING_WITH_DATA.get(), input, level)
         for(recipe in possibleRecipes) {
             val priority = 55 +
-                (if(recipe.value.requiresStockLink) 5 else 0) +
-                (if(recipe.value.canUseConnectedSign) 5 else 0)
+                (if(recipe.requiresStockLink) 5 else 0) +
+                (if(recipe.canUseConnectedSign) 5 else 0)
             event.addOutput(priority = priority) {
                 try {
-                    val (craft, sideOutputs) = recipe.value.transformation.bothOutputs(input, recipe.value, level.registryAccess())
+                    val (craft, sideOutputs) = recipe.transformation.bothOutputs(input, recipe, level.registryAccess())
 
                     for(item in sideOutputs) {
                         deployer.player.inventory.add(item)
@@ -75,8 +74,8 @@ object CustomDeployerRecipeEventListener {
         priority: Int,
         craftAndPerformInWorldAction: () -> ItemStack
     ) {
-        val id = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "custom_data")
-        val wrapper = ItemApplicationRecipe.Builder({ params ->
+        val id = ResourceLocation(LogisticsMod.MODID, "custom_data")
+        val wrapper = ProcessingRecipeBuilder<ItemApplicationRecipe>({ params ->
             object : ItemApplicationRecipe(AllRecipeTypes.DEPLOYING, params) {
                 override fun shouldKeepHeldItem(): Boolean = true
             }
@@ -88,11 +87,8 @@ object CustomDeployerRecipeEventListener {
 
         // enforceNextResult required(?) for the output of the processing recipe to have components at all?
         wrapper.enforceNextResult(craftAndPerformInWorldAction)
-        val holder: RecipeHolder<out Recipe<out RecipeInput>> = RecipeHolder(id, wrapper)
         this.addRecipe(
-            {
-                Optional.of(holder) // (recipe)
-            },
+            Supplier { Optional.of(wrapper) },
             priority // (priority)
             // Sequenced assembly: 100
             // Create's recipes: 50

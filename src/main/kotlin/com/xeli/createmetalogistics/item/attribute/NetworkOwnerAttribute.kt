@@ -1,26 +1,16 @@
 package com.xeli.createmetalogistics.item.attribute
 
-import com.mojang.serialization.MapCodec
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttribute
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttributeType
 import com.xeli.createmetalogistics.component.ModDataComponents
-import io.netty.buffer.ByteBuf
-import net.minecraft.core.UUIDUtil
-import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.codec.StreamCodec
+import com.xeli.createmetalogistics.component.get
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import java.util.*
 
-@JvmRecord
-data class NetworkOwnerAttribute(val uuid: UUID) : ItemAttribute {
+class NetworkOwnerAttribute(var uuid: UUID) : ItemAttribute {
     companion object {
-        val CODEC: MapCodec<NetworkOwnerAttribute> = UUIDUtil.CODEC
-            .xmap(::NetworkOwnerAttribute, NetworkOwnerAttribute::uuid)
-            .fieldOf("value")
-        val STREAM_CODEC: StreamCodec<ByteBuf, NetworkOwnerAttribute> = UUIDUtil.STREAM_CODEC
-            .map(::NetworkOwnerAttribute, NetworkOwnerAttribute::uuid)
-
         private fun extractOwnerId(stack: ItemStack): UUID? {
             stack.get(ModDataComponents.MANIFEST)?.let {
                 if (it.originNetworkOwnerId.isPresent) {
@@ -44,6 +34,14 @@ data class NetworkOwnerAttribute(val uuid: UUID) : ItemAttribute {
         return Type
     }
 
+    override fun save(nbt: CompoundTag) {
+        nbt.putUUID("value", uuid)
+    }
+
+    override fun load(nbt: CompoundTag) {
+        uuid = if (nbt.hasUUID("value")) nbt.getUUID("value") else UUID(0L, 0L)
+    }
+
     override fun getTranslationKey(): String {
         return "network_owner"
     }
@@ -51,6 +49,17 @@ data class NetworkOwnerAttribute(val uuid: UUID) : ItemAttribute {
     override fun getTranslationParameters(): Array<Any> {
         return arrayOf(uuid.toString())
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as NetworkOwnerAttribute
+        return uuid == other.uuid
+    }
+
+    override fun hashCode(): Int = uuid.hashCode()
+
+    override fun toString(): String = "NetworkOwnerAttribute($uuid)"
 
     object Type : ItemAttributeType {
         override fun createAttribute(): ItemAttribute {
@@ -66,14 +75,6 @@ data class NetworkOwnerAttribute(val uuid: UUID) : ItemAttribute {
             }
 
             return list
-        }
-
-        override fun codec(): MapCodec<out ItemAttribute> {
-            return CODEC
-        }
-
-        override fun streamCodec(): StreamCodec<in RegistryFriendlyByteBuf, out ItemAttribute> {
-            return STREAM_CODEC
         }
     }
 }

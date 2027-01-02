@@ -1,0 +1,24 @@
+{
+  "type": "create:mechanical_crafting",
+  "acceptMirrored": true,
+  "key": {
+    "b": {
+      "item": "minecraft:soul_sand"
+    },
+    "c": {
+      "item": "create:railway_casing"
+    },
+    "e": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "pattern": [
+    "bbb",
+    " c ",
+    " e ",
+    "bbb"
+  ],
+  "result": {
+    "item": "createmetalogistics:station_chunk_loader"
+  }
+}

@@ -25,8 +25,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
-import com.simibubi.create.AllDataComponents
 import com.simibubi.create.content.equipment.clipboard.ClipboardBlockEntity
+import com.simibubi.create.content.equipment.clipboard.ClipboardEntry
 import com.xeli.createmetalogistics.LogisticsMod
 import dev.khloeleclair.create.additionallogistics.common.Config as CALConfig
 import dev.khloeleclair.create.additionallogistics.common.PatternReplacement
@@ -104,12 +104,10 @@ class CreateAdditionalLogisticsRegex {
         return Pair(Optional.of(list), Optional.empty())
     }
     fun ClipboardBlockEntity.getPatternReplacements(): Pair<Optional<List<PatternReplacement>>, Optional<PatternSyntaxException>> {
-        val data = components().get(AllDataComponents.CLIPBOARD_CONTENT)
-        val pages = data?.pages
+        val pages = ClipboardEntry.readAll(dataContainer)
         val list: MutableList<PatternReplacement> = ArrayList()
-        if (pages != null) {
-            for (page in pages) {
-                if (page != null && page.isNotEmpty()) {
+        for (page in pages) {
+            if (page.isNotEmpty()) {
                     val entriesPaired = page
                         .chunked(2)
                     for(entries in entriesPaired) {
@@ -130,7 +128,6 @@ class CreateAdditionalLogisticsRegex {
                             list.add(pattern)
                         }
                     }
-                }
             }
         }
 

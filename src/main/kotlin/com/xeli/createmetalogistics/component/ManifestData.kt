@@ -1,10 +1,9 @@
 package com.xeli.createmetalogistics.component
 
-import com.mojang.serialization.Codec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
 import com.xeli.createmetalogistics.util.areEqualBigItemStack
-import net.minecraft.core.UUIDUtil
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
 import java.util.*
 
 data class ManifestData(
@@ -15,30 +14,26 @@ data class ManifestData(
     val sourceRangeStart: Optional<Int> = Optional.empty(),
     val sourceRangeEnd: Optional<Int> = Optional.empty()
 ) {
+    fun write(): CompoundTag {
+        val tag = CompoundTag()
+        tag.put("list", ModNbt.writeBigItemStackList(list))
+        tag.putInt("total", sourceSize)
+        ModNbt.writeOptionalUUID(tag, "originNetworkId", originNetworkId)
+        ModNbt.writeOptionalUUID(tag, "originNetworkOwnerId", originNetworkOwnerId)
+        ModNbt.writeOptionalInt(tag, "sourceRangeStart", sourceRangeStart)
+        ModNbt.writeOptionalInt(tag, "sourceRangeEnd", sourceRangeEnd)
+        return tag
+    }
+
     companion object {
-        val CODEC: Codec<ManifestData> = RecordCodecBuilder.create { instance ->
-            instance.group(
-                BigItemStack.CODEC
-                    .listOf()
-                    .fieldOf("list")
-                    .forGetter(ManifestData::list),
-                Codec.INT
-                    .fieldOf("total")
-                    .forGetter(ManifestData::sourceSize),
-                UUIDUtil.STRING_CODEC
-                    .optionalFieldOf("originNetworkId")
-                    .forGetter(ManifestData::originNetworkId),
-                UUIDUtil.STRING_CODEC
-                    .optionalFieldOf("originNetworkOwnerId")
-                    .forGetter(ManifestData::originNetworkOwnerId),
-                Codec.INT
-                    .optionalFieldOf("sourceRangeStart")
-                    .forGetter(ManifestData::sourceRangeStart),
-                Codec.INT
-                    .optionalFieldOf("sourceRangeEnd")
-                    .forGetter(ManifestData::sourceRangeEnd)
-            ).apply(instance, ::ManifestData)
-        }
+        fun read(tag: CompoundTag): ManifestData = ManifestData(
+            ModNbt.readBigItemStackList(tag.getList("list", Tag.TAG_COMPOUND.toInt())),
+            tag.getInt("total"),
+            ModNbt.readOptionalUUID(tag, "originNetworkId"),
+            ModNbt.readOptionalUUID(tag, "originNetworkOwnerId"),
+            ModNbt.readOptionalInt(tag, "sourceRangeStart"),
+            ModNbt.readOptionalInt(tag, "sourceRangeEnd")
+        )
     }
 
     override fun equals(other: Any?): Boolean {

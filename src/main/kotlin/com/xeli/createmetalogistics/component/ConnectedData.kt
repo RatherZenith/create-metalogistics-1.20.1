@@ -1,22 +1,28 @@
 package com.xeli.createmetalogistics.component
 
-import com.mojang.serialization.Codec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtUtils
 import net.minecraft.resources.ResourceKey
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.level.Level
 
 data class ConnectedData(
     override val blockPos: BlockPos,
     override val dimension: ResourceKey<Level>
 ) : IConnectedData {
+    fun write(): CompoundTag {
+        val tag = CompoundTag()
+        tag.put("blockPos", NbtUtils.writeBlockPos(blockPos))
+        tag.putString("dimension", dimension.location().toString())
+        return tag
+    }
+
     companion object {
-        val CODEC: Codec<ConnectedData> = RecordCodecBuilder.create { instance ->
-            instance.group(
-                BlockPos.CODEC.fieldOf("blockPos").forGetter(ConnectedData::blockPos),
-                ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(ConnectedData::dimension)
-            ).apply(instance, ::ConnectedData)
-        }
+        fun read(tag: CompoundTag): ConnectedData = ConnectedData(
+            NbtUtils.readBlockPos(tag.getCompound("blockPos")),
+            ResourceKey.create(Registries.DIMENSION, ResourceLocation(tag.getString("dimension")))
+        )
     }
 }

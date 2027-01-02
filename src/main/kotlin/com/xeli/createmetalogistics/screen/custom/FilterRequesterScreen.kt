@@ -21,9 +21,9 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
-import net.neoforged.api.distmarker.Dist
-import net.neoforged.api.distmarker.OnlyIn
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions
+import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.api.distmarker.OnlyIn
+import net.minecraftforge.client.extensions.common.IClientItemExtensions
 
 // ...
 // this is hard ok
@@ -67,30 +67,27 @@ class FilterRequesterScreen(menu: FilterRequesterMenu, playerInventory: Inventor
             .withValues(FilterPolicy.entries)
             .withInitialValue(menu.blockEntity.filterPolicy)
             .create(
+                leftPos + 28, topPos + 17, 141, 18,
                 Component.translatable("menu.createmetalogistics.filter_requester.filter_button"),
                 CycleButton.OnValueChange{ button, newValue ->
                     menu.filterPolicyChanged(newValue)
                     playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
                 }
             )
-            .also {
-                it.setSize(141, 18)
-                it.setPosition(leftPos + 28, topPos + 17)
-            }
-        allowPartialCheckbox = Checkbox.builder (
+        allowPartialCheckbox = object : Checkbox(
+            leftPos + 7,
+            topPos + 38,
+            162,
+            18,
             Component.translatable("menu.createmetalogistics.filter_requester.allow_partial_checkbox"),
-            font
-        )
-            .onValueChange { checkbox: Checkbox, newValue: Boolean ->
-                menu.allowPartialChanged(newValue)
+            menu.blockEntity.allowPartialRequests
+        ) {
+            override fun onPress() {
+                super.onPress()
+                menu.allowPartialChanged(this.selected())
                 playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
             }
-            .selected(menu.blockEntity.allowPartialRequests)
-            .build()
-            .also {
-                it.setSize(162, 18)
-                it.setPosition(leftPos + 7, topPos + 38)
-            }
+        }
         addressBox.value = menu.blockEntity.encodedTargetAddress
         // addressBox!!.setTextColor(0x555555)
         addressBox.setMaxLength(25)
@@ -168,13 +165,13 @@ class FilterRequesterScreen(menu: FilterRequesterMenu, playerInventory: Inventor
         super.renderTooltip(guiGraphics, x, y)
     }
 
-    override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, delta: Double): Boolean {
         for (ghostSlot in menu.ghostSlots) {
             if (isHovering(ghostSlot, mouseX.toInt(), mouseY.toInt())) {
-                if (menu.scrollOnSlot(ghostSlot, scrollX, scrollY)) return true
+                if (menu.scrollOnSlot(ghostSlot, 0.0, delta)) return true
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
+        return super.mouseScrolled(mouseX, mouseY, delta)
     }
 
     override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {

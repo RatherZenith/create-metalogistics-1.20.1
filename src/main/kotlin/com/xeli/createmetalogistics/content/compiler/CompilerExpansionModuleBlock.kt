@@ -1,6 +1,5 @@
 package com.xeli.createmetalogistics.content.compiler
 
-import com.mojang.serialization.MapCodec
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.xeli.createmetalogistics.ModBlockEntities
@@ -9,10 +8,9 @@ import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.SimpleMenuProvider
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -26,7 +24,8 @@ import net.minecraft.world.level.block.state.properties.EnumProperty
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
-import net.neoforged.neoforge.common.Tags
+import com.simibubi.create.AllTags
+import net.minecraftforge.network.NetworkHooks
 import kotlin.jvm.optionals.getOrNull
 
 class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(properties), EntityBlock, IWrenchable {
@@ -48,8 +47,6 @@ class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(pr
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     }
-
-    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
 
     override fun onRemove(
         state: BlockState,
@@ -101,20 +98,19 @@ class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(pr
         }
     }
 
-    override fun useItemOn(
-        stack: ItemStack,
+    override fun use(
         state: BlockState,
         level: Level,
         pos: BlockPos,
         player: Player,
         hand: InteractionHand,
         hitResult: BlockHitResult
-    ): ItemInteractionResult {
+    ): InteractionResult {
         val itemInHand = player.getItemInHand(hand)
 
         when {
-            itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.item is LogisticallyLinkedBlockItem -> return InteractionResult.PASS
+            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return InteractionResult.PASS
         }
 
         val be = level.getBlockEntity(pos, ModBlockEntities.compilerExpansionModuleBlockEntityType.get()).getOrNull()
@@ -123,20 +119,20 @@ class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(pr
                 val behaviourOfParent = be.behaviourOfParent
                 if (behaviourOfParent == null || behaviourOfParent.mayInteractMessage(player)) {
                     val target = be.findCompilerBlockEntity()
-                    player.openMenu(SimpleMenuProvider(be, be.displayName)) {
+                    NetworkHooks.openScreen(player, SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                         it.writeBoolean(target != null)
                         it.writeInt(target?.validExpansionModules()?.indexOf(be) ?: -1)
                     }
                 }
                 player.swing(hand)
-                return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                return InteractionResult.sidedSuccess(level.isClientSide)
             } else {
                 player.swing(hand)
-                return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                return InteractionResult.sidedSuccess(level.isClientSide)
             }
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
+        return super.use(state, level, pos, player, hand, hitResult)
     }
 
     override fun getStateForPlacement(context: BlockPlaceContext): BlockState {
@@ -157,7 +153,6 @@ class CompilerExpansionModuleBlock(properties: Properties) : DirectionalBlock(pr
 
     companion object {
         val POWERED: EnumProperty<PoweredState> = EnumProperty.create("powered_state", PoweredState::class.java)
-        val CODEC: MapCodec<CompilerExpansionModuleBlock> = simpleCodec(::CompilerExpansionModuleBlock)
     }
 
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {

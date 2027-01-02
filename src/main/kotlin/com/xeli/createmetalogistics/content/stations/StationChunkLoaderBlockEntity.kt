@@ -7,20 +7,17 @@ import com.xeli.createmetalogistics.GlobalStationHasChunkloaders
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.createmod.catnip.lang.LangBuilder
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtUtils
 import net.minecraft.network.Connection
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientGamePacketListener
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
-import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.state.BlockState
@@ -44,18 +41,16 @@ class StationChunkLoaderBlockEntity(
     var target: StationBlockEntity? = null
 
     // Block entity methods
-    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(tag, registries)
-        registries.nbtCtx {
-            tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
+    override fun load(tag: CompoundTag) {
+        super.load(tag)
+        if (tag.contains("TargetPos")) {
+            targetRelativePos = NbtUtils.readBlockPos(tag.getCompound("TargetPos"))
         }
     }
 
-    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(tag, registries)
-        registries.nbtCtx {
-            tag.store("TargetPos", Vec3i.CODEC, targetRelativePos)
-        }
+    override fun saveAdditional(tag: CompoundTag) {
+        super.saveAdditional(tag)
+        tag.put("TargetPos", NbtUtils.writeBlockPos(BlockPos(targetRelativePos.x, targetRelativePos.y, targetRelativePos.z)))
     }
 
     private fun checkStationAttachedState() {
@@ -79,20 +74,19 @@ class StationChunkLoaderBlockEntity(
         }
     }
 
-    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
+    override fun getUpdateTag(): CompoundTag {
         val tag = CompoundTag()
-        registries.nbtCtx {
-            tag.store("TargetPos", BlockPos.CODEC, blockPos.offset(targetRelativePos))
-            tag.putBoolean("Connected", target != null)
-            target?.station?.name?.let {
-                tag.putString("TargetName", it)
-            }
-            (target?.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size?.let {
-                tag.putInt("TargetConnectedLoaderCount", it)
-            }
+        tag.put("TargetPos", NbtUtils.writeBlockPos(blockPos.offset(targetRelativePos)))
+        tag.putBoolean("Connected", target != null)
+        target?.station?.name?.let {
+            tag.putString("TargetName", it)
+        }
+        (target?.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size?.let {
+            tag.putInt("TargetConnectedLoaderCount", it)
         }
         return tag
     }
+
     override fun getUpdatePacket(): Packet<ClientGamePacketListener> {
         return ClientboundBlockEntityDataPacket.create(this)
     }
@@ -103,27 +97,26 @@ class StationChunkLoaderBlockEntity(
         serverLevel.sendBlockUpdated(blockPos, state, state, 3)
     }
 
-    override fun handleUpdateTag(tag: CompoundTag, registries: HolderLookup.Provider) {
-        registries.nbtCtx {
-            tag.get("TargetPos").runIfPresent(BlockPos.CODEC, ::clientTargetPos::set)
-            clientIsConnected = tag.getBoolean("Connected")
-            clientStationName = tag.getString("TargetName")
-            clientConnectedLoaderCount = tag.getInt("TargetConnectedLoaderCount")
+    override fun handleUpdateTag(tag: CompoundTag) {
+        if (tag.contains("TargetPos")) {
+            clientTargetPos = NbtUtils.readBlockPos(tag.getCompound("TargetPos"))
         }
+        clientIsConnected = tag.getBoolean("Connected")
+        clientStationName = tag.getString("TargetName")
+        clientConnectedLoaderCount = tag.getInt("TargetConnectedLoaderCount")
     }
 
     override fun onDataPacket(
         net: Connection,
-        pkt: ClientboundBlockEntityDataPacket,
-        registries: HolderLookup.Provider
+        pkt: ClientboundBlockEntityDataPacket
     ) {
-        val tag = pkt.tag
-        registries.nbtCtx {
-            tag.get("TargetPos").runIfPresent(BlockPos.CODEC, ::clientTargetPos::set)
-            clientIsConnected = tag.getBoolean("Connected")
-            clientStationName = tag.getString("TargetName")
-            clientConnectedLoaderCount = tag.getInt("TargetConnectedLoaderCount")
+        val tag = pkt.tag ?: return
+        if (tag.contains("TargetPos")) {
+            clientTargetPos = NbtUtils.readBlockPos(tag.getCompound("TargetPos"))
         }
+        clientIsConnected = tag.getBoolean("Connected")
+        clientStationName = tag.getString("TargetName")
+        clientConnectedLoaderCount = tag.getInt("TargetConnectedLoaderCount")
     }
 
     // Goggle information

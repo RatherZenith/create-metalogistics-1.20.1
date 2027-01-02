@@ -2,18 +2,18 @@ package com.xeli.createmetalogistics.screen
 
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.screen.custom.*
-import net.minecraft.core.registries.Registries
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.MenuType
-import net.neoforged.bus.api.IEventBus
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension
-import net.neoforged.neoforge.network.IContainerFactory
-import net.neoforged.neoforge.registries.DeferredHolder
-import net.neoforged.neoforge.registries.DeferredRegister
+import net.minecraftforge.common.extensions.IForgeMenuType
+import net.minecraftforge.eventbus.api.IEventBus
+import net.minecraftforge.network.IContainerFactory
+import net.minecraftforge.registries.DeferredRegister
+import net.minecraftforge.registries.ForgeRegistries
+import net.minecraftforge.registries.RegistryObject
 import java.util.function.Supplier
 
 object ModMenuTypes {
-    val MENUS: DeferredRegister<MenuType<*>> = DeferredRegister.create(Registries.MENU, LogisticsMod.MODID)
+    val MENUS: DeferredRegister<MenuType<*>> = DeferredRegister.create(ForgeRegistries.MENU_TYPES, LogisticsMod.MODID)
 
     val COMPILER_MENU = registerMenuType("compiler_menu", ::CompilerMenu)
     val EXPANSION_MODULE_MENU = registerMenuType("expansion_module_menu", ::ExpansionModuleMenu)
@@ -24,8 +24,8 @@ object ModMenuTypes {
     private fun <T : AbstractContainerMenu> registerMenuType(
         name: String,
         factory: IContainerFactory<T>
-    ): DeferredHolder<MenuType<*>, MenuType<T>> {
-        return MENUS.register(name, Supplier { IMenuTypeExtension.create(factory) })
+    ): RegistryObject<MenuType<T>> {
+        return MENUS.register(name, Supplier { IForgeMenuType.create(factory) })
     }
 
     fun register(eventBus: IEventBus) {

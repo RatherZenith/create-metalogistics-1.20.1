@@ -4,6 +4,8 @@ import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext
 import com.simibubi.create.content.redstone.displayLink.source.ValueListDisplaySource
 import com.simibubi.create.content.redstone.smartObserver.SmartObserverBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.has
 import net.createmod.catnip.data.IntAttached
 import net.minecraft.network.chat.MutableComponent
 import java.util.stream.Stream

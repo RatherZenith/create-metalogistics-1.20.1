@@ -3,9 +3,9 @@ package com.xeli.createmetalogistics.content.compiler.distribution
 import com.simibubi.create.content.logistics.BigItemStack
 import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
 import com.xeli.createmetalogistics.item.ModItems
-import net.minecraft.server.TickTask
 import net.minecraft.world.item.ItemStack
 import java.util.*
 

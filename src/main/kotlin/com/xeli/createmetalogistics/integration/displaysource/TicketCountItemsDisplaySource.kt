@@ -5,6 +5,8 @@ import com.simibubi.create.content.redstone.displayLink.source.NumericSingleLine
 import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats
 import com.simibubi.create.content.redstone.smartObserver.SmartObserverBlockEntity
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.has
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 

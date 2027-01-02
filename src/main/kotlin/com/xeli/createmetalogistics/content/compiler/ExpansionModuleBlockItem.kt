@@ -1,5 +1,7 @@
 package com.xeli.createmetalogistics.content.compiler
 
+import com.xeli.createmetalogistics.util.altDown
+import com.xeli.createmetalogistics.util.shiftDown
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.SimpleConnectedBlockItem
 import com.xeli.createmetalogistics.util.locked
@@ -112,11 +114,11 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
     // Item behavior
     override fun appendHoverText(
         stack: ItemStack,
-        context: TooltipContext,
+        level: Level?,
         tooltipComponents: MutableList<Component>,
         tooltipFlag: TooltipFlag
     ) {
-        if (tooltipFlag.hasShiftDown()) {
+        if (shiftDown()) {
             tooltipComponents.add(
                 Component.translatable(
                     "block.createmetalogistics.expansion_module.tooltip1",
@@ -125,7 +127,7 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
             )
             tooltipComponents.add(Component.translatable("block.createmetalogistics.expansion_module.tooltip2"))
         }
-        val displayMessage = getTooltipState(stack, context)
+        val displayMessage = getTooltipState(stack, level)
         when (displayMessage) {
             TooltipMessage.LINKED -> {
                 tooltipComponents.add(
@@ -148,7 +150,7 @@ class ExpansionModuleBlockItem(block: Block, properties: Properties) : SimpleCon
                 // do nothing
             }
         }
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        super.appendHoverText(stack, level, tooltipComponents, tooltipFlag)
     }
 
     class InteractionMessageContext(val maxDistance: Int, val thisDistance: Int)

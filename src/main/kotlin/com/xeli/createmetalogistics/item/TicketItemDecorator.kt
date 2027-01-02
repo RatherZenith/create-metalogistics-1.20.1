@@ -2,6 +2,7 @@ package com.xeli.createmetalogistics.item
 
 import com.mojang.blaze3d.platform.Lighting
 import com.xeli.createmetalogistics.component.ModDataComponents.TICKET
+import com.xeli.createmetalogistics.component.get
 import net.minecraft.CrashReport
 import net.minecraft.ReportedException
 import net.minecraft.client.Minecraft
@@ -12,7 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture
 import net.minecraft.client.resources.model.BakedModel
 import net.minecraft.world.item.ItemDisplayContext
 import net.minecraft.world.item.ItemStack
-import net.neoforged.neoforge.client.IItemDecorator
+import net.minecraftforge.client.IItemDecorator
 
 class TicketItemDecorator: IItemDecorator {
     private val minecraft = Minecraft.getInstance()
@@ -50,7 +51,7 @@ class TicketItemDecorator: IItemDecorator {
             val crashreport = CrashReport.forThrowable(throwable, "Rendering small item")
             val crashreportcategory = crashreport.addCategory("Item being rendered")
             crashreportcategory.setDetail("Item Type") { stack.item.toString() }
-            crashreportcategory.setDetail("Item Components") { stack.components.toString() }
+            crashreportcategory.setDetail("Item NBT") { stack.tag.toString() }
             crashreportcategory.setDetail("Item Foil") { stack.hasFoil().toString() }
             throw ReportedException(crashreport)
         }

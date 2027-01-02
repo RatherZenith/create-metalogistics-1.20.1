@@ -13,14 +13,15 @@ import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import net.minecraft.world.level.block.state.properties.Property
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel
-import net.neoforged.neoforge.client.model.generators.VariantBlockStateBuilder
-import net.neoforged.neoforge.common.data.ExistingFileHelper
+import net.minecraftforge.client.model.generators.BlockStateProvider
+import net.minecraftforge.client.model.generators.ConfiguredModel
+import net.minecraftforge.client.model.generators.VariantBlockStateBuilder
+import net.minecraftforge.common.data.ExistingFileHelper
+import net.minecraftforge.registries.ForgeRegistries
 
 class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) :
     BlockStateProvider(output, LogisticsMod.MODID, fileHelper) {
-    private fun blockResourceLocation(name: String) = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, name)
+    private fun blockResourceLocation(name: String) = ResourceLocation(LogisticsMod.MODID, name)
 
     fun Direction.rotation(): Int = when (this) {
         Direction.DOWN -> throw IllegalArgumentException()
@@ -173,27 +174,40 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
         return this.forAllStatesExcept(mapper, *(propertiesToExclude.toTypedArray()))
     }
 
+    // 1.20.1's ItemModelProvider has no simpleBlockItem, so write the block-item model by hand
+    private fun blockItemModel(block: Block, model: ResourceLocation) {
+        itemModels().withExistingParent(
+            ForgeRegistries.BLOCKS.getKey(block).toString(),
+            model
+        )
+    }
+
     override fun registerStatesAndModels() {
         createRotatableBlock(
             ModBlocks.stockManifestReaderBlock.get(),
             model = blockResourceLocation("block/stock_manifest_reader")
         )
-        itemModels().simpleBlockItem(ModBlocks.stockManifestReaderBlock.get())
+        blockItemModel(
+            ModBlocks.stockManifestReaderBlock.get(),
+            blockResourceLocation("block/stock_manifest_reader")
+        )
         createCompilerBlock(
             ModBlocks.stockManifestCompilerBlock.get(),
             modelOff = blockResourceLocation("block/stock_manifest_compiler"),
             modelOn = blockResourceLocation("block/stock_manifest_compiler_active")
         )
-        /*createRotatableBlock(
+        blockItemModel(
             ModBlocks.stockManifestCompilerBlock.get(),
-            model = blockResourceLocation("block/stock_manifest_compiler")
-        )*/
-        itemModels().simpleBlockItem(ModBlocks.stockManifestCompilerBlock.get())
+            blockResourceLocation("block/stock_manifest_compiler")
+        )
         simpleBlock(
             ModBlocks.stationChunkLoaderBlock.get(),
-            models().getExistingFile(ModBlocks.stationChunkLoaderBlock.id)
+            models().getExistingFile(blockResourceLocation("block/station_chunk_loader"))
         )
-        itemModels().simpleBlockItem(ModBlocks.stationChunkLoaderBlock.get())
+        blockItemModel(
+            ModBlocks.stationChunkLoaderBlock.get(),
+            blockResourceLocation("block/station_chunk_loader")
+        )
 
         createExpansionModuleBlock(
             ModBlocks.compilerExpansionModuleBlock.get(),
@@ -201,11 +215,13 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             modelOn = blockResourceLocation("block/expansion_module_on"),
             modelOff = blockResourceLocation("block/expansion_module")
         )
-        itemModels().simpleBlockItem(ModBlocks.compilerExpansionModuleBlock.get())
+        blockItemModel(
+            ModBlocks.compilerExpansionModuleBlock.get(),
+            blockResourceLocation("block/expansion_module")
+        )
 
         createStaticRotatableBlock(
             ModBlocks.ticketCrateBlock.get(), model =
-                /*blockResourceLocation("block/crate/ticket_crate/single")*/
                 blockResourceLocation("block/ticket_crate")
         )
         // see: BuilderTransformers.crate
@@ -217,6 +233,9 @@ class ModBlockStateProvider(output: PackOutput, fileHelper: ExistingFileHelper) 
             modelOn = blockResourceLocation("block/filter_requester_powered")
         )
 
-        itemModels().simpleBlockItem(ModBlocks.filterRequesterBlock.get())
+        blockItemModel(
+            ModBlocks.filterRequesterBlock.get(),
+            blockResourceLocation("block/filter_requester")
+        )
     }
 }

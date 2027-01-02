@@ -3,8 +3,8 @@ package com.xeli.createmetalogistics.integration.emi
 import com.xeli.createmetalogistics.screen.custom.FilterRequesterScreen
 import dev.emi.emi.api.stack.EmiIngredient
 import net.minecraft.world.inventory.Slot
-import net.neoforged.api.distmarker.Dist
-import net.neoforged.api.distmarker.OnlyIn
+import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.api.distmarker.OnlyIn
 
 @OnlyIn(Dist.CLIENT)
 object FilterRequesterScreenDragDropHandler {

@@ -1,42 +1,34 @@
 package com.xeli.createmetalogistics.content.compiler
 
-import com.xeli.createmetalogistics.LogisticsMod
-import io.netty.buffer.ByteBuf
 import net.minecraft.core.BlockPos
-import net.minecraft.network.codec.StreamCodec
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-import net.minecraft.resources.ResourceLocation
-import net.neoforged.neoforge.network.handling.IPayloadContext
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraftforge.network.NetworkEvent
+import java.util.function.Supplier
 
 data class AcceptancePolicyEditPacket(
     val blockPos: BlockPos,
     val newPolicy: AcceptancePolicy
-) : CustomPacketPayload {
+) {
     companion object {
-        val TYPE = CustomPacketPayload.Type<AcceptancePolicyEditPacket>(
-            ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "stock_manifest_compiler_acceptance_edit")
-        )
-        val STREAM_CODEC: StreamCodec<ByteBuf, AcceptancePolicyEditPacket> = StreamCodec.composite(
-            BlockPos.STREAM_CODEC,
-            AcceptancePolicyEditPacket::blockPos,
-            AcceptancePolicy.ID_STREAM_CODEC,
-            AcceptancePolicyEditPacket::newPolicy,
-            ::AcceptancePolicyEditPacket
-        )
+        fun encode(msg: AcceptancePolicyEditPacket, buf: FriendlyByteBuf) {
+            buf.writeBlockPos(msg.blockPos)
+            buf.writeEnum(msg.newPolicy)
+        }
 
-        object ServerPayloadHandler {
-            fun handlePacket(packet: AcceptancePolicyEditPacket, context: IPayloadContext) {
-                val level = context.player().level()
+        fun decode(buf: FriendlyByteBuf): AcceptancePolicyEditPacket =
+            AcceptancePolicyEditPacket(buf.readBlockPos(), buf.readEnum(AcceptancePolicy::class.java))
 
-                val blockEntity = level.getBlockEntity(packet.blockPos)
+        fun handle(msg: AcceptancePolicyEditPacket, ctx: Supplier<NetworkEvent.Context>) {
+            ctx.get().enqueueWork {
+                val sender = ctx.get().sender ?: return@enqueueWork
+                val level = sender.level()
+
+                val blockEntity = level.getBlockEntity(msg.blockPos)
                 if (blockEntity is StockManifestCompilerBlockEntity) {
-                    blockEntity.playerTryMakeEdit(context.player(), packet.newPolicy)
+                    blockEntity.playerTryMakeEdit(sender, msg.newPolicy)
                 }
             }
+            ctx.get().packetHandled = true
         }
-    }
-
-    override fun type(): CustomPacketPayload.Type<out CustomPacketPayload> {
-        return TYPE
     }
 }

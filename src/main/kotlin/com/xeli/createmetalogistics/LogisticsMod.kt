@@ -1,45 +1,25 @@
 package com.xeli.createmetalogistics
 
 import com.mojang.logging.LogUtils
-import com.xeli.createmetalogistics.component.ModDataComponents
-import com.xeli.createmetalogistics.content.compiler.CompilerExpansionModuleBlockEntity
-import com.xeli.createmetalogistics.content.compiler.StockManifestCompilerBlockEntity
-import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntity
-import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import com.xeli.createmetalogistics.integration.displaysource.ModDisplaySources
 import com.xeli.createmetalogistics.item.ModCreativeModeTabs
 import com.xeli.createmetalogistics.item.ModItems
-import com.xeli.createmetalogistics.item.TicketItemDecorator
 import com.xeli.createmetalogistics.item.attribute.ModItemAttributeTypes
 import com.xeli.createmetalogistics.network.ModPackets
-import com.xeli.createmetalogistics.recipe.PresetCustomDeployerRecipe
-import com.xeli.createmetalogistics.datagen.ModCustomDeployingRecipes
 import com.xeli.createmetalogistics.recipe.ModRecipeTypes
 import com.xeli.createmetalogistics.screen.ModMenuTypes
-import com.xeli.createmetalogistics.screen.custom.*
-import net.minecraft.client.gui.screens.Screen
-import net.minecraft.core.Registry
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
-import net.minecraft.resources.ResourceKey
-import net.minecraft.resources.ResourceLocation
-import net.neoforged.api.distmarker.Dist
-import net.neoforged.bus.api.IEventBus
-import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.fml.ModContainer
-import net.neoforged.fml.common.Mod
-import net.neoforged.fml.config.ModConfig
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent
-import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent
-import net.neoforged.neoforge.client.gui.ConfigurationScreen
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory
-import net.neoforged.neoforge.common.NeoForge
-import net.neoforged.neoforge.event.server.ServerStartingEvent
-import net.neoforged.neoforge.registries.NewRegistryEvent
+import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.common.MinecraftForge
+import net.minecraftforge.fml.DistExecutor
+import net.minecraftforge.fml.ModLoadingContext
+import net.minecraftforge.fml.common.Mod
+import net.minecraftforge.fml.config.ModConfig
 import org.slf4j.Logger
+import thedarkcolour.kotlinforforge.KotlinModLoadingContext
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+// The value here should match an entry in the META-INF/mods.toml file
 @Mod(LogisticsMod.MODID)
 class LogisticsMod {
     companion object {
@@ -49,34 +29,17 @@ class LogisticsMod {
         // Directly reference a slf4j logger
         val LOGGER: Logger = LogUtils.getLogger()
 
-        public val FAKE_DEPLOYING_RECIPE_REGISTRY_KEY: ResourceKey<Registry<PresetCustomDeployerRecipe>> =
-            ResourceKey.createRegistryKey(
-                ResourceLocation.fromNamespaceAndPath(MODID, "fake_deploying")
-            )
-        public val FAKE_DEPLOYING_RECIPE_REGISTRY: Registry<PresetCustomDeployerRecipe> =
-            net.neoforged.neoforge.registries.RegistryBuilder(FAKE_DEPLOYING_RECIPE_REGISTRY_KEY)
-                .sync(false)
-                .create()
-
-        fun registerRegistries(event: NewRegistryEvent) {
-            event.register(FAKE_DEPLOYING_RECIPE_REGISTRY)
-        }
-
         fun translation(suffix: String): MutableComponent = Component.translatable("$MODID.$suffix")
     }
 
+    init {
+        // Kotlin for Forge provides its own loading context; FMLJavaModLoadingContext is not usable here.
+        val modEventBus = KotlinModLoadingContext.get().getKEventBus()
 
-    constructor(modEventBus: IEventBus, modContainer: ModContainer) {
-        // Register the commonSetup method for modloading
-        modEventBus.addListener(::commonSetup)
-
-        // Register the Deferred Register to the mod event bus so blocks get registered
+        // Register the Deferred Registers to the mod event bus so entries get registered
         ModBlocks.register(modEventBus)
-        // Register the Deferred Register to the mod event bus so items get registered
         ModItems.register(modEventBus)
-        // Register the Deferred Register to the mod event bus so tabs get registered
         ModCreativeModeTabs.register(modEventBus)
-        ModDataComponents.register(modEventBus)
         ModBlockEntities.register(modEventBus)
         ModMenuTypes.register(modEventBus)
         ModRecipeTypes.register(modEventBus)
@@ -84,52 +47,19 @@ class LogisticsMod {
         ModItemAttributeTypes.register(modEventBus)
         ModDisplaySources.register(modEventBus)
 
-        // Register ourselves for server and other game events we are interested in.
-        // Note that this is necessary if and only if we want *this* class (ExampleMod) to respond directly to events.
-        // Do not add this line if there are no @SubscribeEvent-annotated functions in this class, like onServerStarting() below.
-        NeoForge.EVENT_BUS.register(this)
+        // Event listeners living in Kotlin objects have to be registered manually,
+        // because Forge cannot instantiate a Kotlin object through reflection.
+        MinecraftForge.EVENT_BUS.register(ChunkLoader)
+        MinecraftForge.EVENT_BUS.register(com.xeli.createmetalogistics.recipe.CustomDeployerRecipeEventListener)
+        modEventBus.register(MyConfig)
+        modEventBus.register(com.xeli.createmetalogistics.datagen.DataGenerators)
 
-        modEventBus.addListener(ModPackets::register)
-        modEventBus.addListener(StockManifestReaderBlockEntity.Companion::registerCapabilities)
-        modEventBus.addListener(StockManifestCompilerBlockEntity.Companion::registerCapabilities)
-        modEventBus.addListener(CompilerExpansionModuleBlockEntity.Companion::registerCapabilities)
-        modEventBus.addListener(TicketCrateBlockEntity.Companion::registerCapabilities)
-        modEventBus.addListener(Companion::registerRegistries)
+        ModPackets.register()
 
-        modContainer.registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)
-    }
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT) {
+            Runnable { modEventBus.register(LogisticsModClient) }
+        }
 
-    private fun commonSetup(event: FMLCommonSetupEvent) {
-
-    }
-
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
-    @SubscribeEvent
-    fun onServerStarting(event: ServerStartingEvent) {
-
-    }
-}
-
-@Mod(LogisticsMod.MODID, dist = [Dist.CLIENT])
-class LogisticsModClient {
-    constructor(modEventBus: IEventBus, modContainer: ModContainer) {
-        modContainer.registerExtensionPoint(
-            IConfigScreenFactory::class.java,
-            IConfigScreenFactory { mod: ModContainer, parent: Screen -> ConfigurationScreen(mod, parent) })
-        modEventBus.register(this)
-    }
-
-    @SubscribeEvent
-    fun registerScreens(event: RegisterMenuScreensEvent) {
-        event.register(ModMenuTypes.COMPILER_MENU.get(), ::CompilerScreen)
-        event.register(ModMenuTypes.EXPANSION_MODULE_MENU.get(), ::ExpansionModuleScreen)
-        event.register(ModMenuTypes.READER_MENU.get(), ::ReaderScreen)
-        event.register(ModMenuTypes.TICKET_CRATE_MENU.get(), ::TicketCrateScreen)
-        event.register(ModMenuTypes.FILTER_REQUESTER_MENU.get(), ::FilterRequesterScreen)
-    }
-
-    @SubscribeEvent
-    fun registerItemDecorations(event: RegisterItemDecorationsEvent) {
-        event.register(ModItems.ticketItem, TicketItemDecorator())
+        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, MyConfig.SPEC)
     }
 }

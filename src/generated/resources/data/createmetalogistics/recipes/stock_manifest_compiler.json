@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "create:stock_link"
+    },
+    "C": {
+      "item": "create:brass_sheet"
+    },
+    "a": {
+      "item": "create:belt_connector"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " r ",
+    "aBa",
+    " C "
+  ],
+  "result": {
+    "item": "createmetalogistics:stock_manifest_compiler"
+  },
+  "show_notification": true
+}

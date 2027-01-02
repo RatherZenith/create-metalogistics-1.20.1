@@ -17,8 +17,8 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.Slot
-import net.neoforged.api.distmarker.Dist
-import net.neoforged.api.distmarker.OnlyIn
+import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.api.distmarker.OnlyIn
 
 @OnlyIn(Dist.CLIENT)
 class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Component) :
@@ -36,26 +36,26 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
         .withValues(SecurityPolicy.entries)
         .withInitialValue(menu.initialMode)
         .create(
+            0, 0, 80, 20,
             Component.translatable("menu.createmetalogistics.stock_manifest_compiler.security_button"),
             CycleButton.OnValueChange { button, newValue ->
                 menu.editMode(newValue)
                 playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
             }
         )
-        .also {it.setSize(80, 20)}
     val acceptancePolicyCycleButton: CycleButton<AcceptancePolicy> = CycleButton.builder {
         policy: AcceptancePolicy -> policy.getName()
     }
         .withValues(AcceptancePolicy.entries)
         .withInitialValue(menu.initialAcceptanceMode)
         .create(
+            0, 0, 80, 20,
             Component.translatable("menu.createmetalogistics.stock_manifest_compiler.acceptance_button"),
             CycleButton.OnValueChange { button, newValue ->
                 menu.editMode(newValue)
                 playUiSound(SoundEvents.UI_BUTTON_CLICK.value(), 1f, 1f)
             }
         )
-        .also {it.setSize(80, 20)}
 
     val text: MutableComponent = Component.translatable(
         when {
@@ -123,10 +123,12 @@ class CompilerScreen(menu: CompilerMenu, playerInventory: Inventory, title: Comp
 
     override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         super.render(guiGraphics, mouseX, mouseY, partialTick)
-        securityPolicyCycleButton.setPosition(leftPos + 7, topPos + 43)
+        securityPolicyCycleButton.setX(leftPos + 7)
+        securityPolicyCycleButton.setY(topPos + 43)
         securityPolicyCycleButton.render(guiGraphics, mouseX, mouseY, partialTick)
 
-        acceptancePolicyCycleButton.setPosition(leftPos + 7 + 82, topPos + 43)
+        acceptancePolicyCycleButton.setX(leftPos + 7 + 82)
+        acceptancePolicyCycleButton.setY(topPos + 43)
         acceptancePolicyCycleButton.render(guiGraphics, mouseX, mouseY, partialTick)
 
         guiGraphics.drawWordWrap(

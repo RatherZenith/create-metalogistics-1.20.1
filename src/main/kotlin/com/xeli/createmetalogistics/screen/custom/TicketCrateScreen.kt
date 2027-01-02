@@ -12,9 +12,9 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
-import net.neoforged.api.distmarker.Dist
-import net.neoforged.api.distmarker.OnlyIn
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions
+import net.minecraftforge.api.distmarker.Dist
+import net.minecraftforge.api.distmarker.OnlyIn
+import net.minecraftforge.client.extensions.common.IClientItemExtensions
 
 // ...
 // this is hard ok
@@ -90,13 +90,13 @@ class TicketCrateScreen(menu: TicketCrateMenu, playerInventory: Inventory, title
         super.renderTooltip(guiGraphics, x, y)
     }
 
-    override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
+    override fun mouseScrolled(mouseX: Double, mouseY: Double, delta: Double): Boolean {
         for (ghostSlot in menu.ghostSlots) {
             if (isHovering(ghostSlot, mouseX.toInt(), mouseY.toInt())) {
-                if (menu.scrollOnSlot(ghostSlot, scrollX, scrollY)) return true
+                if (menu.scrollOnSlot(ghostSlot, 0.0, delta)) return true
             }
         }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
+        return super.mouseScrolled(mouseX, mouseY, delta)
     }
 
     override fun render(guiGraphics: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {

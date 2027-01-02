@@ -1,0 +1,63 @@
+modLoader="kotlinforforge" #mandatory
+# A version range to match for said mod loader - for Kotlin this is the Kotlin for Forge version
+loaderVersion="[4,)" #mandatory
+
+license="GPL-3.0-or-later"
+
+[[mods]] #mandatory
+modId="createmetalogistics"
+version="0.4.7a-1.20.1"
+displayName="Create: Meta Logistics"
+displayURL="https://gitlab.com/xeli-cloud/create-meta-logistics"
+logoFile="icon.png"
+credits="moonst0ne - Artist; 1.20.1 Forge port by ZR4U"
+authors="xenonli (xeli)"
+description='''Manage remote & offline (not loaded) storage networks in Create,  access them locally, and design central logistics hubs.'''
+
+# The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+[[mixins]]
+config="createmetalogistics.mixins.json"
+
+[[dependencies.createmetalogistics]]
+    modId="create"
+    mandatory=true
+    versionRange="[6.0.8,6.1.0)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.createmetalogistics]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47.4.13,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.createmetalogistics]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+# Create Factory Abstractions is bundled through jarJar, so it must not be declared here.
+
+[[dependencies.createmetalogistics]]
+    modId="createadditionallogistics"
+    mandatory=false
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.createmetalogistics]]
+    modId="emi"
+    mandatory=false
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.createmetalogistics]]
+    modId="jei"
+    mandatory=false
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"

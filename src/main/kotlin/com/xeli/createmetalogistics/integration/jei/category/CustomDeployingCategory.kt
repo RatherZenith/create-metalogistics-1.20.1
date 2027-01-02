@@ -20,6 +20,7 @@ import mezz.jei.api.recipe.RecipeType
 import mezz.jei.api.recipe.category.IRecipeCategory
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.FormattedText
 import net.minecraft.world.item.ItemStack
 
 
@@ -77,7 +78,8 @@ class CustomDeployingCategory(helper: IGuiHelper) : IRecipeCategory<CustomDeploy
 
     override fun createRecipeExtras(builder: IRecipeExtrasBuilder, recipe: CustomDeployerRecipeCanBeDisplayed, focuses: IFocusGroup) {
         if (recipe.description.isNotEmpty()) {
-            builder.addText(recipe.description, width, height).setTextAlignment(VerticalAlignment.BOTTOM)
+            val lines: List<FormattedText> = recipe.description.map { it as FormattedText }
+            builder.addText(lines, width, height).setTextAlignment(VerticalAlignment.BOTTOM)
         }
     }
 }

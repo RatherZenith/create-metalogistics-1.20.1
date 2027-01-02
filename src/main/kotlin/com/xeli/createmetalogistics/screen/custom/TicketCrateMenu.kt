@@ -10,7 +10,6 @@ import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import com.xeli.createmetalogistics.screen.ModMenuTypes
 import com.xeli.createmetalogistics.util.playUiSound
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.core.component.DataComponents
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -25,9 +24,9 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
-import net.neoforged.neoforge.items.ItemStackHandler
-import net.neoforged.neoforge.items.SlotItemHandler
-import net.neoforged.neoforge.network.PacketDistributor
+import net.minecraftforge.items.ItemStackHandler
+import net.minecraftforge.items.SlotItemHandler
+import com.xeli.createmetalogistics.network.ModPackets
 import java.util.*
 import kotlin.math.abs
 import kotlin.math.max
@@ -89,12 +88,12 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
 
     fun editSlot(slot: Int, entry: Optional<PartialTicketItemEntry>) {
         this.blockEntity.storedTickets[slot] = entry
-        PacketDistributor.sendToServer(PartialTicketItemEntryEditPacket(blockEntity.blockPos, slot, entry))
+        ModPackets.sendToServer(PartialTicketItemEntryEditPacket(blockEntity.blockPos, slot, entry))
     }
 
     fun editAddress(newAddress: String) {
         this.blockEntity.defaultAddress = newAddress
-        PacketDistributor.sendToServer(AddressEditPacket(blockEntity.blockPos, newAddress))
+        ModPackets.sendToServer(AddressEditPacket(blockEntity.blockPos, newAddress))
     }
 
     fun editSlot(slot: Int, newItemStack: ItemStack) {
@@ -166,7 +165,7 @@ class TicketCrateMenu(containerId: Int, inv: Inventory, blockEntity: BlockEntity
                 val entry = blockEntity.storedTickets[ghostSlotIndex]
                 val stackInSlot: ItemStack = (if (entry.isPresent) entry.get().item.stack else ItemStack.EMPTY)
                     .copy()
-                stackInSlot.count = stackInSlot.getOrDefault(DataComponents.MAX_STACK_SIZE, 64)
+                stackInSlot.count = stackInSlot.maxStackSize
                 carried = stackInSlot
                 return
             }

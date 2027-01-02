@@ -1,5 +1,6 @@
 package com.xeli.createmetalogistics.content.compiler
 
+import com.xeli.createmetalogistics.util.canInteractWithBlock
 import com.simibubi.create.AllSoundEvents
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
@@ -9,21 +10,26 @@ import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.component.ManifestData
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.NbtComponentType
 import com.xeli.createmetalogistics.component.TicketData
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.has
+import com.xeli.createmetalogistics.component.remove
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.content.compiler.distribution.CompilerSnapshotReceiver
 import com.xeli.createmetalogistics.content.compiler.distribution.ModuleSnapshotReceiver
 import com.xeli.createmetalogistics.content.compiler.distribution.SnapshotReceiver
 import com.xeli.createmetalogistics.item.ManifestItem
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.CompilerMenu
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.filterHasInNetwork
 import com.xeli.createmetalogistics.util.ownerOptional
 import net.minecraft.Util
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
-import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtUtils
+import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
@@ -31,16 +37,16 @@ import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Containers
 import net.minecraft.world.MenuProvider
 import net.minecraft.world.SimpleContainer
-import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.neoforge.capabilities.Capabilities
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
-import net.neoforged.neoforge.items.ItemStackHandler
-import net.neoforged.neoforge.registries.DeferredHolder
+import net.minecraftforge.common.capabilities.Capability
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.common.util.LazyOptional
+import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.ItemStackHandler
 import ru.zznty.create_factory_abstractions.generic.support.GenericLogisticsManager
 import ru.zznty.create_factory_abstractions.generic.support.GenericOrder
 import net.minecraft.world.entity.player.Inventory as PlayerInventory
@@ -63,6 +69,8 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     var connectedModules: MutableList<BlockPos> = mutableListOf()
         private set
 
+    private val inventoryCap: LazyOptional<IItemHandler> = LazyOptional.of { inventory }
+
     @get:Synchronized
     @set:Synchronized
     private var cooldown: Int = 0
@@ -71,37 +79,39 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     var acceptancePolicy: AcceptancePolicy = AcceptancePolicy.default
 
     // (Smart) Block entity methods
-    override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.read(tag, registries, clientPacket)
-        registries.nbtCtx {
-            securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
-            acceptancePolicy = AcceptancePolicy.entries[tag.getInt("AcceptancePolicy")]
-            cooldown = tag.getInt("cooldown")
-            if(cooldown == -1) {
-                cooldown = 0
-                // Probably not useful or necessary,
-                // generateManifestNextTick = true
-            }
-            tag.get("connectedModules").runIfPresent(BlockPos.CODEC.listOf()) {
-                connectedModules = it.toMutableList()
-            }
-
-            inventory.deserializeNBT(registries, tag.getCompound("inventory"))
+    override fun read(tag: CompoundTag, clientPacket: Boolean) {
+        super.read(tag, clientPacket)
+        securityPolicy = SecurityPolicy.entries[tag.getInt("SecurityPolicy")]
+        acceptancePolicy = AcceptancePolicy.entries[tag.getInt("AcceptancePolicy")]
+        cooldown = tag.getInt("cooldown")
+        if(cooldown == -1) {
+            cooldown = 0
+            // Probably not useful or necessary,
+            // generateManifestNextTick = true
         }
+        if (tag.contains("connectedModules", Tag.TAG_LIST.toInt())) {
+            connectedModules = tag.getList("connectedModules", Tag.TAG_COMPOUND.toInt())
+                .map { NbtUtils.readBlockPos(it as CompoundTag) }
+                .toMutableList()
+        }
+
+        inventory.deserializeNBT(tag.getCompound("inventory"))
     }
 
-    override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.write(tag, registries, clientPacket)
+    override fun write(tag: CompoundTag, clientPacket: Boolean) {
+        super.write(tag, clientPacket)
 
-        // registries.createSerializationContext(NbtOps.INSTANCE)
-        registries.nbtCtx {
-            tag.putInt("SecurityPolicy", securityPolicy.ordinal)
-            tag.putInt("AcceptancePolicy", acceptancePolicy.ordinal)
-            tag.putInt("cooldown", cooldown)
-            tag.store("connectedModules", BlockPos.CODEC.listOf(), connectedModules)
+        tag.putInt("SecurityPolicy", securityPolicy.ordinal)
+        tag.putInt("AcceptancePolicy", acceptancePolicy.ordinal)
+        tag.putInt("cooldown", cooldown)
 
-            tag.put("inventory", inventory.serializeNBT(registries))
+        val modulesList = net.minecraft.nbt.ListTag()
+        for (modulePos in connectedModules) {
+            modulesList.add(NbtUtils.writeBlockPos(modulePos))
         }
+        tag.put("connectedModules", modulesList)
+
+        tag.put("inventory", inventory.serializeNBT())
     }
 
     override fun tick() {
@@ -136,7 +146,14 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
     override fun invalidate() {
         super.invalidate()
-        invalidateCapabilities()
+        invalidateCaps()
+    }
+
+    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return inventoryCap.cast()
+        }
+        return super.getCapability(cap, side)
     }
 
     // Related methods
@@ -199,7 +216,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         val expansionModules = validExpansionModules()
         val task = Runnable {
             val sizeOfFun = fun(stack: BigItemStack): Int {
-                val itemEncoding = stack.stack.save(level!!.registryAccess())
+                val itemEncoding = stack.stack.save(CompoundTag())
                 return ManifestItem.nbtSize(itemEncoding).toInt()
             }
 
@@ -248,7 +265,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
         if (!securityPolicy.canTicketMakeRequest(this, ticketData)) {
             // Make failure sound
             level?.playSound(null, blockPos, AllSoundEvents.DENY.mainEvent, SoundSource.BLOCKS, 0.5f, 1.0f)
-            // com.simibubi.create.AllSoundEvents.DENY.playAt(level, worldPosition, 0.5f, 1.0f, false)
             return
         }
         if(level?.isClientSide == false) {
@@ -264,9 +280,6 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
         // Make success sound
         level?.playSound(null, blockPos, AllSoundEvents.STOCK_LINK.mainEvent, SoundSource.BLOCKS, 1.0f, 1.0f)
-        // com.simibubi.create.AllSoundEvents.STOCK_LINK.playAt(level, worldPosition, 1.0f, 1.0f, false);
-        // Make success particles
-        // ...
     }
 
     fun playGenerateManifestSound() {
@@ -274,36 +287,26 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
     }
 
     companion object {
-        fun registerCapabilities(event: RegisterCapabilitiesEvent) {
-            event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntities.stockManifestCompilerBlockEntityType.get(),
-                { be, d ->
-                    be.inventory
-                }
-            )
-        }
-
         val baseCooldown
             get() = MyConfig.compilerCooldown
     }
 
-    private fun <T> ItemStack.eraseComponent(holder: DeferredHolder<DataComponentType<*>, DataComponentType<T>>): ItemStack =
+    private fun ItemStack.eraseComponent(type: NbtComponentType<*>): ItemStack =
         copy().also {
-            it.set<T>(holder, null)
+            it.remove(type)
         }
 
     private fun removeMetadata(stack: BigItemStack): BigItemStack = when {
         // remove metadata from items when necessary - i.e. from tickets and manifests, to avoid
         // including their data inside manifests when they're stored in a network
-        stack.stack.get(ModDataComponents.TICKET) != null -> {
+        stack.stack.has(ModDataComponents.TICKET) -> {
             BigItemStack(
                 stack.stack.eraseComponent(ModDataComponents.TICKET),
                 stack.count
             )
         }
 
-        stack.stack.get(ModDataComponents.MANIFEST) != null -> {
+        stack.stack.has(ModDataComponents.MANIFEST) -> {
             BigItemStack(
                 stack.stack.eraseComponent(ModDataComponents.MANIFEST),
                 stack.count
@@ -325,9 +328,9 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
             if (slot == 0) {
-                return stack.`is`(ModItems.manifestItem)
+                return stack.`is`(ModItems.manifestItem.get())
             }
-            if (!stack.`is`(ModItems.ticketItem) || !stack.has(ModDataComponents.TICKET)) {
+            if (!stack.`is`(ModItems.ticketItem.get()) || !stack.has(ModDataComponents.TICKET)) {
                 return false
             }
             if(level!!.isClientSide) {
@@ -384,7 +387,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
             if (slot == 1) {
-                if (stack.`is`(ModItems.ticketItem)) {
+                if (stack.`is`(ModItems.ticketItem.get())) {
                     if(!level!!.isClientSide) {
                         val resultStack = acceptancePolicy.processTicketWith(
                             stack = stack,
@@ -411,7 +414,7 @@ class StockManifestCompilerBlockEntity(pos: BlockPos, state: BlockState) : Stock
 
         override fun onContentsChanged(slot: Int) {
             setChanged()
-            if (!level!!.isClientSide()) {
+            if (!level!!.isClientSide) {
                 level!!.sendBlockUpdated(blockPos, blockState, blockState, 3)
             }
         }

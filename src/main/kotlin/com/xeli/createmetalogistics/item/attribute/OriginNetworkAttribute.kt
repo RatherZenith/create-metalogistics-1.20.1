@@ -1,26 +1,16 @@
 package com.xeli.createmetalogistics.item.attribute
 
-import com.mojang.serialization.MapCodec
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttribute
 import com.simibubi.create.content.logistics.item.filter.attribute.ItemAttributeType
 import com.xeli.createmetalogistics.component.ModDataComponents
-import io.netty.buffer.ByteBuf
-import net.minecraft.core.UUIDUtil
-import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.codec.StreamCodec
+import com.xeli.createmetalogistics.component.get
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import java.util.*
 
-@JvmRecord
-data class OriginNetworkAttribute(val uuid: UUID) : ItemAttribute {
+class OriginNetworkAttribute(var uuid: UUID) : ItemAttribute {
     companion object {
-        val CODEC: MapCodec<OriginNetworkAttribute> = UUIDUtil.CODEC
-            .xmap(::OriginNetworkAttribute, OriginNetworkAttribute::uuid)
-            .fieldOf("value")
-        val STREAM_CODEC: StreamCodec<ByteBuf, OriginNetworkAttribute> = UUIDUtil.STREAM_CODEC
-            .map(::OriginNetworkAttribute, OriginNetworkAttribute::uuid)
-
         private fun extractOriginNetwork(stack: ItemStack): UUID? {
             stack.get(ModDataComponents.MANIFEST)?.let {
                 if (it.originNetworkId.isPresent) {
@@ -44,6 +34,14 @@ data class OriginNetworkAttribute(val uuid: UUID) : ItemAttribute {
         return Type
     }
 
+    override fun save(nbt: CompoundTag) {
+        nbt.putUUID("value", uuid)
+    }
+
+    override fun load(nbt: CompoundTag) {
+        uuid = if (nbt.hasUUID("value")) nbt.getUUID("value") else UUID(0L, 0L)
+    }
+
     override fun getTranslationKey(): String {
         return "origin_network"
     }
@@ -51,6 +49,17 @@ data class OriginNetworkAttribute(val uuid: UUID) : ItemAttribute {
     override fun getTranslationParameters(): Array<Any> {
         return arrayOf(uuid.toString())
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as OriginNetworkAttribute
+        return uuid == other.uuid
+    }
+
+    override fun hashCode(): Int = uuid.hashCode()
+
+    override fun toString(): String = "OriginNetworkAttribute($uuid)"
 
     object Type : ItemAttributeType {
         override fun createAttribute(): ItemAttribute {
@@ -67,14 +76,5 @@ data class OriginNetworkAttribute(val uuid: UUID) : ItemAttribute {
 
             return list
         }
-
-        override fun codec(): MapCodec<out ItemAttribute> {
-            return CODEC
-        }
-
-        override fun streamCodec(): StreamCodec<in RegistryFriendlyByteBuf, out ItemAttribute> {
-            return STREAM_CODEC
-        }
-
     }
 }

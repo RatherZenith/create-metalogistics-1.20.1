@@ -14,7 +14,7 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory
 import dev.emi.emi.api.stack.EmiStack
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
-import net.neoforged.fml.loading.LoadingModList
+import net.minecraftforge.fml.loading.LoadingModList
 
 @EmiEntrypoint
 class MyEMIPlugin : EmiPlugin {
@@ -28,15 +28,15 @@ class MyEMIPlugin : EmiPlugin {
 
         val DEPLOYER_WORKSTATION: EmiStack = EmiStack.of(AllBlocks.DEPLOYER)
         val CUSTOM_DEPLOYING_CATEGORY = EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "custom_deploying"),
+            ResourceLocation(LogisticsMod.MODID, "custom_deploying"),
             DEPLOYER_WORKSTATION
         )
     }
 
     override fun register(registry: EmiRegistry) {
 
-        registry.addEmiStack(EmiStack.of(ModItems.ticketItem))
-        registry.addEmiStack(EmiStack.of(ModItems.manifestItem))
+        registry.addEmiStack(EmiStack.of(ModItems.ticketItem.get()))
+        registry.addEmiStack(EmiStack.of(ModItems.manifestItem.get()))
         var jeiPresent: Boolean = false
         try {
             Class.forName("mezz.jei.api.gui.drawable.IDrawable")
@@ -51,10 +51,8 @@ class MyEMIPlugin : EmiPlugin {
                 ?.recipeManager
                 ?.getAllRecipesFor(ModRecipeTypes.DEPLOYING_WITH_DATA.get())
                 ?: return
-            for (entry in recipesHolder) {
-                val key = entry.id
-                val value = entry.value
-                registry.addRecipe(EmiFakeDeployingRecipe(key, value))
+            for (recipe in recipesHolder) {
+                registry.addRecipe(EmiFakeDeployingRecipe(recipe.id, recipe))
             }
             registry.addCategory(CUSTOM_DEPLOYING_CATEGORY)
             registry.addWorkstation(CUSTOM_DEPLOYING_CATEGORY, DEPLOYER_WORKSTATION)

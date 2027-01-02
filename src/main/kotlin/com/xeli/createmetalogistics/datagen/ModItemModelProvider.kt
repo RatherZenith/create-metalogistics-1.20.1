@@ -4,10 +4,10 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.item.ModItems
 import net.minecraft.data.PackOutput
 import net.minecraft.world.item.Item
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider
-import net.neoforged.neoforge.common.data.ExistingFileHelper
-import net.neoforged.neoforge.registries.DeferredItem
+import net.minecraftforge.client.model.generators.ItemModelBuilder
+import net.minecraftforge.client.model.generators.ItemModelProvider
+import net.minecraftforge.common.data.ExistingFileHelper
+import net.minecraftforge.registries.RegistryObject
 
 class ModItemModelProvider(output: PackOutput, existingFileHelper: ExistingFileHelper) :
     ItemModelProvider(output, LogisticsMod.MODID, existingFileHelper) {
@@ -16,7 +16,7 @@ class ModItemModelProvider(output: PackOutput, existingFileHelper: ExistingFileH
         simpleItem(ModItems.manifestItem)
     }
 
-    fun <T : Item> handheldItem(item: DeferredItem<T>): ItemModelBuilder {
+    fun <T : Item> handheldItem(item: RegistryObject<T>): ItemModelBuilder {
         return withExistingParent(
             item.id.path,
             mcLoc("item/handheld")
@@ -26,7 +26,7 @@ class ModItemModelProvider(output: PackOutput, existingFileHelper: ExistingFileH
         )
     }
 
-    fun <T : Item> simpleItem(item: DeferredItem<T>): ItemModelBuilder {
+    fun <T : Item> simpleItem(item: RegistryObject<T>): ItemModelBuilder {
         return withExistingParent(
             item.id.path,
             mcLoc("item/generated")

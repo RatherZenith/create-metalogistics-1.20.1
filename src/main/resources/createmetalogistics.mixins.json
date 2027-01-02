@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.xeli.createmetalogistics.mixin",
+	"plugin": "com.xeli.createmetalogistics.LogisticsModMixinPlugin",
+	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+		"GlobalStationMixin",
+		"LogisticallyLinkedBehaviourMixin",
+		"PackagerBlockEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

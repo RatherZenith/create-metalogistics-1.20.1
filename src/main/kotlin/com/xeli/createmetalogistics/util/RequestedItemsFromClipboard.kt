@@ -1,16 +1,16 @@
 package com.xeli.createmetalogistics.util
 
-import com.simibubi.create.AllDataComponents
+import com.simibubi.create.content.equipment.clipboard.ClipboardEntry
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packager.InventorySummary
 import net.minecraft.world.item.ItemStack
 
 fun requestedItemsFromClipboard(clipboard: ItemStack): List<BigItemStack> {
-    val pages = clipboard.get(AllDataComponents.CLIPBOARD_CONTENT) ?: return emptyList()
+    val pages = ClipboardEntry.readAll(clipboard)
     val items = InventorySummary()
-    for(page in pages.pages) {
-        for(entry in page) {
-            if(!entry.icon.isEmpty && !entry.checked) {
+    for (page in pages) {
+        for (entry in page) {
+            if (!entry.icon.isEmpty && !entry.checked) {
                 items.add(BigItemStack(entry.icon, entry.itemAmount))
             }
         }
@@ -19,13 +19,24 @@ fun requestedItemsFromClipboard(clipboard: ItemStack): List<BigItemStack> {
 }
 
 fun clearRequestedItemsFromClipboard(clipboard: ItemStack) {
-    val pages = clipboard.get(AllDataComponents.CLIPBOARD_CONTENT) ?: return
-    for(page in pages.pages) {
-        for(entry in page) {
-            if(!entry.icon.isEmpty && !entry.checked) {
+    val pages = ClipboardEntry.readAll(clipboard)
+    var changed = false
+    for (page in pages) {
+        for (entry in page) {
+            if (!entry.icon.isEmpty && !entry.checked) {
                 entry.checked = true
+                changed = true
             }
         }
     }
-    clipboard.set(AllDataComponents.CLIPBOARD_CONTENT, pages)
+    if (changed) {
+        ClipboardEntry.saveAll(pages, clipboard)
+    }
+}
+
+fun hasClipboardContent(clipboard: ItemStack): Boolean {
+    for (page in ClipboardEntry.readAll(clipboard)) {
+        if (page.isNotEmpty()) return true
+    }
+    return false
 }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "createmetalogistics:stock_manifest_reader"
+    }
+  ],
+  "result": {
+    "item": "createmetalogistics:stock_manifest_reader"
+  }
+}

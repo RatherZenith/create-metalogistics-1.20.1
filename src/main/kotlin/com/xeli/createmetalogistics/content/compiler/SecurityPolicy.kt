@@ -3,12 +3,7 @@ package com.xeli.createmetalogistics.content.compiler
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.TicketData
 import com.xeli.createmetalogistics.util.ownerOptional
-import io.netty.buffer.ByteBuf
 import net.minecraft.network.chat.Component
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
-import net.minecraft.util.ByIdMap
-import java.util.function.IntFunction
 import kotlin.jvm.optionals.getOrNull
 
 enum class SecurityPolicy(val requiresOwner: Boolean = false, val requiresOrigin: Boolean = false) {
@@ -47,14 +42,5 @@ enum class SecurityPolicy(val requiresOwner: Boolean = false, val requiresOrigin
 
     companion object {
         val default = SAME_ORIGIN
-        val BY_ID: IntFunction<SecurityPolicy> = ByIdMap.continuous(
-            SecurityPolicy::ordinal,
-            entries.toTypedArray(),
-            ByIdMap.OutOfBoundsStrategy.ZERO
-        )
-
-        val ID_STREAM_CODEC: StreamCodec<ByteBuf, SecurityPolicy> = ByteBufCodecs.idMapper(
-            BY_ID, SecurityPolicy::ordinal
-        )
     }
 }

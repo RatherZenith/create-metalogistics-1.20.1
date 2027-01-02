@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "createmetalogistics:ticket_crate"
+    }
+  ],
+  "result": {
+    "item": "createmetalogistics:ticket_crate"
+  }
+}

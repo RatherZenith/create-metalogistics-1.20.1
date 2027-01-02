@@ -10,28 +10,24 @@ import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.component.ModDataComponents.MANIFEST as MANIFEST_DATA
 import com.xeli.createmetalogistics.component.ModDataComponents.TICKET as TICKET_DATA
 import com.xeli.createmetalogistics.component.TicketData
-import com.xeli.createmetalogistics.content.filterrequester.FilterPolicy
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.has
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.integration.CreateAdditionalLogisticsRegex
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.util.clearRequestedItemsFromClipboard
 import com.xeli.createmetalogistics.util.requestedItemsFromClipboard
-import io.netty.buffer.ByteBuf
-import net.minecraft.core.HolderLookup.Provider
-import net.minecraft.core.component.DataComponents
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
-import net.minecraft.util.ByIdMap
+import net.minecraft.core.RegistryAccess
 import net.minecraft.util.StringRepresentable
 import net.minecraft.world.item.ItemStack
 import java.util.*
-import java.util.function.IntFunction
 
 enum class DeployingWithDataPresetTransformation: StringRepresentable {
     FILTER_HAS_IN_NETWORK {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> {
             val network = inputs.stockNetwork
             val summary = LogisticsManager.getSummaryOfNetwork(network, true)
@@ -58,7 +54,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> {
             val filter = FilterItemStack.of(inputs.realItemInHand)!!
             return onBothManifestsAndTicketData(inputs.realInputStack) {
@@ -72,7 +68,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> = onBothManifestsAndTicketData(inputs.realInputStack) {
             list ->
             return@onBothManifestsAndTicketData when {
@@ -94,10 +90,10 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> = onBothManifestsAndTicketData(inputs.realInputStack) {
                 list ->
-            val firstStackSize = (list[0].stack.get(DataComponents.MAX_STACK_SIZE) ?: 64)
+            val firstStackSize = list.firstOrNull()?.stack?.maxStackSize ?: 64
             return@onBothManifestsAndTicketData when {
                 list.isEmpty() -> list to listOf()
                 list[0].count <= firstStackSize -> {
@@ -117,7 +113,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> = onBothManifestsAndTicketData(inputs.realInputStack) {
             list -> list.drop(1) to list.take(1)
         }
@@ -127,7 +123,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> {
             val network = inputs.heldNetwork
             val ownerId = if (network != null) {
@@ -138,7 +134,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
             val signContents = inputs.contextSign.get().invoke() ?: ""
 
             val manifestData = inputs.realInputStack.get(MANIFEST_DATA)
-            return ItemStack(ModItems.ticketItem.asItem(), 1).also {
+            return ItemStack(ModItems.ticketItem.get(), 1).also {
                 it.set(
                     TICKET_DATA,
                     TicketData(
@@ -155,7 +151,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> {
             val network = inputs.stockNetwork
             val ownerId = if (network != null) {
@@ -204,9 +200,10 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> {
-            val customName = inputs.realItemInHand.get(DataComponents.CUSTOM_NAME)?.string ?: ""
+            val held = inputs.realItemInHand
+            val customName = if (held.hasCustomHoverName()) held.hoverName.string else ""
             return inputs.realInputStack.copy().also {
                 PackageItem.addAddress(it, customName)
             } to listOf()
@@ -216,7 +213,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
         override fun bothOutputs(
             inputs: PresetCustomDeployerRecipe.MyRecipeInput,
             recipe: PresetCustomDeployerRecipe,
-            provider: Provider
+            registryAccess: RegistryAccess
         ): Pair<ItemStack, List<ItemStack>> {
             val network = inputs.heldNetwork
             val ownerId = if (network != null) {
@@ -251,7 +248,7 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
     abstract fun bothOutputs(
         inputs: PresetCustomDeployerRecipe.MyRecipeInput,
         recipe: PresetCustomDeployerRecipe,
-        provider: Provider
+        registryAccess: RegistryAccess
     ): Pair<ItemStack, List<ItemStack>>
 
     override fun getSerializedName(): String = this.name.lowercase()
@@ -316,15 +313,5 @@ enum class DeployingWithDataPresetTransformation: StringRepresentable {
             get() = contextStockLink.get().invoke()?.behaviour?.freqId
         val PresetCustomDeployerRecipe.MyRecipeInput.signContentsOrBlank: String
             get() = contextSign.get().invoke() ?: ""
-
-        val BY_ID: IntFunction<DeployingWithDataPresetTransformation> = ByIdMap.continuous(
-            DeployingWithDataPresetTransformation::ordinal,
-            DeployingWithDataPresetTransformation.entries.toTypedArray(),
-            ByIdMap.OutOfBoundsStrategy.ZERO
-        )
-
-        val ID_STREAM_CODEC: StreamCodec<ByteBuf, DeployingWithDataPresetTransformation> = ByteBufCodecs.idMapper(
-            BY_ID, DeployingWithDataPresetTransformation::ordinal
-        )
     }
 }

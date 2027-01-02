@@ -1,14 +1,10 @@
 package com.xeli.createmetalogistics.content.filterrequester
 
-import com.xeli.createmetalogistics.LogisticsMod
 import net.minecraft.core.BlockPos
-import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.world.item.ItemStack
-import net.neoforged.neoforge.network.handling.IPayloadContext
+import net.minecraftforge.network.NetworkEvent
+import java.util.function.Supplier
 
 data class ConfigureFilterRequesterPacket(
     val blockPos: BlockPos,
@@ -17,48 +13,44 @@ data class ConfigureFilterRequesterPacket(
     val encodedTargetAddress: String,
     val allowPartialRequests: Boolean,
     val filterPolicy: FilterPolicy
-) : CustomPacketPayload {
+) {
     companion object {
-        val TYPE = CustomPacketPayload.Type<ConfigureFilterRequesterPacket>(
-            ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "configure_filter_requester")
-        )
-        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, ConfigureFilterRequesterPacket> = StreamCodec.composite(
-            BlockPos.STREAM_CODEC,
-            ConfigureFilterRequesterPacket::blockPos,
-            ItemStack.OPTIONAL_STREAM_CODEC,
-            ConfigureFilterRequesterPacket::filterItemStack,
-            ByteBufCodecs.INT,
-            ConfigureFilterRequesterPacket::amountToRequest,
-            ByteBufCodecs.STRING_UTF8,
-            ConfigureFilterRequesterPacket::encodedTargetAddress,
-            ByteBufCodecs.BOOL,
-            ConfigureFilterRequesterPacket::allowPartialRequests,
-            FilterPolicy.ID_STREAM_CODEC,
-            ConfigureFilterRequesterPacket::filterPolicy,
-            ::ConfigureFilterRequesterPacket
+        fun encode(msg: ConfigureFilterRequesterPacket, buf: FriendlyByteBuf) {
+            buf.writeBlockPos(msg.blockPos)
+            buf.writeItem(msg.filterItemStack)
+            buf.writeInt(msg.amountToRequest)
+            buf.writeUtf(msg.encodedTargetAddress)
+            buf.writeBoolean(msg.allowPartialRequests)
+            buf.writeEnum(msg.filterPolicy)
+        }
+
+        fun decode(buf: FriendlyByteBuf): ConfigureFilterRequesterPacket = ConfigureFilterRequesterPacket(
+            buf.readBlockPos(),
+            buf.readItem(),
+            buf.readInt(),
+            buf.readUtf(),
+            buf.readBoolean(),
+            buf.readEnum(FilterPolicy::class.java)
         )
 
-        object ServerPayloadHandler {
-            fun handlePacket(packet: ConfigureFilterRequesterPacket, context: IPayloadContext) {
-                val level = context.player().level()
+        fun handle(msg: ConfigureFilterRequesterPacket, ctx: Supplier<NetworkEvent.Context>) {
+            ctx.get().enqueueWork {
+                val sender = ctx.get().sender ?: return@enqueueWork
+                val level = sender.level()
 
-                val blockEntity = level.getBlockEntity(packet.blockPos)
-                if(blockEntity is FilterRequesterBlockEntity) {
+                val blockEntity = level.getBlockEntity(msg.blockPos)
+                if (blockEntity is FilterRequesterBlockEntity) {
                     blockEntity.playerTryConfigure(
-                        context.player(),
-                        packet.filterItemStack,
-                        packet.amountToRequest,
-                        packet.encodedTargetAddress,
-                        packet.allowPartialRequests,
-                        packet.filterPolicy,
+                        sender,
+                        msg.filterItemStack,
+                        msg.amountToRequest,
+                        msg.encodedTargetAddress,
+                        msg.allowPartialRequests,
+                        msg.filterPolicy,
                     )
                 }
             }
+            ctx.get().packetHandled = true
         }
     }
-
-    override fun type(): CustomPacketPayload.Type<out CustomPacketPayload> {
-        return TYPE
-    }
-
 }

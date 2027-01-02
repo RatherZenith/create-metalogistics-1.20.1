@@ -1,16 +1,15 @@
 package com.xeli.createmetalogistics.content.ticketcrate
 
-import com.mojang.serialization.Codec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBehaviour
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.ModNbt
 import com.xeli.createmetalogistics.component.TicketData
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.util.ownerOptional
-import net.minecraft.network.RegistryFriendlyByteBuf
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.world.item.ItemStack
 import java.util.*
 
@@ -19,17 +18,32 @@ data class PartialTicketItemEntry(
     val packageAddress: Optional<String> = Optional.empty()
 ) {
     companion object {
-        val CODEC: Codec<PartialTicketItemEntry> = RecordCodecBuilder.create { instance ->
-            instance.group(
-                BigItemStack.CODEC.fieldOf("item").forGetter(PartialTicketItemEntry::item),
-                Codec.STRING.optionalFieldOf("packageAddress").forGetter(PartialTicketItemEntry::packageAddress)
-            ).apply(instance, ::PartialTicketItemEntry)
-        }
-        val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, PartialTicketItemEntry> = StreamCodec.composite(
-            BigItemStack.STREAM_CODEC, PartialTicketItemEntry::item,
-            ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8), PartialTicketItemEntry::packageAddress,
-            ::PartialTicketItemEntry
+        fun read(tag: CompoundTag): PartialTicketItemEntry = PartialTicketItemEntry(
+            BigItemStack.read(tag.getCompound("item")),
+            ModNbt.readOptionalString(tag, "packageAddress")
         )
+
+        fun encode(entry: PartialTicketItemEntry, buf: FriendlyByteBuf) {
+            entry.item.send(buf)
+            val address = entry.packageAddress
+            buf.writeBoolean(address.isPresent)
+            if (address.isPresent) {
+                buf.writeUtf(address.get())
+            }
+        }
+
+        fun decode(buf: FriendlyByteBuf): PartialTicketItemEntry {
+            val item = BigItemStack.receive(buf)
+            val address = if (buf.readBoolean()) Optional.of(buf.readUtf()) else Optional.empty()
+            return PartialTicketItemEntry(item, address)
+        }
+    }
+
+    fun write(): CompoundTag {
+        val tag = CompoundTag()
+        tag.put("item", item.write())
+        ModNbt.writeOptionalString(tag, "packageAddress", packageAddress)
+        return tag
     }
 
     fun toTicketItemWithNetwork(networkBehaviour: LogisticallyLinkedBehaviour, defaultAddress: String = ""): ItemStack {

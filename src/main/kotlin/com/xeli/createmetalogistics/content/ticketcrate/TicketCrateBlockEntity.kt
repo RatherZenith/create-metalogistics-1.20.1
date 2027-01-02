@@ -1,22 +1,24 @@
 package com.xeli.createmetalogistics.content.ticketcrate
 
-import com.mojang.serialization.Codec
-import com.simibubi.create.AllDataComponents
+import com.xeli.createmetalogistics.util.canInteractWithBlock
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.packager.InventorySummary
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
 import com.xeli.createmetalogistics.ModBlockEntities
-import com.xeli.createmetalogistics.component.ModDataComponents.TICKET
+import com.xeli.createmetalogistics.component.ModDataComponents
 import com.xeli.createmetalogistics.component.TicketData
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.TicketCrateMenu
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.clearRequestedItemsFromClipboard
+import com.xeli.createmetalogistics.util.hasClipboardContent
 import com.xeli.createmetalogistics.util.ownerOptional
 import com.xeli.createmetalogistics.util.requestedItemsFromClipboard
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
+import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -30,10 +32,13 @@ import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
-import net.neoforged.neoforge.capabilities.Capabilities
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
-import net.neoforged.neoforge.items.ItemStackHandler
+import net.minecraftforge.common.capabilities.Capability
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.common.util.LazyOptional
+import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.ItemStackHandler
 import ru.zznty.create_factory_abstractions.api.generic.AbstractionsCapabilities
+import ru.zznty.create_factory_abstractions.api.generic.capability.GenericInventory
 import java.util.*
 
 // Ticket crate BE:
@@ -45,7 +50,6 @@ import java.util.*
  */
 
 class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBlockEntity(
-    /*ModBlockEntities.compilerExpansionModuleBlockEntityType.get()*/
     ModBlockEntities.ticketCrateBlockEntityType.get(),
     pos,
     state
@@ -59,40 +63,57 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     var defaultAddress = ""
     var inventory: ItemStackHandler = BottomlessTicketItemHandler()
 
-    // (Smart) Block entity methods
-    override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.read(tag, registries, clientPacket)
+    private val inventoryCap: LazyOptional<IItemHandler> = LazyOptional.of { inventory }
+    private val genericInventoryCap: LazyOptional<GenericInventory> = LazyOptional.of { inventory as GenericInventory }
 
-        registries.nbtCtx {
-            tag.get("StoredTickets")
-                .runIfPresent(
-                    PartialTicketItemEntry
-                        .CODEC
-                        .optionalFieldOf("entry")
-                        .codec()
-                        .listOf()
-                ) {
-                    storedTickets = it.toMutableList()
+    // (Smart) Block entity methods
+    override fun read(tag: CompoundTag, clientPacket: Boolean) {
+        super.read(tag, clientPacket)
+
+        if (tag.contains("StoredTickets", Tag.TAG_LIST.toInt())) {
+            val listTag = tag.getList("StoredTickets", Tag.TAG_COMPOUND.toInt())
+            storedTickets = listTag.map { element ->
+                val compound = element as CompoundTag
+                if (compound.contains("entry")) {
+                    Optional.of(PartialTicketItemEntry.read(compound.getCompound("entry")))
+                } else {
+                    Optional.empty<PartialTicketItemEntry>()
                 }
-            tag.get("DefaultAddress").runIfPresent(Codec.STRING) {
-                defaultAddress = it
-            }
+            }.toMutableList()
+        }
+        if (tag.contains("DefaultAddress")) {
+            defaultAddress = tag.getString("DefaultAddress")
         }
     }
 
-    override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.write(tag, registries, clientPacket)
-        registries.nbtCtx {
-            tag.store(
-                "StoredTickets",
-                PartialTicketItemEntry.CODEC
-                    .optionalFieldOf("entry")
-                    .codec()
-                    .listOf(),
-                storedTickets
-            )
-            tag.store("DefaultAddress", Codec.STRING, defaultAddress)
+    override fun write(tag: CompoundTag, clientPacket: Boolean) {
+        super.write(tag, clientPacket)
+
+        val listTag = ListTag()
+        for (entry in storedTickets) {
+            val compound = CompoundTag()
+            if (entry.isPresent) {
+                compound.put("entry", entry.get().write())
+            }
+            listTag.add(compound)
         }
+        tag.put("StoredTickets", listTag)
+        tag.putString("DefaultAddress", defaultAddress)
+    }
+
+    override fun invalidate() {
+        super.invalidate()
+        invalidateCaps()
+    }
+
+    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return inventoryCap.cast()
+        }
+        if (cap == AbstractionsCapabilities.GENERIC_INVENTORY) {
+            return genericInventoryCap.cast()
+        }
+        return super.getCapability(cap, side)
     }
 
     // Related methods
@@ -143,7 +164,7 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
     }
 
     fun transferTicketToPlayer(itemInHand: ItemStack, player: Player, hand: InteractionHand, hitResult: BlockHitResult) {
-        if(itemInHand.has(AllDataComponents.CLIPBOARD_CONTENT)) {
+        if(hasClipboardContent(itemInHand)) {
 
             val owner: Optional<UUID> = Optional.of(behaviour.ownerOptional)
                 .orElse(Optional.of(player.uuid))
@@ -153,9 +174,9 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
                 clearRequestedItemsFromClipboard(it)
             }
             if(items.isNotEmpty()) {
-                val ticket = ItemStack(ModItems.ticketItem.asItem(), 1).also {
+                val ticket = ItemStack(ModItems.ticketItem.get(), 1).also {
                     it.set(
-                        TICKET,
+                        ModDataComponents.TICKET,
                         TicketData(
                             items,
                             defaultAddress,
@@ -169,7 +190,9 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
                     player,
                     player.x, player.y, player.z,
                     SoundEvents.VILLAGER_WORK_LIBRARIAN,
-                    SoundSource.PLAYERS
+                    SoundSource.PLAYERS,
+                    1.0f,
+                    1.0f
                 )
                 player.setItemInHand(hand, modifiedClipboard)
             }
@@ -202,7 +225,7 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
         }
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
-            return stack.`is`(ModItems.ticketItem)
+            return stack.`is`(ModItems.ticketItem.get())
         }
 
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
@@ -223,27 +246,6 @@ class TicketCrateBlockEntity(pos: BlockPos, state: BlockState) : StockCheckingBl
                     mutable.add(ticketOfSlot(slot), BigItemStack.INF)
                 }
             }
-        }
-    }
-
-    companion object {
-        @JvmStatic
-        fun registerCapabilities(event: RegisterCapabilitiesEvent) {
-            // event.registerBlockEntity<_, _, TicketCrateBlockEntity>
-            event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntities.ticketCrateBlockEntityType.get(),
-                { be, d ->
-                    be.inventory
-                }
-            )
-            event.registerBlockEntity(
-                AbstractionsCapabilities.GENERIC_INVENTORY,
-                ModBlockEntities.ticketCrateBlockEntityType.get(),
-                {be, d ->
-                    be.inventory as BottomlessTicketItemHandler
-                }
-            )
         }
     }
 }

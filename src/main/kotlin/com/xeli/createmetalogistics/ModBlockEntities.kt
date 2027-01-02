@@ -7,22 +7,21 @@ import com.xeli.createmetalogistics.content.reader.StockManifestReaderBlockEntit
 import com.xeli.createmetalogistics.content.stations.StationChunkLoaderBlockEntity
 import com.xeli.createmetalogistics.content.ticketcrate.TicketCrateBlockEntity
 import net.minecraft.core.BlockPos
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.bus.api.IEventBus
-import net.neoforged.neoforge.registries.DeferredBlock
-import net.neoforged.neoforge.registries.DeferredHolder
-import net.neoforged.neoforge.registries.DeferredRegister
+import net.minecraftforge.eventbus.api.IEventBus
+import net.minecraftforge.registries.DeferredRegister
+import net.minecraftforge.registries.ForgeRegistries
+import net.minecraftforge.registries.RegistryObject
 import java.util.function.Supplier
 
-typealias Holder<E> = DeferredHolder<BlockEntityType<*>, BlockEntityType<E>>
+typealias Holder<E> = RegistryObject<BlockEntityType<E>>
 
 object ModBlockEntities {
     val BLOCK_ENTITIES: DeferredRegister<BlockEntityType<*>> =
-        DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, LogisticsMod.MODID)
+        DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, LogisticsMod.MODID)
 
     val stockManifestCompilerBlockEntityType: Holder<StockManifestCompilerBlockEntity> =
         registerSimpleBE(
@@ -67,8 +66,8 @@ object ModBlockEntities {
     private fun <E : BlockEntity, B : Block> registerSimpleBE(
         name: String,
         constructor: (BlockPos, BlockState) -> E,
-        block: DeferredBlock<B>
-    ) =
+        block: RegistryObject<B>
+    ): Holder<E> =
         BLOCK_ENTITIES.register(name, Supplier {
             @Suppress("NULLABILITY_MISMATCH_BASED_ON_JAVA_ANNOTATIONS")
             BlockEntityType.Builder.of(

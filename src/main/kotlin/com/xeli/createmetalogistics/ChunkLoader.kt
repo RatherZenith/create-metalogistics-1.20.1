@@ -8,18 +8,16 @@ import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.TicketType
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.block.entity.BlockEntity
-import net.neoforged.bus.api.SubscribeEvent
-import net.neoforged.fml.common.EventBusSubscriber
-import net.neoforged.neoforge.event.tick.ServerTickEvent
+import net.minecraftforge.event.TickEvent
+import net.minecraftforge.eventbus.api.SubscribeEvent
 
-@EventBusSubscriber(modid = LogisticsMod.MODID)
 object ChunkLoader {
     private fun MinecraftServer.task(durationInTicks: Int, callback: () -> Unit) =
         doRunTask(TickTask(durationInTicks, callback))
 
     fun addServerLevelAndTicket(serverLevel: ServerLevel, chunkPos: ChunkPos, distance: Int, pos: BlockPos) {
         // Load chunk
-        serverLevel.chunkSource.addRegionTicket(MY_TICKET, ChunkPos(pos), 3, pos)
+        serverLevel.chunkSource.addRegionTicket(MY_TICKET, chunkPos, distance, pos)
         // Required to load chunks in a dimension with no players
         serverLevel.resetEmptyTime()
         resetEmptyTimeTasksInLevels.getOrPut(serverLevel, ::mutableSetOf)
@@ -43,18 +41,22 @@ object ChunkLoader {
     private val resetEmptyTimeTasksInLevels: MutableMap<ServerLevel, MutableSet<TimeTask>> = mutableMapOf()
 
     @SubscribeEvent
-    fun onServerTick(event: ServerTickEvent.Post) {
-        for ((level, levelSet) in resetEmptyTimeTasksInLevels) {
-            val wasRemoved = levelSet.removeIf { task ->
+    fun onServerTick(event: TickEvent.ServerTickEvent) {
+        if (event.phase != TickEvent.Phase.END) return
+        val iterator = resetEmptyTimeTasksInLevels.entries.iterator()
+        while (iterator.hasNext()) {
+            val (level, levelSet) = iterator.next()
+            levelSet.removeIf { task ->
                 task.tick()
-                return@removeIf task.shouldRemove()
+                task.shouldRemove()
             }
+            if (levelSet.isEmpty()) iterator.remove()
         }
     }
 
     var timeToKeepLoaded = 20 * 60 * 5
     private val MY_TICKET: TicketType<BlockPos> = TicketType.create(
-        "station_keep_loaded", Vec3i::compareTo, timeToKeepLoaded
+        "station_keep_loaded", Comparator<BlockPos> { a, b -> a.compareTo(b) }, timeToKeepLoaded
     )
 
     class GlobalChunkLoader() {

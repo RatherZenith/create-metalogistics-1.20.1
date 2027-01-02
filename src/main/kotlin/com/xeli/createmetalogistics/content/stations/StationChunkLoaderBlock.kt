@@ -1,12 +1,8 @@
 package com.xeli.createmetalogistics.content.stations
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable
-import com.xeli.createmetalogistics.GlobalStationHasChunkloaders
 import com.xeli.createmetalogistics.ModBlockEntities
 import net.minecraft.core.BlockPos
-import net.minecraft.network.chat.Component
-import net.minecraft.world.InteractionResult
-import net.minecraft.world.entity.player.Player
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Block
@@ -15,7 +11,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityTicker
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
-import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 
@@ -60,43 +55,4 @@ class StationChunkLoaderBlock(properties: Properties) : Block(properties), IWren
         }
         super.onRemove(state, level, pos, newState, movedByPiston)
     }
-
-    /*override fun useWithoutItem(
-        state: BlockState,
-        level: Level,
-        pos: BlockPos,
-        player: Player,
-        hitResult: BlockHitResult
-    ): InteractionResult {
-        val be = level.getBlockEntity(pos)
-        val itemInHand = player.mainHandItem
-        if (!itemInHand.isEmpty) {
-            return InteractionResult.PASS
-        }
-        if (be is StationChunkLoaderBlockEntity) {
-            val target = be.target
-            if (level.isClientSide) {
-                player.swing(player.usedItemHand)
-                return InteractionResult.sidedSuccess(level.isClientSide)
-            }
-            if (target != null && target.station != null) {
-                val stationName = target.station!!.name
-                val stationLoaders = (target.station as? GlobalStationHasChunkloaders)?.connectedLoaders?.size ?: 0
-                player.displayClientMessage(
-                    Component.translatable(
-                        "message.createmetalogistics.station_chunk_loader.connected_info",
-                        stationName,
-                        stationLoaders
-                    ), true
-                )
-            } else {
-                player.displayClientMessage(
-                    Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"),
-                    true
-                )
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide)
-        }
-        return InteractionResult.PASS
-    }*/
 }

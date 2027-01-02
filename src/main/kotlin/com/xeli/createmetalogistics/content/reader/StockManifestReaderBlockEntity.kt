@@ -14,17 +14,19 @@ import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntit
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.ModNbt
 import com.xeli.createmetalogistics.component.TicketData
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.ReaderMenu
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import com.xeli.createmetalogistics.util.ownerOptional
 import net.createmod.catnip.data.Pair
 import net.minecraft.Util
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
-import net.minecraft.core.UUIDUtil
+import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -35,11 +37,12 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.neoforge.capabilities.Capabilities
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
-import net.neoforged.neoforge.items.ItemStackHandler
+import net.minecraftforge.common.capabilities.Capability
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.common.util.LazyOptional
+import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.ItemStackHandler
 import org.apache.commons.lang3.mutable.MutableBoolean
 import ru.zznty.create_factory_abstractions.api.generic.stack.GenericStack
 import ru.zznty.create_factory_abstractions.generic.key.item.ItemKey
@@ -74,47 +77,57 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     private var storedTickets: MutableList<TicketData> = mutableListOf()
     val inventory: ItemStackHandler = Inventory()
 
+    private val inventoryCap: LazyOptional<IItemHandler> = LazyOptional.of { inventory }
+
     // (Smart) Block entity methods
-    override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.read(tag, registries, clientPacket)
-        registries.nbtCtx {
-            tag.get("QueuedTickets").runIfPresent(TicketData.CODEC.listOf()) {
-                storedTickets = it.toMutableList()
-            }
-            tag.get("Manifest").runIfPresent(BigItemStack.CODEC.listOf(), summary::addAllBigItemStacks)
-            tag.get("ManifestOriginFreqId").runIfPresent(UUIDUtil.CODEC) {
-                originFreqId = it
+    override fun read(tag: CompoundTag, clientPacket: Boolean) {
+        super.read(tag, clientPacket)
+        if (tag.contains("QueuedTickets", Tag.TAG_LIST.toInt())) {
+            storedTickets = TicketData.readList(tag.getList("QueuedTickets", Tag.TAG_COMPOUND.toInt())).toMutableList()
+        }
+        summary = InventorySummary()
+        if (tag.contains("Manifest", Tag.TAG_LIST.toInt())) {
+            for (bigItemStack in ModNbt.readBigItemStackList(tag.getList("Manifest", Tag.TAG_COMPOUND.toInt()))) {
+                summary.add(bigItemStack)
             }
         }
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"))
+        originFreqId = if (tag.hasUUID("ManifestOriginFreqId")) tag.getUUID("ManifestOriginFreqId") else null
+        inventory.deserializeNBT(tag.getCompound("inventory"))
     }
 
-    override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.write(tag, registries, clientPacket)
+    override fun write(tag: CompoundTag, clientPacket: Boolean) {
+        super.write(tag, clientPacket)
 
-        registries.nbtCtx {
-            tag.store("QueuedTickets", TicketData.CODEC.listOf(), storedTickets)
+        tag.put("QueuedTickets", TicketData.writeList(storedTickets))
 
-            // it seems like sending empty stacks to the player will cause a crash,
-            // (no matter what the cause of those empty stacks is)
-            tag.store("Manifest", BigItemStack.CODEC.listOf(), summary.stacks.also {
-                for ((index, stack) in it.iterator().withIndex()) {
-                    if (stack.stack.isEmpty) {
-                        LogisticsMod.LOGGER.warn("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
-                    }
+        // it seems like sending empty stacks to the player will cause a crash,
+        // (no matter what the cause of those empty stacks is)
+        val stacks = summary.stacks.also {
+            for ((index, stack) in it.iterator().withIndex()) {
+                if (stack.stack.isEmpty) {
+                    LogisticsMod.LOGGER.warn("Empty stack detected in inventory summary in slot $index in ${this@StockManifestReaderBlockEntity} at ${level?.dimension()} ${blockPos}")
                 }
-            }.filter { !it.stack.isEmpty && it.count > 0 })
-        }
+            }
+        }.filter { !it.stack.isEmpty && it.count > 0 }
+
+        tag.put("Manifest", ModNbt.writeBigItemStackList(stacks))
 
         originFreqId?.let {
             tag.putUUID("ManifestOriginFreqId", it)
         }
-        tag.put("inventory", inventory.serializeNBT(registries))
+        tag.put("inventory", inventory.serializeNBT())
     }
 
     override fun invalidate() {
         super.invalidate()
-        invalidateCapabilities()
+        invalidateCaps()
+    }
+
+    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return inventoryCap.cast()
+        }
+        return super.getCapability(cap, side)
     }
 
     // Related methods
@@ -144,7 +157,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         for (bigItemStack in mergedRequests.items) {
 
             summary.add(bigItemStack.stack, -bigItemStack.count)
-            if(summary.getCountOf(bigItemStack.stack) < 0) {
+            if (summary.getCountOf(bigItemStack.stack) < 0) {
                 LogisticsMod.LOGGER.warn("Count of ${bigItemStack.stack} in $this at $blockPos is below 0 (${summary.getCountOf(bigItemStack.stack)})")
                 summary.add(bigItemStack.stack, -summary.getCountOf(bigItemStack.stack))
                 throw IllegalStateException("Invalid summary count in $this at $blockPos")
@@ -153,7 +166,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     }
 
     fun replaceSummaryFromManifest(manifestItem: ItemStack, entity: LivingEntity? = null) {
-        if (manifestItem.`is`(ModItems.manifestItem)) {
+        if (manifestItem.`is`(ModItems.manifestItem.get())) {
             level?.playSound(null, blockPos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.08f, 1.0f)
             val task = Runnable {
                 val data = manifestItem.get(ModDataComponents.MANIFEST)
@@ -250,7 +263,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
         // see:
         //   io.github.nbcss.createfactorycontroller.mixin.PackagerBlockEntityMixin
         //   io.github.nbcss.higherlogisticspatch.mixin.PackagerSharedInventoryMixin
-        //    (https://github.com/nbcss/create-higher-logistics-patch/blob/main/src/main/java/io/github/nbcss/higherlogisticspatch/mixin/PackagerSharedInventoryMixin.java)
         // or any other installed mod that adds a packager block entity mixin;
         //  may stop packages from being "requested" or listed by a logistics manager if the PackagerBlockEntity
         //  does not fulfill certain preconditions expected by said functions.
@@ -358,18 +370,6 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
     }
 
     companion object {
-
-        @JvmStatic
-        fun registerCapabilities(event: RegisterCapabilitiesEvent) {
-            event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntities.stockManifestReaderBlockEntityType.get(),
-                { be, d ->
-                    be.inventory
-                }
-            )
-        }
-
         fun patternIsInManifestReader(pattern: BigItemStack, network: UUID): Boolean {
             for(link in LogisticallyLinkedBehaviour.getAllPresent(network, false)) {
                 val be = link.blockEntity
@@ -398,11 +398,11 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
             for (request in requests) {
                 val itemStack = request.item
                 if (!request.isEmpty) {
-                    val matchingItem = this.firstOrNull { ItemStack.isSameItemSameComponents(itemStack, it.stack) }
+                    val matchingItem = this.firstOrNull { ItemStack.isSameItemSameTags(itemStack, it.stack) }
                     if (matchingItem != null) {
-                        matchingItem.count += request.count
+                        matchingItem.count += request.getCount()
                     } else {
-                        add(BigItemStack(itemStack, request.count))
+                        add(BigItemStack(itemStack, request.getCount()))
                     }
                 }
             }
@@ -421,7 +421,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
             if (slot != 1) return stack
-            if (!stack.`is`(ModItems.manifestItem)) return stack
+            if (!stack.`is`(ModItems.manifestItem.get())) return stack
             return stack.copyWithCount(stack.count - 1).also {
                 if (!simulate) {
                     replaceSummaryFromManifest(manifestItem = stack)
@@ -433,14 +433,14 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
             if (slot == 0) {
-                return stack.`is`(ModItems.ticketItem)
+                return stack.`is`(ModItems.ticketItem.get())
             }
-            return stack.`is`(ModItems.manifestItem)
+            return stack.`is`(ModItems.manifestItem.get())
         }
 
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
             if (slot == 1) {
-                if (stack.`is`(ModItems.manifestItem)) {
+                if (stack.`is`(ModItems.manifestItem.get())) {
                     replaceSummaryFromManifest(manifestItem = stack)
                 }
             } else if (slot == 0) {
@@ -450,7 +450,7 @@ class StockManifestReaderBlockEntity(pos: BlockPos, state: BlockState) : StockCh
 
         override fun onContentsChanged(slot: Int) {
             setChanged()
-            if (!level!!.isClientSide()) {
+            if (!level!!.isClientSide) {
                 level!!.sendBlockUpdated(blockPos, blockState, blockState, 3)
             }
         }

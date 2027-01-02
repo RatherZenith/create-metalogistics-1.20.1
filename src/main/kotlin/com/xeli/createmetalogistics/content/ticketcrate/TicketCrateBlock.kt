@@ -1,7 +1,5 @@
 package com.xeli.createmetalogistics.content.ticketcrate
 
-import com.mojang.serialization.MapCodec
-import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.clipboard.ClipboardBlockItem
 import com.simibubi.create.content.logistics.crate.CrateBlock
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
@@ -10,13 +8,11 @@ import com.xeli.createmetalogistics.ModBlockEntities
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.SimpleMenuProvider
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.block.DirectionalBlock
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.BlockHitResult
@@ -24,7 +20,8 @@ import net.minecraft.world.phys.shapes.BooleanOp
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
-import net.neoforged.neoforge.common.Tags
+import com.simibubi.create.AllTags
+import net.minecraftforge.network.NetworkHooks
 import java.util.*
 
 // LogisticallyLinkedBlockItem expects the item's block to implement IBE<_>
@@ -35,7 +32,6 @@ import java.util.*
 
 class TicketCrateBlock(properties: Properties) : CrateBlock(properties),
     IBE<TicketCrateBlockEntity> {
-    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
 
     // Block entity stuff
     override fun getBlockEntityClass(): Class<TicketCrateBlockEntity> {
@@ -103,21 +99,20 @@ class TicketCrateBlock(properties: Properties) : CrateBlock(properties),
         super.onRemove(state, level, pos, newState, movedByPiston)
     }
 
-    override fun useItemOn(
-        stack: ItemStack,
+    override fun use(
         state: BlockState,
         level: Level,
         pos: BlockPos,
         player: Player,
         hand: InteractionHand,
         hitResult: BlockHitResult
-    ): ItemInteractionResult {
+    ): InteractionResult {
         val itemInHand = player.getItemInHand(hand)
 
         val be = getBlockEntity(level, pos)
         when {
-            itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.item is LogisticallyLinkedBlockItem -> return InteractionResult.PASS
+            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return InteractionResult.PASS
         }
 
         if (be != null) {
@@ -126,24 +121,20 @@ class TicketCrateBlock(properties: Properties) : CrateBlock(properties),
                     if(itemInHand.item is ClipboardBlockItem) {
                         be.transferTicketToPlayer(itemInHand, player, hand, hitResult)
                         player.swing(hand)
-                        return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                        return InteractionResult.sidedSuccess(level.isClientSide)
                     }
                     // Open Ticket Crate menu
-                    player.openMenu(SimpleMenuProvider(be, be.displayName)) {
+                    NetworkHooks.openScreen(player, SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                     }
                 }
                 player.swing(hand)
-                return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                return InteractionResult.sidedSuccess(level.isClientSide)
             } else {
                 player.swing(hand)
-                return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                return InteractionResult.sidedSuccess(level.isClientSide)
             }
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
-    }
-
-    companion object {
-        val CODEC: MapCodec<TicketCrateBlock> = simpleCodec(::TicketCrateBlock)
+        return super.use(state, level, pos, player, hand, hitResult)
     }
 }

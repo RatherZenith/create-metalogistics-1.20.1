@@ -1,27 +1,30 @@
 package com.xeli.createmetalogistics.recipe
 
 import com.xeli.createmetalogistics.LogisticsMod
-import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
-import net.neoforged.bus.api.IEventBus
-import net.neoforged.neoforge.registries.DeferredRegister
+import net.minecraftforge.eventbus.api.IEventBus
+import net.minecraftforge.registries.DeferredRegister
+import net.minecraftforge.registries.ForgeRegistries
+import net.minecraftforge.registries.RegistryObject
 import java.util.function.Supplier
 
 object ModRecipeTypes {
-    val RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, LogisticsMod.MODID)
-    val RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, LogisticsMod.MODID)
+    val RECIPE_TYPES: DeferredRegister<RecipeType<*>> =
+        DeferredRegister.create(ForgeRegistries.RECIPE_TYPES, LogisticsMod.MODID)
+    val RECIPE_SERIALIZERS: DeferredRegister<RecipeSerializer<*>> =
+        DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, LogisticsMod.MODID)
 
-    val DEPLOYING_WITH_DATA = RECIPE_TYPES.register("preset_custom_deployer", Supplier {
-        RecipeType.simple<PresetCustomDeployerRecipe>(
-            ResourceLocation.fromNamespaceAndPath(
-                LogisticsMod.MODID,
-                "preset_custom_deployer"
+    val DEPLOYING_WITH_DATA: RegistryObject<RecipeType<PresetCustomDeployerRecipe>> =
+        RECIPE_TYPES.register("preset_custom_deployer", Supplier {
+            RecipeType.simple<PresetCustomDeployerRecipe>(
+                ResourceLocation(LogisticsMod.MODID, "preset_custom_deployer")
             )
-        )
-    })
+        })
 
-    val PRESET_CUSTOM_DEPLOYER_SERIALIZER = RECIPE_SERIALIZERS.register("preset_custom_deployer", ::PresetCustomDeployerRecipeSerializer)
+    val PRESET_CUSTOM_DEPLOYER_SERIALIZER: RegistryObject<PresetCustomDeployerRecipeSerializer> =
+        RECIPE_SERIALIZERS.register("preset_custom_deployer", ::PresetCustomDeployerRecipeSerializer)
 
     fun register(bus: IEventBus) {
         RECIPE_TYPES.register(bus)

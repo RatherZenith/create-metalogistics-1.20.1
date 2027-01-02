@@ -1,14 +1,12 @@
 package com.xeli.createmetalogistics.datagen
 
 import com.xeli.createmetalogistics.ModBlocks
-import net.minecraft.core.HolderLookup
 import net.minecraft.data.loot.BlockLootSubProvider
 import net.minecraft.world.flag.FeatureFlags
 import net.minecraft.world.level.block.Block
-import net.neoforged.neoforge.registries.DeferredHolder
 
-class ModBlockLootTableProvider(registries: HolderLookup.Provider) :
-    BlockLootSubProvider(setOf(), FeatureFlags.REGISTRY.allFlags(), registries) {
+class ModBlockLootTableProvider :
+    BlockLootSubProvider(setOf(), FeatureFlags.REGISTRY.allFlags()) {
     override fun generate() {
         dropSelf(ModBlocks.stockManifestCompilerBlock.get())
         dropSelf(ModBlocks.stockManifestReaderBlock.get())
@@ -20,7 +18,6 @@ class ModBlockLootTableProvider(registries: HolderLookup.Provider) :
     }
 
     override fun getKnownBlocks(): Iterable<Block> {
-        val streamMap = ModBlocks.BLOCKS.entries.stream().map { obj: DeferredHolder<Block, out Block> -> obj.value() }
-        return Iterable(streamMap::iterator)
+        return ModBlocks.BLOCKS.entries.map { it.get() }
     }
 }

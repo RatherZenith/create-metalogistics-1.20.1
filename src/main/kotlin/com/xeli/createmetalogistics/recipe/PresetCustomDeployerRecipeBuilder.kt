@@ -1,16 +1,21 @@
 package com.xeli.createmetalogistics.recipe
 
-import net.minecraft.advancements.Criterion
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import net.minecraft.advancements.CriterionTriggerInstance
 import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.data.recipes.FinishedRecipe
 import net.minecraft.data.recipes.RecipeBuilder
-import net.minecraft.data.recipes.RecipeOutput
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.level.ItemLike
-import net.neoforged.neoforge.common.conditions.ICondition
+import net.minecraftforge.common.crafting.CraftingHelper
+import net.minecraftforge.common.crafting.conditions.ICondition
 import java.util.*
+import java.util.function.Consumer
 import kotlin.collections.LinkedHashMap
 
 
@@ -63,14 +68,12 @@ class PresetCustomDeployerRecipeBuilder: RecipeBuilder {
     }
 
     // Make the fields protected so our subclasses can use them.
-    protected val criteria: MutableMap<String, Criterion<*>> = LinkedHashMap()
+    protected val criteria: MutableMap<String, CriterionTriggerInstance> = LinkedHashMap()
 
     protected var group: String? = null
 
-    // It is common for constructors to accept the result item stack.
-
     // This method adds a criterion for the recipe advancement.
-    override fun unlockedBy(name: String, criterion: Criterion<*>): PresetCustomDeployerRecipeBuilder {
+    override fun unlockedBy(name: String, criterion: CriterionTriggerInstance): PresetCustomDeployerRecipeBuilder {
         criteria[name] = criterion
         return this
     }
@@ -104,8 +107,9 @@ class PresetCustomDeployerRecipeBuilder: RecipeBuilder {
         }
     }
 
-    override fun save(output: RecipeOutput, id: ResourceLocation) {
+    override fun save(output: Consumer<FinishedRecipe>, id: ResourceLocation) {
         val recipe = PresetCustomDeployerRecipe(
+            id,
             targetHeld!!,
             targetItem!!,
             mainOutput!!,
@@ -127,9 +131,74 @@ class PresetCustomDeployerRecipeBuilder: RecipeBuilder {
                 Optional.empty()
             }
         )
-        output.accept(id, recipe, null, *conditions.toTypedArray())
+        val recipeConditions = conditions.toTypedArray()
+        output.accept(object : FinishedRecipe {
+            override fun serializeRecipeData(json: JsonObject) {
+                json.add("heldItem", recipe.heldItem.toJson())
+                json.add("targetItem", recipe.targetItem.toJson())
+                json.add("mainOutput", itemStackListToJson(recipe.mainOutput))
+
+                val sideOutputsJson = JsonArray()
+                for (sideOutput in recipe.sideOutputs) {
+                    sideOutputsJson.add(itemStackListToJson(sideOutput))
+                }
+                json.add("sideOutputs", sideOutputsJson)
+
+                if (recipe.descriptionAsKeys.isPresent) {
+                    val descriptionJson = JsonArray()
+                    for (key in recipe.descriptionAsKeys.get()) {
+                        descriptionJson.add(key)
+                    }
+                    json.add("descriptionAsKeys", descriptionJson)
+                }
+
+                json.addProperty("transformation", recipe.transformation.serializedName)
+
+                if (recipe.requiresStockLinkOpt.isPresent) {
+                    json.addProperty("requiresStockLink", recipe.requiresStockLinkOpt.get())
+                }
+                if (recipe.canUseConnectedSignOpt.isPresent) {
+                    json.addProperty("canUseConnectedSign", recipe.canUseConnectedSignOpt.get())
+                }
+
+                if (recipeConditions.isNotEmpty()) {
+                    json.add("conditions", CraftingHelper.serialize(*recipeConditions))
+                }
+            }
+
+            override fun getId(): ResourceLocation = id
+
+            override fun getType(): RecipeSerializer<*> = ModRecipeTypes.PRESET_CUSTOM_DEPLOYER_SERIALIZER.get()
+
+            override fun serializeAdvancement(): JsonObject? = null
+
+            override fun getAdvancementId(): ResourceLocation? = null
+        })
     }
+
     companion object {
-        private fun itemName(itemLike: ItemLike) = BuiltInRegistries.ITEM.getKey(itemLike.asItem()).getPath()
+        private fun itemName(itemLike: ItemLike) = BuiltInRegistries.ITEM.getKey(itemLike.asItem()).path
+
+        private fun itemStackListToJson(stacks: List<ItemStack>): JsonArray {
+            val array = JsonArray()
+            for (stack in stacks) {
+                array.add(itemStackToJson(stack))
+            }
+            return array
+        }
+
+        private fun itemStackToJson(stack: ItemStack): com.google.gson.JsonElement {
+            val itemId = BuiltInRegistries.ITEM.getKey(stack.item).toString()
+            if (stack.count == 1 && !stack.hasTag()) {
+                return com.google.gson.JsonPrimitive(itemId)
+            }
+            val json = JsonObject()
+            json.addProperty("item", itemId)
+            json.addProperty("count", stack.count)
+            if (stack.hasTag()) {
+                json.addProperty("nbt", stack.tag.toString())
+            }
+            return json
+        }
     }
 }

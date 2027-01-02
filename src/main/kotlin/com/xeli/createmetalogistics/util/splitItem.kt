@@ -3,6 +3,8 @@ package com.xeli.createmetalogistics.util
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity
 import com.simibubi.create.content.logistics.BigItemStack
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.set
 import net.minecraft.world.item.ItemStack
 
 // splitTicket: given a ticket,

@@ -3,12 +3,13 @@ package com.xeli.createmetalogistics.item
 import com.xeli.createmetalogistics.component.ConnectedData
 import com.xeli.createmetalogistics.component.IConnectedData
 import com.xeli.createmetalogistics.component.ModDataComponents
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.has
+import com.xeli.createmetalogistics.component.set
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup.Provider
 import net.minecraft.core.Vec3i
-import net.minecraft.core.component.DataComponents
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtUtils
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.InteractionHand
@@ -17,7 +18,6 @@ import net.minecraft.world.InteractionResultHolder
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.component.CustomData
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.level.Level
@@ -45,7 +45,7 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
         pos: BlockPos,
         blockState: BlockState,
         crossinline relativePos: BE.() -> Vec3i
-    ) = object: ConnectionValidCriterion(blockState.block in blockEntityType.validBlocks) {
+    ) = object: ConnectionValidCriterion(blockEntityType.isValid(blockState)) {
         override fun getRelativePos(level: Level, pos: BlockPos): Vec3i? {
             val be = level.getBlockEntity(pos, blockEntityType)
             if(be.isEmpty) {
@@ -68,16 +68,14 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
      */
     abstract fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<MessageCtx>>
 
-    open fun createCustomData(itemStack: ItemStack, offset: Vec3i, registries: Provider): CustomData {
+    open fun createCustomData(itemStack: ItemStack, offset: Vec3i): CompoundTag {
         val tag = CompoundTag()
-        registries.nbtCtx {
-            tag.store("TargetPos", Vec3i.CODEC, offset)
-        }
-        return CustomData.of(tag)
+        tag.put("TargetPos", NbtUtils.writeBlockPos(BlockPos(offset.x, offset.y, offset.z)))
+        return tag
     }
 
-    open fun clearCustomData(itemStack: ItemStack, registries: Provider) {
-        itemStack.set<CustomData>(DataComponents.BLOCK_ENTITY_DATA, null)
+    open fun clearCustomData(itemStack: ItemStack) {
+        itemStack.tag?.remove(BlockItem.BLOCK_ENTITY_TAG)
     }
 
     enum class InteractionMessage {
@@ -112,15 +110,14 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
     }
 
     open fun unlinkItem(stack: ItemStack) {
-        stack.set<ConnectedData>(ModDataComponents.CONNECTED, null)
+        stack.set(ModDataComponents.CONNECTED, null)
     }
 
     open fun getItemLink(stack: ItemStack): IConnectedData? {
         return stack.get(ModDataComponents.CONNECTED)
     }
 
-    open fun getTooltipState(stack: ItemStack, context: TooltipContext): TooltipMessage? {
-        val level = context.level()
+    open fun getTooltipState(stack: ItemStack, level: Level?): TooltipMessage? {
         val connectedData = stack.get(ModDataComponents.CONNECTED)
         if (connectedData != null) {
             if (level?.dimension() == connectedData.dimension) {
@@ -142,7 +139,6 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
             linkItem(context.itemInHand, level, pos, level.dimension())
             return InteractionResult.sidedSuccess(level.isClientSide).also {
                 context.player send InteractionMessage.LINKED
-                // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader1"), true)
             }
         }
 
@@ -160,11 +156,9 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
                 }
                 if (linkedSuccess) {
                     context.player send InteractionMessage.LINKED_SECONDARY
-                    // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.place_station_chunk_loader2"), true)
                 } else {
                     if (!level.isClientSide) {
                         context.player send InteractionMessage.NOT_LINKED
-                        // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.not_linked"), true)
                     }
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide)
@@ -175,7 +169,7 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
     }
 
     override fun place(context: BlockPlaceContext): InteractionResult {
-        val connectedData = getItemLink(context.itemInHand) // context.itemInHand.get(ModDataComponents.CONNECTED)
+        val connectedData = getItemLink(context.itemInHand)
         val originalItem = context.itemInHand.item
 
         if (connectedData != null) {
@@ -201,16 +195,11 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
                     }
                 }
             } else {
-                context.itemInHand.set(
-                    DataComponents.BLOCK_ENTITY_DATA,
-                    createCustomData(context.itemInHand, offset, context.level.registryAccess())
-                )
+                context.itemInHand.orCreateTag.put(BlockItem.BLOCK_ENTITY_TAG, createCustomData(context.itemInHand, offset))
                 return super.place(context).also {
                     if (context.itemInHand.`is`(originalItem)) {
-                        clearCustomData(context.itemInHand, context.level.registryAccess())
-                        // context.itemInHand.set<CustomData>(DataComponents.BLOCK_ENTITY_DATA, null)
+                        clearCustomData(context.itemInHand)
                         context.player send InteractionMessage.PLACE_LINK_SUCCESS
-                        // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_success"), true)
                     }
                 }
             }
@@ -218,7 +207,6 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
 
         return super.place(context).also {
             context.player send InteractionMessage.PLACE_LINK_FAILED
-            // context.player?.displayClientMessage(Component.translatable("message.createmetalogistics.station_chunk_loader.place_link_failed"), true)
         }
     }
 
@@ -228,7 +216,7 @@ abstract class SimpleConnectedBlockItem<MessageCtx>(block: Block, properties: Pr
             if (stack.has(ModDataComponents.CONNECTED)) {
                 return InteractionResultHolder.sidedSuccess(
                     stack.also {
-                        it.set<ConnectedData>(ModDataComponents.CONNECTED, null)
+                        it.set(ModDataComponents.CONNECTED, null)
                         player.displayClientMessage(
                             Component.translatable("message.createmetalogistics.block.clear"),
                             true

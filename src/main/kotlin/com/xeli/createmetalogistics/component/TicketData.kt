@@ -1,10 +1,10 @@
 package com.xeli.createmetalogistics.component
 
-import com.mojang.serialization.Codec
-import com.mojang.serialization.codecs.RecordCodecBuilder
 import com.simibubi.create.content.logistics.BigItemStack
 import com.xeli.createmetalogistics.util.areEqualBigItemStack
-import net.minecraft.core.UUIDUtil
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.ListTag
+import net.minecraft.nbt.Tag
 import java.util.*
 
 data class TicketData(
@@ -13,23 +13,37 @@ data class TicketData(
     val originNetworkId: Optional<UUID> = Optional.empty(),
     val requestNetworkOwnerId: Optional<UUID> = Optional.empty()
 ) {
+    fun write(): CompoundTag {
+        val tag = CompoundTag()
+        tag.put("list", ModNbt.writeBigItemStackList(list))
+        tag.putString("packageAddress", packageAddress)
+        ModNbt.writeOptionalUUID(tag, "originNetworkId", originNetworkId)
+        ModNbt.writeOptionalUUID(tag, "requestNetworkOwnerId", requestNetworkOwnerId)
+        return tag
+    }
+
     companion object {
-        val CODEC: Codec<TicketData> = RecordCodecBuilder.create { instance ->
-            instance.group(
-                BigItemStack.CODEC
-                    .listOf()
-                    .fieldOf("list")
-                    .forGetter(TicketData::list),
-                Codec.STRING
-                    .fieldOf("packageAddress")
-                    .forGetter(TicketData::packageAddress),
-                UUIDUtil.STRING_CODEC
-                    .optionalFieldOf("originNetworkId")
-                    .forGetter(TicketData::originNetworkId),
-                UUIDUtil.STRING_CODEC
-                    .optionalFieldOf("requestNetworkOwnerId")
-                    .forGetter(TicketData::requestNetworkOwnerId)
-            ).apply(instance, ::TicketData)
+        fun read(tag: CompoundTag): TicketData = TicketData(
+            ModNbt.readBigItemStackList(tag.getList("list", Tag.TAG_COMPOUND.toInt())),
+            tag.getString("packageAddress"),
+            ModNbt.readOptionalUUID(tag, "originNetworkId"),
+            ModNbt.readOptionalUUID(tag, "requestNetworkOwnerId")
+        )
+
+        fun writeList(list: List<TicketData>): ListTag {
+            val listTag = ListTag()
+            for (data in list) {
+                listTag.add(data.write())
+            }
+            return listTag
+        }
+
+        fun readList(tag: ListTag): List<TicketData> {
+            val list = mutableListOf<TicketData>()
+            for (i in 0 until tag.size) {
+                list.add(read(tag.getCompound(i)))
+            }
+            return list
         }
     }
 
@@ -56,4 +70,3 @@ data class TicketData(
         return result
     }
 }
-

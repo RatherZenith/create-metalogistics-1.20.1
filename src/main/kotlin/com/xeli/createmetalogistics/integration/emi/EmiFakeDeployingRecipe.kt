@@ -2,10 +2,8 @@ package com.xeli.createmetalogistics.integration.emi
 
 import com.simibubi.create.compat.jei.category.animations.AnimatedDeployer
 import com.simibubi.create.foundation.gui.AllGuiTextures
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
 import com.xeli.createmetalogistics.integration.CustomDeployerRecipeCanBeDisplayed
-import com.xeli.createmetalogistics.recipe.PresetCustomDeployerRecipe
 import dev.emi.emi.api.recipe.EmiRecipe
 import dev.emi.emi.api.recipe.EmiRecipeCategory
 import dev.emi.emi.api.stack.EmiIngredient
@@ -16,8 +14,6 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
-import net.minecraft.world.item.crafting.Recipe
-import java.util.stream.Stream
 
 class EmiFakeDeployingRecipe(private val id: ResourceLocation, val recipe: CustomDeployerRecipeCanBeDisplayed) : EmiRecipe {
     private val deployer = AnimatedDeployer()
@@ -34,11 +30,7 @@ class EmiFakeDeployingRecipe(private val id: ResourceLocation, val recipe: Custo
         EmiIngredient.of(recipe.heldItem)
     )
 
-    override fun getOutputs(): MutableList<EmiStack> = mutableListOf() /*(listOf(
-        EmiStack.of(recipe.mainOutput),
-    ) + recipe.sideOutput.map {
-        EmiStack.of(it)
-    }).toMutableList()*/
+    override fun getOutputs(): MutableList<EmiStack> = mutableListOf()
 
     override fun getDisplayWidth(): Int = 177
 
@@ -47,8 +39,8 @@ class EmiFakeDeployingRecipe(private val id: ResourceLocation, val recipe: Custo
     override fun addWidgets(widgets: WidgetHolder) {
         fun SlotWidget.styleAsCreate() = backgroundTexture(
             AllGuiTextures.JEI_SLOT.location,
-            AllGuiTextures.JEI_SLOT.startX,
-            AllGuiTextures.JEI_SLOT.startY
+            0,
+            0
         )
         widgets.addDrawable(
             0,
@@ -97,6 +89,7 @@ class EmiFakeDeployingRecipe(private val id: ResourceLocation, val recipe: Custo
             EmiTextDrawable(recipe.description, displayWidth, displayHeight)
         )
     }
+
     companion object {
         fun ofList(stacks: List<ItemStack>): EmiIngredient = EmiIngredient.of(
             Ingredient.of(stacks.stream())

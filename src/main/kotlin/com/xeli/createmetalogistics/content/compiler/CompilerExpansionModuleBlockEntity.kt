@@ -4,13 +4,15 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.MyConfig
 import com.xeli.createmetalogistics.component.ModDataComponents
+import com.xeli.createmetalogistics.component.get
+import com.xeli.createmetalogistics.component.set
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.ExpansionModuleMenu
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
+import net.minecraft.core.Direction
 import net.minecraft.core.Vec3i
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.NbtUtils
 import net.minecraft.network.chat.Component
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
@@ -23,9 +25,11 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.state.BlockState
-import net.neoforged.neoforge.capabilities.Capabilities
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent
-import net.neoforged.neoforge.items.ItemStackHandler
+import net.minecraftforge.common.capabilities.Capability
+import net.minecraftforge.common.capabilities.ForgeCapabilities
+import net.minecraftforge.common.util.LazyOptional
+import net.minecraftforge.items.IItemHandler
+import net.minecraftforge.items.ItemStackHandler
 import java.util.*
 import kotlin.math.absoluteValue
 import kotlin.math.max
@@ -39,28 +43,33 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
     var targetRelativePos: Vec3i = Vec3i.ZERO
     val inventory: ItemStackHandler = Inventory()
 
+    private val inventoryCap: LazyOptional<IItemHandler> = LazyOptional.of { inventory }
+
     val behaviourOfParent: LogisticallyLinkedBehaviour?
         get() {
             return findCompilerBlockEntity()?.behaviour
         }
 
     // Block entity methods
-    override fun loadAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
-        super.loadAdditional(tag, registries)
-        registries.nbtCtx {
-            tag.get("TargetPos").runIfPresent(Vec3i.CODEC, ::targetRelativePos::set)
-
-            inventory.deserializeNBT(registries, tag.getCompound("inventory"))
+    override fun load(tag: CompoundTag) {
+        super.load(tag)
+        if (tag.contains("TargetPos")) {
+            targetRelativePos = NbtUtils.readBlockPos(tag.getCompound("TargetPos"))
         }
+        inventory.deserializeNBT(tag.getCompound("inventory"))
     }
 
-    override fun saveAdditional(tag: CompoundTag, registries: HolderLookup.Provider) {
-        super.saveAdditional(tag, registries)
-        registries.nbtCtx {
-            tag.store("TargetPos", Vec3i.CODEC, targetRelativePos)
+    override fun saveAdditional(tag: CompoundTag) {
+        super.saveAdditional(tag)
+        tag.put("TargetPos", NbtUtils.writeBlockPos(BlockPos(targetRelativePos.x, targetRelativePos.y, targetRelativePos.z)))
+        tag.put("inventory", inventory.serializeNBT())
+    }
 
-            tag.put("inventory", inventory.serializeNBT(registries))
+    override fun <T> getCapability(cap: Capability<T>, side: Direction?): LazyOptional<T> {
+        if (cap == ForgeCapabilities.ITEM_HANDLER) {
+            return inventoryCap.cast()
         }
+        return super.getCapability(cap, side)
     }
 
     // Related methods
@@ -118,16 +127,6 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
     fun maxEntries(): Int = MyConfig.manifestMaxBytes
 
     companion object {
-        fun registerCapabilities(event: RegisterCapabilitiesEvent) {
-            event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntities.compilerExpansionModuleBlockEntityType.get(),
-                { be, d ->
-                    be.inventory
-                }
-            )
-        }
-
         val maxDistance: Int
             get() = MyConfig.expansionModuleMaxDistance
 
@@ -161,9 +160,9 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
         override fun isItemValid(slot: Int, stack: ItemStack): Boolean {
             if (slot == 0) {
-                return stack.`is`(ModItems.manifestItem)
+                return stack.`is`(ModItems.manifestItem.get())
             }
-            return stack.`is`(ModItems.ticketItem)
+            return stack.`is`(ModItems.ticketItem.get())
         }
 
         override fun insertItem(slot: Int, stack: ItemStack, simulate: Boolean): ItemStack {
@@ -206,7 +205,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         override fun setStackInSlot(slot: Int, stack: ItemStack) {
             if (slot == 1) {
                 val target = findCompilerBlockEntity()
-                if (stack.`is`(ModItems.ticketItem) && target != null) {
+                if (stack.`is`(ModItems.ticketItem.get()) && target != null) {
                     target.makeRequest(stack.get(ModDataComponents.TICKET)!!)
                 }
             } else if (slot == 0) {
@@ -216,7 +215,7 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
 
         override fun onContentsChanged(slot: Int) {
             setChanged()
-            if (!level!!.isClientSide()) {
+            if (!level!!.isClientSide) {
 
                 val blockState = level!!.getBlockState(blockPos)
                 val block = blockState.block
@@ -235,4 +234,3 @@ class CompilerExpansionModuleBlockEntity(pos: BlockPos, state: BlockState) : Blo
         }
     }
 }
-

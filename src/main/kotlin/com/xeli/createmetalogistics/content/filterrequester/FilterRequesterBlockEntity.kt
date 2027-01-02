@@ -1,5 +1,6 @@
 package com.xeli.createmetalogistics.content.filterrequester
 
+import com.xeli.createmetalogistics.util.canInteractWithBlock
 import com.simibubi.create.AllSoundEvents
 import com.simibubi.create.content.logistics.BigItemStack
 import com.simibubi.create.content.logistics.filter.FilterItemStack
@@ -8,13 +9,10 @@ import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBeha
 import com.simibubi.create.content.logistics.packagerLink.WiFiParticle
 import com.simibubi.create.content.logistics.stockTicker.PackageOrderWithCrafts
 import com.simibubi.create.content.logistics.stockTicker.StockCheckingBlockEntity
-import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.ModBlockEntities
+import com.xeli.createmetalogistics.network.ModPackets
 import com.xeli.createmetalogistics.screen.custom.FilterRequesterMenu
-import com.xeli.createmetalogistics.util.EncoderContext.Companion.nbtCtx
-import net.createmod.catnip.platform.CatnipServices
 import net.minecraft.core.BlockPos
-import net.minecraft.core.HolderLookup
 import net.minecraft.core.particles.ParticleTypes
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.network.chat.Component
@@ -51,38 +49,34 @@ class FilterRequesterBlockEntity(pos: BlockPos, state: BlockState) : StockChecki
 
 
     // (Smart) Block entity methods
-    override fun read(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.read(tag, registries, clientPacket)
-        registries.nbtCtx {
-            tag.get("filterItemStack").runIfPresent(ItemStack.OPTIONAL_CODEC) {
-                if(!it.isEmpty) {
-                    filterItemStack = FilterItemStack.of(it)
-                } else {
-                    filterItemStack = null
-                }
-            }
-            filterPolicy = FilterPolicy.entries[tag.getInt("filterPolicy")]
-            amountToRequest = tag.getInt("amountToRequest")
-            allowPartialRequests = tag.getBoolean("allowPartialRequests")
-            encodedTargetAddress = tag.getString("encodedTargetAddress")
-
-            lastRequestSucceeded = tag.getBoolean("lastRequestSucceeded")
-            redstonePowered = tag.getBoolean("redstonePowered")
+    override fun read(tag: CompoundTag, clientPacket: Boolean) {
+        super.read(tag, clientPacket)
+        if (tag.contains("filterItemStack")) {
+            val stack = ItemStack.of(tag.getCompound("filterItemStack"))
+            filterItemStack = if (stack.isEmpty) null else FilterItemStack.of(stack)
+        } else {
+            filterItemStack = null
         }
+        filterPolicy = FilterPolicy.entries[tag.getInt("filterPolicy")]
+        amountToRequest = tag.getInt("amountToRequest")
+        allowPartialRequests = tag.getBoolean("allowPartialRequests")
+        encodedTargetAddress = tag.getString("encodedTargetAddress")
+
+        lastRequestSucceeded = tag.getBoolean("lastRequestSucceeded")
+        redstonePowered = tag.getBoolean("redstonePowered")
     }
 
-    override fun write(tag: CompoundTag, registries: HolderLookup.Provider, clientPacket: Boolean) {
-        super.write(tag, registries, clientPacket)
-        registries.nbtCtx {
-            tag.store("filterItemStack", ItemStack.OPTIONAL_CODEC, filterItemStack?.item() ?: ItemStack.EMPTY)
-            tag.putInt("filterPolicy", filterPolicy.ordinal)
-            tag.putInt("amountToRequest", amountToRequest)
-            tag.putBoolean("allowPartialRequests", allowPartialRequests)
-            tag.putString("encodedTargetAddress", encodedTargetAddress)
+    override fun write(tag: CompoundTag, clientPacket: Boolean) {
+        super.write(tag, clientPacket)
+        val filter = filterItemStack?.item() ?: ItemStack.EMPTY
+        tag.put("filterItemStack", filter.save(CompoundTag()))
+        tag.putInt("filterPolicy", filterPolicy.ordinal)
+        tag.putInt("amountToRequest", amountToRequest)
+        tag.putBoolean("allowPartialRequests", allowPartialRequests)
+        tag.putString("encodedTargetAddress", encodedTargetAddress)
 
-            tag.putBoolean("lastRequestSucceeded", lastRequestSucceeded)
-            tag.putBoolean("redstonePowered", redstonePowered)
-        }
+        tag.putBoolean("lastRequestSucceeded", lastRequestSucceeded)
+        tag.putBoolean("redstonePowered", redstonePowered)
     }
 
     // Block functionality
@@ -169,7 +163,7 @@ class FilterRequesterBlockEntity(pos: BlockPos, state: BlockState) : StockChecki
             encodedTargetAddress
         )
         if (level is ServerLevel) {
-            CatnipServices.NETWORK.sendToClientsAround(
+            ModPackets.sendToClientsAround(
                 level as ServerLevel,
                 worldPosition,
                 32.0,
@@ -180,7 +174,7 @@ class FilterRequesterBlockEntity(pos: BlockPos, state: BlockState) : StockChecki
 
     private fun failRequest() {
         if (level is ServerLevel) {
-            CatnipServices.NETWORK.sendToClientsAround(
+            ModPackets.sendToClientsAround(
                 level as ServerLevel,
                 worldPosition,
                 32.0,

@@ -1,5 +1,7 @@
 package com.xeli.createmetalogistics.content.stations
 
+import com.xeli.createmetalogistics.util.altDown
+import com.xeli.createmetalogistics.util.shiftDown
 import com.simibubi.create.content.trains.station.StationBlock
 import com.xeli.createmetalogistics.ModBlockEntities
 import com.xeli.createmetalogistics.item.SimpleConnectedBlockItem
@@ -34,13 +36,6 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
 
     override fun isOffsetValid(level: Level, blockPos: BlockPos, offset: Vec3i): Pair<Boolean, Optional<InteractionMessageContext>> {
         return StationChunkLoaderBlockEntity.isOffsetValid(level, blockPos, offset)
-        /*
-        Component.translatable(
-                        "message.createmetalogistics.station_chunk_loader.not_placed",
-                        maxDistance,
-                        thisDistance
-                    )
-         */
     }
 
     override fun displayInteractionMessage(
@@ -72,11 +67,11 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
     // Item behavior
     override fun appendHoverText(
         stack: ItemStack,
-        context: TooltipContext,
+        level: Level?,
         tooltipComponents: MutableList<Component>,
         tooltipFlag: TooltipFlag
     ) {
-        if (tooltipFlag.hasShiftDown()) {
+        if (shiftDown()) {
             tooltipComponents.add(
                 Component.translatable(
                     "block.createmetalogistics.station_chunk_loader.tooltip1",
@@ -85,7 +80,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
             )
             tooltipComponents.add(Component.translatable("block.createmetalogistics.station_chunk_loader.tooltip2"))
         }
-        val displayMessage = getTooltipState(stack, context)
+        val displayMessage = getTooltipState(stack, level)
         when (displayMessage) {
             TooltipMessage.LINKED -> {
                 tooltipComponents.add(
@@ -108,7 +103,7 @@ class StationChunkLoaderBlockItem(block: Block, properties: Properties) : Simple
                 // do nothing
             }
         }
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag)
+        super.appendHoverText(stack, level, tooltipComponents, tooltipFlag)
     }
 
     class InteractionMessageContext(val maxDistance: Int, val thisDistance: Int)

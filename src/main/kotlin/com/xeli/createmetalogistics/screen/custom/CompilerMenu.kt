@@ -15,8 +15,8 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
-import net.neoforged.neoforge.items.SlotItemHandler
-import net.neoforged.neoforge.network.PacketDistributor
+import net.minecraftforge.items.SlotItemHandler
+import com.xeli.createmetalogistics.network.ModPackets
 
 
 class CompilerMenu(
@@ -41,10 +41,10 @@ class CompilerMenu(
     )
 
     fun editMode(newMode: SecurityPolicy) {
-        PacketDistributor.sendToServer(SecurityPolicyEditPacket(blockEntity.blockPos, newMode))
+        ModPackets.sendToServer(SecurityPolicyEditPacket(blockEntity.blockPos, newMode))
     }
     fun editMode(newMode: AcceptancePolicy) {
-        PacketDistributor.sendToServer(AcceptancePolicyEditPacket(blockEntity.blockPos, newMode))
+        ModPackets.sendToServer(AcceptancePolicyEditPacket(blockEntity.blockPos, newMode))
     }
 
     val inputSlot: SlotItemHandler

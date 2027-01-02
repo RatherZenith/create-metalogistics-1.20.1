@@ -1,41 +1,34 @@
 package com.xeli.createmetalogistics.content.ticketcrate
 
-import com.xeli.createmetalogistics.LogisticsMod
-import io.netty.buffer.ByteBuf
 import net.minecraft.core.BlockPos
-import net.minecraft.network.codec.ByteBufCodecs
-import net.minecraft.network.codec.StreamCodec
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-import net.minecraft.resources.ResourceLocation
-import net.neoforged.neoforge.network.handling.IPayloadContext
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraftforge.network.NetworkEvent
+import java.util.function.Supplier
 
 data class AddressEditPacket(
     val blockPos: BlockPos,
     val newAddress: String
-) : CustomPacketPayload {
+) {
     companion object {
-        val TYPE = CustomPacketPayload.Type<AddressEditPacket>(
-            ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "ticket_crate_address_edit")
-        )
-        val STREAM_CODEC: StreamCodec<ByteBuf, AddressEditPacket> = StreamCodec.composite(
-            BlockPos.STREAM_CODEC, AddressEditPacket::blockPos,
-            ByteBufCodecs.STRING_UTF8, AddressEditPacket::newAddress,
-            ::AddressEditPacket
-        )
+        fun encode(msg: AddressEditPacket, buf: FriendlyByteBuf) {
+            buf.writeBlockPos(msg.blockPos)
+            buf.writeUtf(msg.newAddress)
+        }
 
-        object ServerPayloadHandler {
-            fun handlePacket(packet: AddressEditPacket, context: IPayloadContext) {
-                val level = context.player().level()
+        fun decode(buf: FriendlyByteBuf): AddressEditPacket =
+            AddressEditPacket(buf.readBlockPos(), buf.readUtf())
 
-                val blockEntity = level.getBlockEntity(packet.blockPos)
+        fun handle(msg: AddressEditPacket, ctx: Supplier<NetworkEvent.Context>) {
+            ctx.get().enqueueWork {
+                val sender = ctx.get().sender ?: return@enqueueWork
+                val level = sender.level()
+
+                val blockEntity = level.getBlockEntity(msg.blockPos)
                 if (blockEntity is TicketCrateBlockEntity) {
-                    blockEntity.playerTrySetAddress(context.player(), packet.newAddress)
+                    blockEntity.playerTrySetAddress(sender, msg.newAddress)
                 }
             }
+            ctx.get().packetHandled = true
         }
-    }
-
-    override fun type(): CustomPacketPayload.Type<out CustomPacketPayload> {
-        return TYPE
     }
 }

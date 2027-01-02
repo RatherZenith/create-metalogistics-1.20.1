@@ -1,43 +1,50 @@
 package com.xeli.createmetalogistics.component
 
-import com.xeli.createmetalogistics.LogisticsMod
-import net.minecraft.core.component.DataComponentType
-import net.minecraft.core.registries.Registries
-import net.neoforged.bus.api.IEventBus
-import net.neoforged.neoforge.registries.DeferredHolder
-import net.neoforged.neoforge.registries.DeferredRegister
-import java.util.function.Supplier
-import java.util.function.UnaryOperator
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.nbt.Tag
+import net.minecraft.world.item.ItemStack
 
+/**
+ * 1.20.1 has no data component system, so the mod's "components" are stored as sub compounds
+ * inside the item stack's NBT tag instead.
+ */
+class NbtComponentType<T>(
+    val name: String,
+    private val writer: (T) -> CompoundTag,
+    private val reader: (CompoundTag) -> T
+) {
+    fun write(value: T): CompoundTag = writer(value)
+    fun read(tag: CompoundTag): T = reader(tag)
+}
 
 object ModDataComponents {
-    val DATA_COMPONENT_TYPES: DeferredRegister.DataComponents =
-        DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, LogisticsMod.MODID)
+    val MANIFEST: NbtComponentType<ManifestData> =
+        NbtComponentType("createmetalogistics:manifest", ManifestData::write, ManifestData::read)
 
-    val MANIFEST: DeferredHolder<DataComponentType<*>, DataComponentType<ManifestData>> =
-        register("manifest") { builder ->
-            builder.persistent(ManifestData.CODEC)
-        }
-    val TICKET: DeferredHolder<DataComponentType<*>, DataComponentType<TicketData>> = register("ticket") { builder ->
-        builder.persistent(TicketData.CODEC)
+    val TICKET: NbtComponentType<TicketData> =
+        NbtComponentType("createmetalogistics:ticket", TicketData::write, TicketData::read)
+
+    val CONNECTED: NbtComponentType<ConnectedData> =
+        NbtComponentType("createmetalogistics:connected", ConnectedData::write, ConnectedData::read)
+}
+
+fun <T> ItemStack.get(type: NbtComponentType<T>): T? {
+    val tag = this.tag ?: return null
+    if (!tag.contains(type.name, Tag.TAG_COMPOUND.toInt())) return null
+    return type.read(tag.getCompound(type.name))
+}
+
+fun <T> ItemStack.set(type: NbtComponentType<T>, value: T?) {
+    if (value == null) {
+        this.tag?.remove(type.name)
+        return
     }
+    this.orCreateTag.put(type.name, type.write(value))
+}
 
-    val CONNECTED: DeferredHolder<DataComponentType<*>, DataComponentType<ConnectedData>> =
-        register("connected") { builder ->
-            builder.persistent(ConnectedData.CODEC)
-        }
+fun <T> ItemStack.has(type: NbtComponentType<T>): Boolean =
+    this.tag?.contains(type.name, Tag.TAG_COMPOUND.toInt()) == true
 
-
-    private fun <T> register(
-        name: String,
-        builderOperator: UnaryOperator<DataComponentType.Builder<T>>
-    ): DeferredHolder<DataComponentType<*>, DataComponentType<T>> {
-        return DATA_COMPONENT_TYPES.register(
-            name,
-            Supplier { builderOperator.apply(DataComponentType.builder()).build() })
-    }
-
-    fun register(eventBus: IEventBus) {
-        DATA_COMPONENT_TYPES.register(eventBus)
-    }
+fun ItemStack.remove(type: NbtComponentType<*>) {
+    this.tag?.remove(type.name)
 }

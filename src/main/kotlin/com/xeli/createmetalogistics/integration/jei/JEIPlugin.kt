@@ -3,6 +3,7 @@ package com.xeli.createmetalogistics.integration.jei
 import com.simibubi.create.AllBlocks
 import com.xeli.createmetalogistics.LogisticsMod
 import com.xeli.createmetalogistics.LogisticsMod.Companion.translation
+import com.xeli.createmetalogistics.integration.CustomDeployerRecipeCanBeDisplayed
 import com.xeli.createmetalogistics.integration.jei.category.CustomDeployingCategory
 import com.xeli.createmetalogistics.item.ModItems
 import com.xeli.createmetalogistics.screen.custom.FilterRequesterScreen
@@ -12,11 +13,12 @@ import mezz.jei.api.JeiPlugin
 import mezz.jei.api.registration.*
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.ItemStack
 
 @JeiPlugin
 @SuppressWarnings("unused")
 class JEIPlugin : IModPlugin {
-    val ID: ResourceLocation = ResourceLocation.fromNamespaceAndPath(LogisticsMod.MODID, "jei_plugin")
+    val ID: ResourceLocation = ResourceLocation(LogisticsMod.MODID, "jei_plugin")
     override fun getPluginUid(): ResourceLocation {
         return ID
     }
@@ -26,7 +28,12 @@ class JEIPlugin : IModPlugin {
     }
 
     override fun registerExtraIngredients(registration: IExtraIngredientRegistration) {
-        registration.addExtraItemStacks(listOf(ModItems.ticketItem.toStack(), ModItems.manifestItem.toStack()))
+        registration.addExtraItemStacks(
+            listOf(
+                ItemStack(ModItems.ticketItem.get()),
+                ItemStack(ModItems.manifestItem.get())
+            )
+        )
     }
 
     override fun registerRecipeCatalysts(registration: IRecipeCatalystRegistration) {
@@ -34,10 +41,8 @@ class JEIPlugin : IModPlugin {
     }
 
     override fun registerRecipes(registration: IRecipeRegistration) {
-        registration.addIngredientInfo(ModItems.ticketItem, translation("jei.ticket_description"))
-        registration.addIngredientInfo(ModItems.manifestItem, translation("jei.manifest_description"))
-
-        val fakeDeployingRecipes = LogisticsMod.FAKE_DEPLOYING_RECIPE_REGISTRY.toList()
+        registration.addIngredientInfo(ModItems.ticketItem.get(), translation("jei.ticket_description"))
+        registration.addIngredientInfo(ModItems.manifestItem.get(), translation("jei.manifest_description"))
 
         // see CreateJEI
         val recipesHolder = Minecraft.getInstance()
@@ -45,7 +50,10 @@ class JEIPlugin : IModPlugin {
             ?.recipeManager
             ?.getAllRecipesFor(com.xeli.createmetalogistics.recipe.ModRecipeTypes.DEPLOYING_WITH_DATA.get())
             ?: return
-        registration.addRecipes(ModRecipeTypes.CUSTOM_DEPLOYING, recipesHolder.map {it.value})
+        registration.addRecipes(
+            ModRecipeTypes.CUSTOM_DEPLOYING,
+            recipesHolder.map { it as CustomDeployerRecipeCanBeDisplayed }
+        )
     }
 
     override fun registerGuiHandlers(registration: IGuiHandlerRegistration) {

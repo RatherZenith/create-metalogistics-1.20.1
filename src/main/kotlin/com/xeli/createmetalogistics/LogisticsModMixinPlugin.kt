@@ -1,8 +1,7 @@
 package com.xeli.createmetalogistics
 
 import com.google.common.collect.ImmutableMap
-import net.neoforged.fml.ModList
-import net.neoforged.fml.loading.LoadingModList
+import net.minecraftforge.fml.loading.LoadingModList
 import org.objectweb.asm.tree.ClassNode
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo
@@ -22,8 +21,7 @@ class LogisticsModMixinPlugin: IMixinConfigPlugin {
         // Disable PackagerBlockEntityMixin when CFL is loaded, otherwise
         // pretend BuiltInPackagerAttachedHandler will not be used when CFL is not loaded
         // (although we can still try to use the mixin for BuiltInPackagerAttachedHandler)
-        "com.xeli.createmetalogistics.mixin.PackagerBlockEntityMixin", isModUnloaded("create_factory_logistics"),
-        "com.xeli.createmetalogistics.mixin.compat.ProductionOrderManagerMixin", isModLoaded("createfactorycontroller")
+        "com.xeli.createmetalogistics.mixin.PackagerBlockEntityMixin", isModUnloaded("create_factory_logistics")
     )
 
     override fun onLoad(mixinPackage: String?) {

@@ -1,7 +1,5 @@
 package com.xeli.createmetalogistics.content.reader
 
-import com.mojang.serialization.MapCodec
-import com.simibubi.create.AllTags
 import com.simibubi.create.content.equipment.wrench.IWrenchable
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem
 import com.simibubi.create.foundation.block.IBE
@@ -10,10 +8,9 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
-import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.SimpleMenuProvider
 import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
@@ -25,7 +22,8 @@ import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.VoxelShape
-import net.neoforged.neoforge.common.Tags
+import com.simibubi.create.AllTags
+import net.minecraftforge.network.NetworkHooks
 
 class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(properties),
     IBE<StockManifestReaderBlockEntity>, IWrenchable {
@@ -42,7 +40,6 @@ class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(proper
         )
     }
 
-    override fun codec(): MapCodec<out DirectionalBlock> = CODEC
     override fun getShape(state: BlockState, level: BlockGetter, pos: BlockPos, context: CollisionContext): VoxelShape {
         return Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     }
@@ -82,42 +79,36 @@ class StockManifestReaderBlock(properties: Properties) : DirectionalBlock(proper
         super.onRemove(state, level, pos, newState, movedByPiston)
     }
 
-    override fun useItemOn(
-        stack: ItemStack,
+    override fun use(
         state: BlockState,
         level: Level,
         pos: BlockPos,
         player: Player,
         hand: InteractionHand,
         hitResult: BlockHitResult
-    ): ItemInteractionResult {
+    ): InteractionResult {
         val itemInHand = player.getItemInHand(hand)
 
         when {
-            itemInHand.item is LogisticallyLinkedBlockItem -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
-            itemInHand.`is`(Tags.Items.TOOLS_WRENCH) -> return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+            itemInHand.item is LogisticallyLinkedBlockItem -> return InteractionResult.PASS
+            AllTags.AllItemTags.WRENCH.matches(itemInHand) -> return InteractionResult.PASS
         }
 
         val be = getBlockEntity(level, pos)
         if (be != null) {
             if (!level.isClientSide && player is ServerPlayer) {
                 if (be.behaviour.mayInteractMessage(player)) {
-                    player.openMenu(SimpleMenuProvider(be, be.displayName)) {
+                    NetworkHooks.openScreen(player, SimpleMenuProvider(be, be.displayName)) {
                         it.writeBlockPos(pos)
                     }
                 }
                 player.swing(hand)
-                return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                return InteractionResult.sidedSuccess(level.isClientSide)
             } else {
                 player.swing(hand)
-                return ItemInteractionResult.sidedSuccess(level.isClientSide)
+                return InteractionResult.sidedSuccess(level.isClientSide)
             }
         }
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult)
-    }
-
-
-    companion object {
-        val CODEC: MapCodec<StockManifestReaderBlock> = simpleCodec(::StockManifestReaderBlock)
+        return super.use(state, level, pos, player, hand, hitResult)
     }
 }
